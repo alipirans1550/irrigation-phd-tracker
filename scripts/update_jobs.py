@@ -23,10 +23,14 @@ DATA_FILE = ROOT / "jobs.json"
 USER_AGENT = "IrrigationPhDFinder/1.1 (+https://github.com/alipirans1550/irrigation-phd-tracker)"
 MAX_PAGE_BYTES = 5_000_000
 RETENTION_DAYS = 21
+STALE_LISTING_DAYS = 90
+MAX_LISTING_TEXT = 2400
+MAX_LISTING_LINKS = 6
 EXCLUDED_COUNTRIES = {"united states"}
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 SKIP_TEXT_TAGS = {"script", "style", "noscript", "svg", "template"}
-CARD_CLASS_HINTS = ("-card", "card-", "teaser", "listing", "result", "vacancy-item", "job-item", "position-item", "opportunity-item")
+CARD_CLASS_HINTS = ("-card", "card-", "teaser", "listing", "result", "vacancy", "job-item", "position-item", "opportunity-item", "post-outer", "entry-content")
+NAV_CLASS_HINTS = ("navigation", "navbar", "menu", "breadcrumb", "post-label", "label-list", "tag-list", "category-list", "pagination", "social", "share", "sidebar", "widget")
 
 PHD_RE = re.compile(r"\b(ph\.?d\.?|doctoral|doctorate|studentship|doctoral candidate)\b", re.I)
 TOPIC_TERMS = {
@@ -148,6 +152,17 @@ def infer_posted_at(text: str) -> str | None:
     return parse_date(match.group(1)) if match else None
 
 
+def infer_posted_at_from_url(url: str) -> str | None:
+    match = re.search(r"/(20\d{2})/(\d{1,2})/", urlsplit(url).path)
+    if not match:
+        return None
+    year, month = (int(value) for value in match.groups())
+    try:
+        return datetime(year, month, 1, tzinfo=timezone.utc).isoformat()
+    except ValueError:
+        return None
+
+
 def infer_country(text: str) -> str:
     if re.search(r"\b(?:u\.?s\.?a\.?|united states(?: of america)?)\b", text, re.I):
         return "United States"
@@ -169,6 +184,17 @@ def deadline_date_from_text(text: str) -> str | None:
     if not deadline_text:
         return None
     return parse_date(deadline_text)
+
+
+def is_stale_listing(job: dict) -> bool:
+    posted_at = parse_date(job.get("posted_at") or "")
+    if not posted_at:
+        return False
+    posted = datetime.fromisoformat(posted_at)
+    if datetime.now(timezone.utc) - posted <= timedelta(days=STALE_LISTING_DAYS):
+        return False
+    deadline = parse_date(job.get("deadline_date") or "")
+    return not deadline or datetime.fromisoformat(deadline) < datetime.now(timezone.utc)
 
 
 def make_job(title: str, link: str, description: str, source_name: str, posted_at: str | None = None, organization: str = "", country_hint: str = "") -> dict | None:
@@ -213,7 +239,8 @@ def make_rss_item(item: ET.Element, source: dict) -> dict | None:
     raw_text = f"{title} {clean_html(description)} {clean_html(child_text(item, 'category'))}"
     posted_at = parse_date(child_text(item, "pubdate", "published", "updated", "date"))
     organization = child_text(item, "organization", "publisher", "source", "creator")
-    return make_job(title, link, raw_text, source.get("name", "RSS source"), posted_at, organization)
+    job = make_job(title, link, raw_text, source.get("name", "RSS source"), posted_at, organization)
+    return None if job and is_stale_listing(job) else job
 
 
 class HtmlNode:
@@ -277,22 +304,54 @@ def is_card_container(node: HtmlNode) -> bool:
     return any(any(hint in token for hint in CARD_CLASS_HINTS) for token in classes)
 
 
+def descendant_link_count(node: HtmlNode, limit: int = MAX_LISTING_LINKS + 1) -> int:
+    count = 0
+    stack = [node]
+    while stack:
+        current = stack.pop()
+        if current.tag == "a":
+            count += 1
+            if count >= limit:
+                return count
+        stack.extend(child for child in current.children if isinstance(child, HtmlNode))
+    return count
+
+
+def is_navigation_context(node: HtmlNode) -> bool:
+    current: HtmlNode | None = node
+    for _ in range(8):
+        if current is None:
+            break
+        if current.tag in {"nav", "header", "aside"}:
+            return True
+        classes = current.attrs.get("class", "").lower().split()
+        if any(hint in token for token in classes for hint in NAV_CLASS_HINTS):
+            return True
+        current = current.parent
+    return False
+
+
+def is_category_link(url: str) -> bool:
+    path = urlsplit(url).path.lower()
+    return bool(re.search(r"/(?:search/label|category|categories|tag|tags|topics)(?:/|$)", path))
+
+
 def listing_context(anchor: HtmlNode) -> HtmlNode:
     parent = anchor.parent
-    fallback = parent or anchor
+    fallback = anchor
     steps = 0
     while parent is not None and steps < 8:
+        if is_navigation_context(parent):
+            break
         if is_card_container(parent):
             return parent
-        fallback = parent
+        if len(node_text(parent)) <= MAX_LISTING_TEXT and descendant_link_count(parent) <= MAX_LISTING_LINKS:
+            fallback = parent
+        else:
+            break
         parent = parent.parent
         steps += 1
-    context = anchor
-    for _ in range(4):
-        if context.parent is None:
-            break
-        context = context.parent
-    return context if node_text(context) else fallback
+    return fallback
 
 
 def title_from_anchor(anchor: HtmlNode) -> str:
@@ -321,6 +380,8 @@ def make_html_jobs(body: bytes, source: dict) -> tuple[list[dict], int]:
     jobs = []
     candidates = 0
     base_url = source.get("url") or source.get("feed_url", "")
+    source_parts = urlsplit(base_url)
+    source_is_phd_listing = bool(re.search(r"phd|doctoral|doctorate|studentship", f"{source.get('name', '')} {source_parts.path}", re.I))
     for node in walk_nodes(parser.root):
         if node.tag != "a":
             continue
@@ -328,15 +389,24 @@ def make_html_jobs(body: bytes, source: dict) -> tuple[list[dict], int]:
         if not href or href.startswith(("#", "javascript:", "mailto:", "tel:")):
             continue
         link = urljoin(base_url, href)
+        if is_category_link(link) or is_navigation_context(node):
+            continue
         title = title_from_anchor(node)
+        if len(title) < 12 or (not PHD_RE.search(title) and not source_is_phd_listing):
+            continue
         context = listing_context(node)
         detail = node_text(context)
-        if len(detail) < len(node_text(node)):
-            detail = node_text(node)
+        if not PHD_RE.search(f"{title} {detail}"):
+            if not source_is_phd_listing:
+                continue
+            detail = f"{detail} Doctoral PhD listing"
         candidates += 1
         job = make_job(title, link, detail, source.get("name", "Web page"), country_hint=source.get("country", ""))
         if job:
-            jobs.append(job)
+            if not job.get("posted_at"):
+                job["posted_at"] = infer_posted_at_from_url(link)
+            if not is_stale_listing(job):
+                jobs.append(job)
     return jobs, candidates
 
 
