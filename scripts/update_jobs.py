@@ -33,12 +33,60 @@ CARD_CLASS_HINTS = ("-card", "card-", "teaser", "listing", "result", "vacancy", 
 NAV_CLASS_HINTS = ("navigation", "navbar", "menu", "breadcrumb", "post-label", "label-list", "tag-list", "category-list", "pagination", "social", "share", "sidebar", "widget")
 
 PHD_RE = re.compile(r"\b(ph\.?d\.?|doctoral|doctorate|studentship|doctoral candidate)\b", re.I)
+# High-recall research phrases based on Ali Akbarzadeh's CV: field irrigation,
+# deficit irrigation/PRD, rice, water productivity, soil moisture, crop response,
+# and drought/heat stress. Keep the PhD requirement in make_job() so these terms
+# broaden subject coverage without turning ordinary job pages into results.
 TOPIC_TERMS = {
-    "Irrigation": ("irrigation", "irrigated", "irrigate", "irrigation scheduling", "deficit irrigation", "water application", "irrigation management"),
-    "Water resources": ("agricultural water", "water resources", "water management", "water productivity", "water use efficiency", "water reuse"),
-    "Drainage": ("drainage", "drainage engineering", "subsurface drainage", "waterlogging"),
-    "Drought and heat": ("drought", "heat stress", "heatwave", "hydrothermal", "water stress", "climate stress"),
-    "Crop water relations": ("crop water", "crop response", "plant water", "crop physiology", "soil moisture", "root zone", "water use"),
+    "Irrigation": (
+        "irrigation", "irrigated", "irrigate", "irrigation scheduling",
+        "deficit irrigation", "regulated deficit irrigation", "rdi",
+        "partial root zone drying", "partial root-zone drying", "prd irrigation",
+        "alternate partial root zone drying", "furrow irrigation",
+        "raised bed irrigation", "raised-bed irrigation", "aerobic rice",
+        "rice irrigation", "irrigation in rice", "rice water management",
+        "raised bed rice", "furrow irrigated rice",
+        "drip irrigation", "precision irrigation", "water saving irrigation",
+        "water application", "irrigation management", "irrigation evaluation",
+        "irrigation system design", "pressurized irrigation",
+        "peppermint irrigation", "peppermint water stress",
+        "irrigation of medicinal plants", "water productivity of medicinal plants",
+        "essential oil yield irrigation",
+    ),
+    "Water resources": (
+        "agricultural water", "agricultural water management", "water resources",
+        "water management", "water productivity", "crop water productivity",
+        "irrigation water productivity", "water use efficiency",
+        "water-use efficiency", "irrigation efficiency", "water conservation",
+        "water reuse", "water balance", "soil water balance",
+        "crop water management", "irrigation water use", "water yield trade off",
+        "water yield trade offs", "water yield quality trade off",
+        "water yield quality trade offs", "water-yield-quality trade-offs",
+    ),
+    "Drainage": (
+        "drainage", "drainage engineering", "subsurface drainage",
+        "agricultural drainage", "waterlogging",
+    ),
+    "Drought and heat": (
+        "drought", "drought stress", "drought resilience", "drought adaptation",
+        "heat stress", "heatwave", "heat wave", "hydrothermal",
+        "water stress", "water deficit", "soil water deficit", "abiotic stress",
+        "plant stress physiology", "crop stress physiology", "crop response to drought",
+        "climate stress", "climate resilience in agriculture",
+        "physiological response to drought", "plant physiology under drought",
+        "plant physiology under water stress",
+    ),
+    "Crop water relations": (
+        "crop water relations", "crop water use", "crop response to irrigation",
+        "crop response to drought", "crop response to water stress",
+        "plant water relations", "plant-water relations", "soil plant water",
+        "soil moisture", "soil moisture monitoring", "soil moisture dynamics",
+        "soil moisture deficit", "soil water content", "root zone moisture",
+        "root-zone moisture", "root zone water", "root water uptake",
+        "root length density", "plant stress physiology", "crop stress physiology",
+        "plant phenotyping under drought", "crop phenotyping for water stress",
+        "time domain reflectometry", "gravimetric soil moisture", "tdr", "spad",
+    ),
 }
 
 
@@ -125,8 +173,8 @@ def validate_public_source_url(value: str) -> str:
 
 
 def topic_matches(text: str) -> list[str]:
-    lowered = text.lower()
-    return [topic for topic, terms in TOPIC_TERMS.items() if any(term in lowered for term in terms)]
+    lowered = re.sub(r"\s+", " ", re.sub(r"[\u2010-\u2015\-]+", " ", text.lower()))
+    return [topic for topic, terms in TOPIC_TERMS.items() if any((bool(re.search(rf"\b{term}\b", lowered)) if term in {"rdi", "prd", "tdr", "spad"} else re.sub(r"[\u2010-\u2015\-]+", " ", term) in lowered) for term in terms)]
 
 
 def infer_funding(text: str) -> str:
