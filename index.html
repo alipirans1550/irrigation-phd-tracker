@@ -45,8 +45,8 @@
 
       <section class="stats" aria-label="Listing summary">
         <div class="stat-card"><span class="stat-label">Matching positions</span><strong id="result-count">—</strong></div>
-        <div class="stat-card"><span class="stat-label">Open deadlines</span><strong id="open-count">—</strong></div>
-        <div class="stat-card"><span class="stat-label">Sources checked</span><strong id="source-count">—</strong></div>
+        <div class="stat-card"><span class="stat-label">Known deadlines</span><strong id="open-count">—</strong></div>
+        <div class="stat-card"><span class="stat-label">Sources read</span><strong id="source-count">—</strong></div>
       </section>
 
       <section class="listing-section">
@@ -57,6 +57,7 @@
           </div>
           <label class="sort-control">Sort by
             <select id="sort-select" aria-label="Sort positions">
+              <option value="relevance">Best matches first</option>
               <option value="newest">Newest first</option>
               <option value="deadline">Deadline soonest</option>
               <option value="title">Title A–Z</option>
@@ -83,12 +84,17 @@
           <label class="filter-control">Funding
             <select id="funding-filter">
               <option value="">Any status</option>
-              <option value="funded">Funded / studentship</option>
+              <option value="funded">Funding mentioned</option>
               <option value="unknown">Not stated</option>
             </select>
           </label>
         </div>
 
+        <div class="scope" role="group" aria-label="Filter by relevance">
+          <button type="button" value="all" aria-pressed="true">All positions</button>
+          <button type="button" value="priority" aria-pressed="false">Closest matches</button>
+          <button type="button" value="related" aria-pressed="false">Related fields</button>
+        </div>
         <div id="status-note" class="status-note" hidden></div>
         <div id="job-list" class="job-list" aria-live="polite"></div>
         <div id="empty-state" class="empty-state" hidden>

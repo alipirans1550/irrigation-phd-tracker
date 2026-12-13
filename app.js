@@ -1,7 +1,7 @@
 const DATA_URL = "jobs.json";
 const SOURCES_URL = "sources.json";
 const SOURCE_DRAFT_KEY = "irrigation-phd-finder-source-draft-v1";
-const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "", topic: "", funding: "", sort: "newest" };
+const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "", topic: "", funding: "", sort: "relevance", scope: "all" };
 
 const $ = (id) => document.getElementById(id);
 
@@ -16,30 +16,41 @@ function formatDate(value, options = { year: "numeric", month: "short", day: "nu
   return date ? new Intl.DateTimeFormat(undefined, options).format(date) : "Not stated";
 }
 
+const calendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tehran" });
+
 function isOpen(job) {
-  const deadline = safeDate(job.deadline_date);
-  return !deadline || deadline >= new Date(new Date().toDateString());
+  // A date-only deadline includes its full calendar day.
+  const day = calendar.format(new Date());
+  return !job.deadline_date || job.deadline_date.slice(0, 10) >= day;
+}
+
+function searchable(text) {
+  return String(text).toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\d]+/gu, " ").trim();
 }
 
 function matchingJobs() {
-  const query = state.search.toLowerCase().trim();
-  let jobs = state.jobs.filter((job) => {
+  const aliases = { "آبیاری": "irrigation", "خشکسالی": "drought", "زهکشی": "drainage",
+    "رطوبت خاک": "soil moisture", "منابع آب": "water resources", "تنش گرمایی": "heat" };
+  const query = searchable(aliases[state.search.trim()] || state.search).split(/\s+/);
+  const jobs = state.jobs.filter((job) => {
     if (!isOpen(job)) return false;
-    const text = [job.title, job.organization, job.country, job.summary, ...(job.topics || [])].join(" ").toLowerCase();
-    const matchesText = !query || text.includes(query);
-    const matchesTopic = !state.topic || (job.topics || []).includes(state.topic);
-    const funded = /funded|studentship|scholarship/i.test(job.funding || "");
-    const matchesFunding = !state.funding || (state.funding === "funded" ? funded : !funded);
-    return matchesText && matchesTopic && matchesFunding;
+    const priority = job.score >= 3;
+    if (state.scope === "priority" && !priority || state.scope === "related" && priority) return false;
+    const text = searchable([job.title, job.organization, job.country, job.summary, job.source, job.access,
+      "PhD doctoral", ...(job.topics || []), ...(job.matched || [])].join(" "));
+    if (!query.every((word) => text.includes(word))) return false;
+    if (state.topic && !(job.topics || []).includes(state.topic)) return false;
+    const unknown = !job.funding || job.funding === "Not stated";
+    if (state.funding === "unknown") return unknown;
+    if (state.funding === "funded") return !unknown && !/self-funded|no funding/i.test(job.funding);
+    return true;
   });
-  if (state.sort === "deadline") {
-    jobs = jobs.sort((a, b) => (safeDate(a.deadline_date)?.getTime() ?? Infinity) - (safeDate(b.deadline_date)?.getTime() ?? Infinity));
-  } else if (state.sort === "title") {
-    jobs = jobs.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
-  } else {
-    jobs = jobs.sort((a, b) => (safeDate(b.posted_at)?.getTime() ?? 0) - (safeDate(a.posted_at)?.getTime() ?? 0));
-  }
-  return jobs;
+  const byDeadline = (a,b) => (a.deadline_date || "9999").localeCompare(b.deadline_date || "9999");
+  if (state.sort === "deadline") return jobs.sort(byDeadline);
+  if (state.sort === "title") return jobs.sort((a,b) => a.title.localeCompare(b.title));
+  if (state.sort === "newest") return jobs.sort((a,b) => (b.posted_at || "").localeCompare(a.posted_at || ""));
+  return jobs.sort((a,b) => (b.score || 0) - (a.score || 0) || byDeadline(a,b));
 }
 
 function makeTag(text, extra = "") {
@@ -72,17 +83,21 @@ function renderJob(job) {
   date.className = "job-date";
   date.append("Deadline");
   const dateValue = document.createElement("strong");
-  dateValue.textContent = job.deadline_date ? formatDate(job.deadline_date) : (job.deadline_text || "Not stated");
+  dateValue.textContent = job.deadline_date ? formatDate(job.deadline_date.slice(0, 10), {year: "numeric", month: "short", day: "numeric", timeZone: "UTC"}) : (job.deadline_text || "Not stated");
   date.append(dateValue);
   top.append(copy, date);
 
   const summary = document.createElement("p");
   summary.className = "job-summary";
-  summary.textContent = job.summary || "Open the source listing for the full project description and eligibility requirements.";
+  summary.textContent = job.matched?.length ? "Matched on " + job.matched.join(" · ") : job.summary || "";
+  summary.hidden = !summary.textContent;
 
   const tags = document.createElement("div");
   tags.className = "job-tags";
+  if (job.score) tags.append(makeTag(job.score >= 3 ? "Close match" : "Related field", job.score >= 3 ? "priority" : ""));
   (job.topics || []).forEach((topic) => tags.append(makeTag(topic)));
+  if (job.access) tags.append(makeTag(job.access));
+  if (job.retained) tags.append(makeTag("Earlier scan · verify availability", "funding"));
   tags.append(makeTag(job.funding || "Funding not stated", "funding"));
 
   const bottom = document.createElement("div");
@@ -95,7 +110,16 @@ function renderJob(job) {
   link.href = job.url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
-  link.textContent = "View original listing ↗";
+  link.textContent = "View listing ↗";
+  if (job.original_url && /^https:\/\//.test(job.original_url) && job.original_url !== job.url) {
+    const original = document.createElement("a");
+    original.textContent = "Original posting ↗";
+    original.href = job.original_url;
+    original.target = "_blank";
+    original.rel = "noopener noreferrer";
+    original.className = "view-link";
+    source.append(" · ", original);
+  }
   bottom.append(source, link);
   card.append(top, summary, tags, bottom);
   return card;
@@ -105,12 +129,13 @@ function render() {
   const jobs = matchingJobs();
   const list = $("job-list");
   list.replaceChildren(...jobs.map(renderJob));
-  $("result-count").textContent = String(state.jobs.filter(isOpen).length);
-  $("open-count").textContent = String(state.jobs.filter(isOpen).length);
-  $("source-count").textContent = String(state.sources.filter((source) => source.enabled).length);
+  $("result-count").textContent = String(jobs.length);
+  $("open-count").textContent = String(jobs.filter((job) => job.deadline_date).length);
+  $("source-count").textContent = [state.sources.filter(s => s.enabled && !s.error && s.entries_checked > 0).length, state.sources.filter(s => s.enabled).length].join(" / ");
   $("empty-state").hidden = jobs.length > 0;
-  $("empty-title").textContent = state.jobs.length && !jobs.length ? "No positions match these filters" : "No matching positions yet";
-  $("empty-message").textContent = state.jobs.length && !jobs.length
+  const hasOpen = state.jobs.some(isOpen);
+  $("empty-title").textContent = hasOpen && !jobs.length ? "No positions match these filters" : "No matching positions yet";
+  $("empty-message").textContent = hasOpen && !jobs.length
     ? "Try a different search or clear one of the filters."
     : "The tracker checks public job pages and feeds every hour. Use the source manager below to add more places to monitor.";
 }
@@ -122,14 +147,15 @@ function renderUpdateStatus(data) {
     : "The first automatic scan will run after setup";
   const errors = (data.sources || []).filter((source) => source.enabled && source.error);
   const note = $("status-note");
-  if (errors.length) {
-    note.hidden = false;
-    const names = errors.slice(0, 3).map((source) => source.name).filter(Boolean).join(", ");
-    const remainder = errors.length > 3 ? `, and ${errors.length - 3} more` : "";
-    note.textContent = `Could not read ${errors.length} source${errors.length === 1 ? "" : "s"} on the latest scan${names ? ` (${names}${remainder})` : ""}. Previously collected listings are kept where possible.`;
-  } else {
-    note.hidden = true;
-  }
+  const empty = state.sources.filter(s => s.enabled && !s.error && !s.entries_checked && !s.closed);
+  const partial = state.sources.filter(s => s.enabled && s.entries_checked && s.warning);
+  const parts = [];
+  if (errors.length) parts.push(errors.length + " unavailable");
+  if (empty.length) parts.push(empty.length + " with no readable entries");
+  if (partial.length) parts.push(partial.length + " partially read");
+  note.hidden = !parts.length;
+  note.textContent = "Source coverage · " + parts.join(" · ") + ". See individual sources below.";
+  renderSourceManager();
 }
 
 async function loadData() {
@@ -185,6 +211,14 @@ function makeSourceChip(source, pending = false) {
   link.title = url;
   link.textContent = source.name || new URL(url).hostname;
   chip.append(link);
+  const status = !pending && state.sources.find(s => s.name === source.name);
+  if (status) {
+    const info = document.createElement("small");
+    info.textContent = status.error ? "Unavailable" : status.closed ? "Closed" :
+      !status.entries_checked ? "No entries" : String(status.items_found || 0) + " / " + status.entries_checked;
+    info.title = status.error || status.warning || "Matches / entries checked";
+    chip.append(info);
+  }
   if (pending) {
     const remove = document.createElement("button");
     remove.type = "button";
@@ -288,6 +322,13 @@ $("clear-source-draft").addEventListener("click", () => {
   renderSourceManager();
   setSourceFeedback("Draft cleared.");
 });
+
+const scopeButtons = document.querySelectorAll(".scope button");
+scopeButtons.forEach((button) => button.addEventListener("click", () => {
+  state.scope = button.value;
+  scopeButtons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+  render();
+}));
 
 $("search-input").addEventListener("input", (event) => { state.search = event.target.value; render(); });
 $("topic-filter").addEventListener("change", (event) => { state.topic = event.target.value; render(); });

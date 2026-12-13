@@ -154,3 +154,17 @@ footer span:first-child { color: var(--green); font-weight: 700; }
   .job-date { max-width: 95px; white-space: normal; }
   footer { flex-direction: column; gap: 5px; }
 }
+
+.scope { display: flex; flex-wrap: wrap; gap: 7px; margin: -3px 0 16px; }
+.scope button { border: 1px solid #d5e0d3; border-radius: 20px; padding: 8px 13px; font: inherit; font-size: 12px; font-weight: 600; background: white; color: var(--green); cursor: pointer; }
+.scope button[aria-pressed="true"], .tag.priority { color: white; border-color: var(--green); background: var(--green); }
+.source-chip small { white-space: nowrap; color: var(--green); font-size: 10px; font-weight: 750; }
+.job-date { max-width: 115px; }
+.view-link { flex-shrink: 0; }
+.job-source { line-height: 1.8; }
+[hidden] { display: none !important; }
+@media (max-width: 480px) {
+  .scope button { font-size: 11px; padding: 7px 9px; }
+  .job-topline { align-items: flex-start; }
+  .job-bottomline { flex-wrap: wrap; }
+}
