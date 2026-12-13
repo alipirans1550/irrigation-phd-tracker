@@ -26,6 +26,10 @@
             <span class="meta-icon" aria-hidden="true">↻</span>
             <span id="last-updated">Checking update status…</span>
           </div>
+          <a class="manual-scan" href="https://github.com/alipirans1550/irrigation-phd-tracker/actions/workflows/deploy.yml" target="_blank" rel="noopener noreferrer">
+            <span>اسکن دستی</span><span aria-hidden="true">↗</span>
+          </a>
+          <p class="manual-scan-help">صفحه‌ی GitHub باز می‌شود؛ آنجا روی <strong>Run workflow</strong> بزن.</p>
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="sun"></div>
@@ -93,6 +97,46 @@
           <p id="empty-message">The tracker will show relevant openings after a configured source publishes them. Check back after the next hourly scan.</p>
         </div>
         <p class="source-note">Always confirm the details, funding, eligibility, and deadline on the institution’s original listing.</p>
+      </section>
+
+      <section class="source-manager" aria-labelledby="source-manager-title">
+        <div class="source-manager-heading">
+          <div>
+            <p class="eyebrow">Personalize the tracker</p>
+            <h2 id="source-manager-title">مدیریت منابع بررسی</h2>
+            <p class="source-manager-intro">آدرس صفحه‌ی عمومی فرصت‌های دکتری یا جست‌وجوی شغلی را اضافه کن. سیستم RSS و صفحه‌ی معمولی را خودش تشخیص می‌دهد.</p>
+          </div>
+          <button id="source-toggle" class="secondary-button" type="button" aria-expanded="false">افزودن منبع</button>
+        </div>
+
+        <div id="source-panel" class="source-panel" hidden>
+          <form id="source-form" class="source-form">
+            <label>نام منبع
+              <input id="source-name" type="text" maxlength="100" placeholder="مثلاً: صفحه‌ی فرصت‌های دکتری دانشگاه" required />
+            </label>
+            <label>آدرس صفحه‌ی فرصت‌ها
+              <input id="source-url" type="url" inputmode="url" placeholder="https://example.edu/jobs" required />
+            </label>
+            <p class="source-form-help">صفحه باید بدون ورود به حساب باز شود. اگر سایت دسترسی خودکار را ببندد، در آخرین اسکن به‌عنوان منبع ناموفق نشان داده می‌شود.</p>
+            <button class="primary-button" type="submit">افزودن به پیش‌نویس</button>
+          </form>
+
+          <div id="source-feedback" class="source-feedback" role="status" aria-live="polite"></div>
+          <div id="draft-sources" class="source-list"></div>
+          <div id="source-publish" class="source-publish" hidden>
+            <label for="source-json-output">فهرست کامل آماده‌ی ذخیره در GitHub</label>
+            <textarea id="source-json-output" class="source-json-output" readonly rows="8" spellcheck="false"></textarea>
+            <div class="source-actions">
+              <button id="copy-source-json" class="primary-button" type="button">کپی فهرست</button>
+              <a class="secondary-button" href="https://github.com/alipirans1550/irrigation-phd-tracker/edit/main/sources.json" target="_blank" rel="noopener noreferrer">بازکردن فایل sources.json</a>
+              <button id="clear-source-draft" class="text-button" type="button">پاک‌کردن پیش‌نویس</button>
+            </div>
+            <p class="source-form-help">در GitHub محتوای فایل را با متن کپی‌شده جایگزین کن و <strong>Commit changes</strong> را بزن. از آن به بعد این منبع در اسکن ساعتی می‌آید. برای اسکن فوری هم از دکمه‌ی «اسکن دستی» بالای صفحه استفاده کن.</p>
+          </div>
+        </div>
+
+        <h3 class="source-list-title">منابع فعلی</h3>
+        <div id="configured-sources" class="source-list"></div>
       </section>
     </main>
 

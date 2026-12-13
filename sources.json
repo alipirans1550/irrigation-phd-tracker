@@ -1,7 +1,128 @@
 [
   {
-    "name": "jobs.ac.uk",
-    "feed_url": "https://www.jobs.ac.uk/rss/",
-    "enabled": true
+    "name": "EURAXESS — irrigation opportunities",
+    "url": "https://euraxess.ec.europa.eu/jobs/search?f%5B0%5D=keywords%3Airrigation",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Josh's Water Jobs",
+    "url": "https://www.joshswaterjobs.com/opportunities",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "AgriPhD — open PhD positions in Europe",
+    "url": "https://agriphd.com/open-phd-positions/europe/",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "FindAPhD — latest projects",
+    "url": "https://www.findaphd.com/phds/latest/",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "AcademicTransfer — academic vacancies",
+    "url": "https://www.academictransfer.com/en/",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Wageningen University & Research — agriculture vacancies",
+    "url": "https://www.wur.nl/en/Jobs/Vacancies.htm?scientificfield=Agriculture&from=0",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Uppsala University — PhD vacancies",
+    "url": "https://www.uu.se/en/about-uu/join-us/jobs/?positionType=doktorand&sortValue=published",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Swedish University of Agricultural Sciences — vacancies",
+    "url": "https://www.slu.se/en/about-slu/work-at-slu/jobs-and-vacancies/",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "University of Copenhagen — PhD positions",
+    "url": "https://employment.ku.dk/phd/",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Technical University of Denmark — vacancies",
+    "url": "https://www.dtu.dk/english/About/JOB-and-CAREER/vacant-positions",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Wetsus — PhD research positions",
+    "url": "https://phdpositionswetsus.eu/available-research-position/",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Norwegian University of Life Sciences — vacancies",
+    "url": "https://www.nmbu.no/en/about/vacancies",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "University of Twente — vacancies",
+    "url": "https://www.utwente.nl/en/organization/careers/?educationlevel=74185,74187,74186,74189,74188,74184",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "University of Auckland — jobs",
+    "url": "https://jobs.auckland.ac.nz/?languageCd=ENG",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Massey University — current vacancies",
+    "url": "https://masseyunicareers.nga.net.nz/cp/index.cfm?AudienceTypeCode=EXT",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "University of Amsterdam — PhD vacancies",
+    "url": "https://www.uva.nl/en/research/phd/phd-vacancies/phd-vacancies.html",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Aalborg University — PhD positions",
+    "url": "https://www.vacancies.aau.dk/phd-positions/",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "University of Southern Denmark — PhD vacancies",
+    "url": "https://www.sdu.dk/en/service/ledige_stillinger/phd",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Leiden University — PhD vacancies",
+    "url": "https://www.universiteitleiden.nl/en/vacancies?functioncategory=phd-function",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "IRTA — agricultural research vacancies",
+    "url": "https://talent.irta.cat/en/jobs",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Agricultural Engineering vacancies — IOE Agrineer",
+    "url": "https://ioeagrineer.blogspot.com/search/label/vacancies",
+    "enabled": true,
+    "mode": "auto"
   }
 ]
