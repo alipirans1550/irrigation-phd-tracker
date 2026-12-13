@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A focused tracker for PhD positions in agricultural irrigation, water management, and crop stress." />
+    <title>Irrigation PhD Finder</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Irrigation PhD Finder home">
+        <span class="brand-mark" aria-hidden="true">I</span>
+        <span>Irrigation PhD Finder</span>
+      </a>
+      <span class="update-pill"><span class="pulse" aria-hidden="true"></span> Hourly scan</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">A focused academic opportunity tracker</p>
+          <h1>Find your next PhD in <span>agricultural water.</span></h1>
+          <p class="hero-text">New doctoral opportunities in irrigation, drainage, water resources, and crop responses to drought and heat.</p>
+          <div class="hero-meta">
+            <span class="meta-icon" aria-hidden="true">↻</span>
+            <span id="last-updated">Checking update status…</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="field field-back"></div>
+          <div class="field field-mid"></div>
+          <div class="field field-front"></div>
+          <div class="water-line water-one"></div>
+          <div class="water-line water-two"></div>
+          <div class="water-line water-three"></div>
+          <span class="art-label">WATER · CROPS · RESEARCH</span>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Listing summary">
+        <div class="stat-card"><span class="stat-label">Matching positions</span><strong id="result-count">—</strong></div>
+        <div class="stat-card"><span class="stat-label">Open deadlines</span><strong id="open-count">—</strong></div>
+        <div class="stat-card"><span class="stat-label">Sources checked</span><strong id="source-count">—</strong></div>
+      </section>
+
+      <section class="listing-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Latest opportunities</p>
+            <h2>PhD positions</h2>
+          </div>
+          <label class="sort-control">Sort by
+            <select id="sort-select" aria-label="Sort positions">
+              <option value="newest">Newest first</option>
+              <option value="deadline">Deadline soonest</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="filters" role="search">
+          <label class="search-box">
+            <span class="sr-only">Search positions</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="search-input" type="search" placeholder="Search topics, universities, or countries" autocomplete="off" />
+          </label>
+          <label class="filter-control">Topic
+            <select id="topic-filter">
+              <option value="">All topics</option>
+              <option value="Irrigation">Irrigation</option>
+              <option value="Water resources">Water resources</option>
+              <option value="Drainage">Drainage</option>
+              <option value="Drought and heat">Drought and heat</option>
+              <option value="Crop water relations">Crop water relations</option>
+            </select>
+          </label>
+          <label class="filter-control">Funding
+            <select id="funding-filter">
+              <option value="">Any status</option>
+              <option value="funded">Funded / studentship</option>
+              <option value="unknown">Not stated</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="status-note" class="status-note" hidden></div>
+        <div id="job-list" class="job-list" aria-live="polite"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">⌕</div>
+          <h3 id="empty-title">No matching positions yet</h3>
+          <p id="empty-message">The tracker will show relevant openings after a configured source publishes them. Check back after the next hourly scan.</p>
+        </div>
+        <p class="source-note">Always confirm the details, funding, eligibility, and deadline on the institution’s original listing.</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>Irrigation PhD Finder</span>
+      <span>Independent opportunity tracker · Links lead to original sources</span>
+    </footer>
+    <script src="app.js" defer></script>
+  </body>
+</html>

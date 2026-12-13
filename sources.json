@@ -1,0 +1,7 @@
+[
+  {
+    "name": "jobs.ac.uk",
+    "feed_url": "https://www.jobs.ac.uk/rss/",
+    "enabled": true
+  }
+]
