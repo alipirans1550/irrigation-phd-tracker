@@ -614,25 +614,18 @@ def finalize(item, source):
     if not acceptable(item):
         return None
     found, score = matches(item.title, item.description)
-    query_topic = source.get("query_topic", "").strip()
-    query_match_label = (
-        f"{query_topic.title()} search result"
-        if query_topic
-        else "EveryPhD subject search result"
-        if source.get("query_topics")
-        else ""
-    )
-    if not score:
-        if not query_match_label:
-            return None
-        # A result returned by a dedicated subject search is useful evidence of relevance.
-        # Keep it as a related result and label the query instead of inventing a topic match.
-        score = 1
     link = normalize_url(item.url)
+    direct_urls = {normalize_url(url) for url in source.get("direct_urls", [])}
+    if not score:
+        if link not in direct_urls:
+            return None
+        # Preserve the five specific listings the user identified when a page exposes
+        # too little text for ordinary topic matching.
+        score = 1
     # Supply the terms which actually matched, not a generic description.
     reasons = list(dict.fromkeys(found.values()))
-    if not reasons and query_match_label:
-        reasons = [query_match_label]
+    if not reasons and link in direct_urls:
+        reasons = ["Selected EveryPhD listing"]
     access = item.access
     if re.search(r"uk students only|only open to uk|uk applicants only", item.description, re.IGNORECASE):
         access = "UK only"
@@ -1159,6 +1152,31 @@ def general_items(root, source):
 
 def everyphd_items(root, source):
     """Read individual EveryPhD vacancies while ignoring its subject/country indexes."""
+    source_parts = urlsplit(source["url"])
+    if re.fullmatch(r"/phds/[^/]+/?", source_parts.path) and not source_parts.query:
+        title_node = next((n for n in nodes(root, "h1") if node_text(n)), None)
+        if not title_node:
+            title_node = next((n for n in nodes(root, "title") if node_text(n)), None)
+        title = node_text(title_node) if title_node else ""
+        if not title or title.lower() == "everyphd":
+            return
+        main = next(nodes(root, "main"), None) or next(nodes(root, "article"), None) or root
+        detail = node_text(main)
+        yield Listing(
+            title[:320],
+            source["url"],
+            detail[: MAX_LISTING_TEXT * 4],
+            country=infer_country(detail[:800]),
+            posted=extract_date(
+                detail,
+                re.compile(r"\b(?:posted(?: on)?|date added|published(?: on)?)\b", re.IGNORECASE),
+            ),
+            deadline=extract_date(detail),
+            phd=bool(source.get("phd_only", True)),
+            rolling=bool(re.search(r"until (?:position is )?filled", detail, re.IGNORECASE)),
+        )
+        return
+
     for item in general_items(root, source):
         parts = urlsplit(item.url)
         if parts.hostname != "everyphd.com":
@@ -1327,6 +1345,7 @@ def read_source(source, previous=None, fetch_page=fetch):
             )
             for topic in query_topics
         ]
+    search_urls.extend(source.get("direct_urls", []))
     for first_url in search_urls:
         url = first_url
         local_seen = set()
@@ -1362,6 +1381,7 @@ def read_source(source, previous=None, fetch_page=fetch):
             source.get("details")
             and interest(item) >= 3
             and urlsplit(item.url).netloc == urlsplit(source["url"]).netloc
+            and normalize_url(item.url) not in {normalize_url(url) for url in source.get("direct_urls", [])}
         ):
             last = previous.get(item.url)
             if (
