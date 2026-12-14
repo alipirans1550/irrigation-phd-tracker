@@ -238,13 +238,17 @@
     "name": "EveryPhD — latest positions",
     "url": "https://everyphd.com/",
     "enabled": true,
-    "mode": "auto"
+    "mode": "auto",
+    "parser": "everyphd",
+    "phd_only": true,
+    "details": 8
   },
   {
     "name": "EveryPhD — irrigation search",
     "url": "https://everyphd.com/phds?q=irrigation",
     "enabled": true,
     "mode": "auto",
+    "parser": "everyphd",
     "phd_only": true,
     "query_topic": "irrigation",
     "details": 8
