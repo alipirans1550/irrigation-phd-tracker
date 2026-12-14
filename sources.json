@@ -266,5 +266,14 @@
       "https://everyphd.com/phds/nerc-gw4-dtp-phd-studentship-for-september-2027-entry-exploiting-insar-exeter-6058"
     ],
     "details": 8
+  },
+  {
+    "name": "Stem Skills Lab — funded PhD opportunities",
+    "url": "https://stemskillslab.com/opportunities/phd/",
+    "enabled": true,
+    "mode": "auto",
+    "phd_only": true,
+    "pages": 18,
+    "details": 15
   }
 ]

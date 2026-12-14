@@ -47,6 +47,8 @@ function matchingJobs() {
   const byDeadline = (a,b) => (a.deadline_date || "9999").localeCompare(b.deadline_date || "9999");
   if (state.sort === "deadline") return jobs.sort(byDeadline);
   if (state.sort === "title") return jobs.sort((a,b) => a.title.localeCompare(b.title));
+  if (state.sort === "added") return jobs.sort((a,b) =>
+    (b.added_at || "").localeCompare(a.added_at || "") || (b.score || 0) - (a.score || 0) || byDeadline(a,b));
   if (state.sort === "newest") return jobs.sort((a,b) => (b.posted_at || "").localeCompare(a.posted_at || ""));
   return jobs.sort((a,b) => (b.score || 0) - (a.score || 0) || byDeadline(a,b));
 }
