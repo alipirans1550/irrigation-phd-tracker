@@ -17,7 +17,7 @@ from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -615,8 +615,15 @@ def finalize(item, source):
         return None
     found, score = matches(item.title, item.description)
     query_topic = source.get("query_topic", "").strip()
+    query_match_label = (
+        f"{query_topic.title()} search result"
+        if query_topic
+        else "EveryPhD subject search result"
+        if source.get("query_topics")
+        else ""
+    )
     if not score:
-        if not query_topic:
+        if not query_match_label:
             return None
         # A result returned by a dedicated subject search is useful evidence of relevance.
         # Keep it as a related result and label the query instead of inventing a topic match.
@@ -624,8 +631,8 @@ def finalize(item, source):
     link = normalize_url(item.url)
     # Supply the terms which actually matched, not a generic description.
     reasons = list(dict.fromkeys(found.values()))
-    if not reasons and query_topic:
-        reasons = [f"{query_topic.title()} search result"]
+    if not reasons and query_match_label:
+        reasons = [query_match_label]
     access = item.access
     if re.search(r"uk students only|only open to uk|uk applicants only", item.description, re.IGNORECASE):
         access = "UK only"
@@ -1309,23 +1316,37 @@ def read_source(source, previous=None, fetch_page=fetch):
             status.update({"entries_checked": 0, "items_found": 0, "closed": True})
             return [], status
 
-    url = source["url"]
-    while url and url not in seen and len(seen) < pages:
-        try:
-            body, base = fetch_page(url)
-            entries, mode, nxt = parse_page(body, dict(source, url=base, first=source["url"]))
-            seen.add(url)
-            status["mode"] = mode
-            status["pages"] += 1
-            for item in entries:
-                if item.url not in candidates or len(item.title) > len(candidates[item.url].title):
-                    candidates[item.url] = item
-            url = nxt
-        except Exception as exc:
-            if not seen:
-                raise
-            status["warning"] = "Only some pages were readable: " + str(exc)[:110]
-            break
+    search_urls = [source["url"]]
+    query_topics = source.get("query_topics", [])
+    if query_topics:
+        parts = urlsplit(source["url"])
+        base_query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True) if key != "q"]
+        search_urls = [
+            urlunsplit(
+                (parts.scheme, parts.netloc, parts.path, urlencode([*base_query, ("q", str(topic))]), parts.fragment)
+            )
+            for topic in query_topics
+        ]
+    for first_url in search_urls:
+        url = first_url
+        local_seen = set()
+        while url and url not in seen and len(local_seen) < pages:
+            try:
+                body, base = fetch_page(url)
+                entries, mode, nxt = parse_page(body, dict(source, url=base, first=first_url))
+                seen.add(url)
+                local_seen.add(url)
+                status["mode"] = mode
+                status["pages"] += 1
+                for item in entries:
+                    if item.url not in candidates or len(item.title) > len(candidates[item.url].title):
+                        candidates[item.url] = item
+                url = nxt
+            except Exception as exc:
+                if not seen:
+                    raise
+                status["warning"] = "Only some pages were readable: " + str(exc)[:110]
+                break
 
     status["entries_checked"] = len(candidates)
     if not candidates:
