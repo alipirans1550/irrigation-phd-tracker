@@ -1150,6 +1150,21 @@ def general_items(root, source):
         )
 
 
+def everyphd_items(root, source):
+    """Read individual EveryPhD vacancies while ignoring its subject/country indexes."""
+    for item in general_items(root, source):
+        parts = urlsplit(item.url)
+        if parts.hostname != "everyphd.com":
+            continue
+        # Search/category URLs such as /phds?country=... are browse pages, not vacancies.
+        # Actual vacancy pages use /phds/<slug> and contain no query string.
+        if not re.fullmatch(r"/phds/[^/]+/?", parts.path) or parts.query:
+            continue
+        if re.match(r"phd programs? in |phd scholarships? in ", plain(item.title)):
+            continue
+        yield item
+
+
 PARSERS = {
     "josh": josh_items,
     "lancaster": lancaster_items,
@@ -1157,6 +1172,7 @@ PARSERS = {
     "aarhus": programme_items,
     "yorkshire": programme_items,
     "centa": programme_items,
+    "everyphd": everyphd_items,
 }
 
 
