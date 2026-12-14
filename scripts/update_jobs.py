@@ -1527,6 +1527,10 @@ def collect(sources, previous, fetch_page=fetch):
         ):
             jobs.append(dict(old, retained=True))
     jobs = deduplicate(jobs)
+    scan_time = now_iso()
+    for job in jobs:
+        old = prior.get(normalize_url(job.get("url", "")), {})
+        job["added_at"] = old.get("added_at") or scan_time
     jobs.sort(key=lambda j: (-j["score"], j.get("deadline_date") or "9999", j["title"]))
     return {"schema": 2, "updated_at": now_iso(), "jobs": jobs, "sources": statuses}
 
