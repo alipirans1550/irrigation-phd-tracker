@@ -8,6 +8,7 @@ import json
 import os
 import re
 import socket
+import unicodedata
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -109,6 +110,9 @@ TOPIC_TERMS = {
         "irrigation evaluation",
         "irrigation system design",
         "pressurized irrigation",
+        "riego",
+        "regadio",
+        "area regada",
         "peppermint irrigation",
         "peppermint water stress",
         "irrigation of medicinal plants",
@@ -137,6 +141,12 @@ TOPIC_TERMS = {
         "water yield quality trade off",
         "water yield quality trade offs",
         "water-yield-quality trade-offs",
+        "uso eficiente del agua",
+        "eficiencia hidrica",
+        "gestion del agua",
+        "gestion de los recursos hidricos",
+        "recursos hidricos",
+        "productividad del agua",
     ),
     "Drainage": (
         "drainage",
@@ -144,6 +154,7 @@ TOPIC_TERMS = {
         "subsurface drainage",
         "agricultural drainage",
         "waterlogging",
+        "drenaje agricola",
     ),
     "Drought and heat": (
         "drought",
@@ -166,6 +177,9 @@ TOPIC_TERMS = {
         "physiological response to drought",
         "plant physiology under drought",
         "plant physiology under water stress",
+        "sequia",
+        "estres hidrico",
+        "resiliencia a la sequia",
     ),
     "Crop water relations": (
         "crop water relations",
@@ -194,6 +208,9 @@ TOPIC_TERMS = {
         "gravimetric soil moisture",
         "tdr",
         "spad",
+        "humedad del suelo",
+        "agua del suelo",
+        "relaciones hidricas de las plantas",
     ),
 }
 
@@ -306,7 +323,7 @@ def validate_public_source_url(value: str) -> str:
 
 # General job boards need evidence of a doctoral opening, not just a PhD requirement.
 PHD_RE = re.compile(
-    r"\b(?:ph\.?\s*d|dphil|doctoral|doctorate|studentships?|predoctoral|doktora?nd\w*|"
+    r"\b(?:ph\.?\s*d|dphil|doctoral|doctorate|doctorad\w*|studentships?|predoctoral|doktora?nd\w*|"
     r"promovendus|doctorant\w*|contrat doctoral|th[èe]se|doktorgradsstipendiat)\b",
     re.IGNORECASE,
 )
@@ -322,13 +339,14 @@ CLOSED = re.compile(
     re.IGNORECASE,
 )
 AG = re.compile(
-    r"\b(?:agri\w*|agro\w*|arable|cropp?\w*|farm\w*|rice|maize|wheat|horticultur\w*|"
+    r"\b(?:agri\w*|agro\w*|arable|cropp?\w*|cultiv\w*|farm\w*|rice|arroz|maize|wheat|horticultur\w*|"
     r"vineyard\w*|viticulture|grasslands?|pasture\w*|rainfed|food production|food security|"
     r"plant physiology|plant water|root zone|plant soil|soil plant)\b"
 )
 WATER = re.compile(
     r"\b(?:water|rainfall|runoff|evaporation|transpiration|hydrolog\w*|"
-    r"irrigat\w*|groundwater|drought\w*|salinity|heat|soil moisture|dryland\w*|hydroclimat\w*)\b"
+    r"irrigat\w*|riego\w*|regad\w*|agua\w*|hidric\w*|groundwater|drought\w*|sequia\w*|"
+    r"salinity|heat|soil moisture|humedad del suelo|dryland\w*|hydroclimat\w*)\b"
 )
 OFF_SUBJECT = re.compile(
     r"\b(?:antarcti\w*|mars|glaci\w*|icebergs?|firn|seismic|landslide\w*|malaria|"
@@ -338,13 +356,14 @@ OFF_SUBJECT = re.compile(
 BROAD = {
     "Water resources": r"\b(?:groundwater|aquifers?|hydrogeolog\w*|(?:eco)?hydrolog(?:y|ic|ical)|"
     r"hydroclimat\w*|water (?:security|scarcity|availability|allocation|budget\w*|demand|storage)|"
-    r"water (?:and carbon )?footprint|water[ -]level management|catchment management|water decision making|water supply|watershed management)\b",
+    r"water (?:and carbon )?footprint|water[ -]level management|catchment management|water decision making|water supply|watershed management|"
+    r"uso eficiente del agua|eficiencia hidrica|gestion del agua|recursos hidricos|productividad del agua)\b",
     "Crop water relations": r"\b(?:evapotranspiration|water uptake|water acquisition|water retention|"
     r"root water|soil water|plant hydraulics|soil plant interactions?|plant soil interactions?|"
     r"plant water use|stomatal conductance|crop coefficients?|vapou?r pressure deficit)\b",
-    "Drought and heat": r"\b(?:drought\w*|heatwaves?|heat waves?|heat tolerance|climate extremes|dry spells?|hydrothermal stress\w*)\b",
-    "Drainage": r"\b(?:waterlogged|land drainage|soil salinity|agricultural runoff|tile drains?)\b",
-    "Irrigation": r"\b(?:irrigat\w*|irrigaci[oó]n|bew[aä]sserung|fertigation|root zone drying|alternate wetting and drying)\b",
+    "Drought and heat": r"\b(?:drought\w*|sequia\w*|estres hidrico|resiliencia a la sequia|heatwaves?|heat waves?|heat tolerance|climate extremes|dry spells?|hydrothermal stress\w*)\b",
+    "Drainage": r"\b(?:waterlogged|land drainage|drenaje agricola|soil salinity|agricultural runoff|tile drains?)\b",
+    "Irrigation": r"\b(?:irrigat\w*|riego\w*|regad\w*|irrigaci[oó]n|bew[aä]sserung|fertigation|root zone drying|alternate wetting and drying)\b",
 }
 TOPIC_RE = {
     name: re.compile(
@@ -356,7 +375,8 @@ TOPIC_RE = {
     for name, values in TOPIC_TERMS.items()
 }
 DOMAIN = re.compile(
-    r"\b(?:agricultur\w*|agronom\w*|crop\w*|farm\w*|soil\w*|hydro\w*|water\w*|"
+    r"\b(?:agricultur\w*|agronom\w*|crop\w*|cultiv\w*|farm\w*|soil\w*|suelo\w*|agua\w*|riego\w*|"
+    r"hydro\w*|water\w*|"
     r"plant physiolog\w*|irrigat\w*|drought\w*|viticultur\w*|grasslands?|dryland\w*|"
     r"evapotranspiration|agroecolog\w*|rainfed)\b"
 )
@@ -377,7 +397,9 @@ def today():
 
 
 def plain(value):
-    return re.sub(r"[\W_]+", " ", value.casefold()).strip()
+    normalized = unicodedata.normalize("NFKD", str(value).casefold())
+    normalized = "".join(char for char in normalized if not unicodedata.combining(char))
+    return re.sub(r"[\W_]+", " ", normalized).strip()
 
 
 def extract_date(text, prefix=DUE):
@@ -513,7 +535,7 @@ def matches(title, description):
     if not found:
         return {}, 0
     primary = (
-        ("Irrigation" in found and (agriculture or "irrig" in name))
+        ("Irrigation" in found and (agriculture or re.search(r"\b(?:irrig\w*|riego\w*|regadio\w*)\b", name)))
         or (
             AG.search(name)
             and (
@@ -526,14 +548,15 @@ def matches(title, description):
         )
         or bool(
             re.search(
-                r"\b(?:soil moisture|root zone|water use efficiency|crop water|soil water|water productivity|plant water)\b",
+                r"\b(?:soil moisture|root zone|water use efficiency|crop water|soil water|water productivity|plant water|"
+                r"uso eficiente del agua|eficiencia hidrica|agua del suelo|humedad del suelo)\b",
                 name,
             )
         )
     )
     rank = (
         5
-        if "Irrigation" in found and "irrig" in name
+        if "Irrigation" in found and re.search(r"\b(?:irrig\w*|riego\w*|regadio\w*)\b", name)
         else 4
         if "Irrigation" in found and primary
         else 3
@@ -591,11 +614,18 @@ def finalize(item, source):
     if not acceptable(item):
         return None
     found, score = matches(item.title, item.description)
+    query_topic = source.get("query_topic", "").strip()
     if not score:
-        return None
+        if not query_topic:
+            return None
+        # A result returned by a dedicated subject search is useful evidence of relevance.
+        # Keep it as a related result and label the query instead of inventing a topic match.
+        score = 1
     link = normalize_url(item.url)
     # Supply the terms which actually matched, not a generic description.
     reasons = list(dict.fromkeys(found.values()))
+    if not reasons and query_topic:
+        reasons = [f"{query_topic.title()} search result"]
     access = item.access
     if re.search(r"uk students only|only open to uk|uk applicants only", item.description, re.IGNORECASE):
         access = "UK only"
