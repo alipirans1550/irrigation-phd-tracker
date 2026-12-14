@@ -194,7 +194,10 @@ function finishManualScan(message, isError = false) {
   manualScanBusy = false;
   $("manual-scan").removeAttribute("aria-disabled");
   $("manual-scan").classList.remove("is-busy");
-  if (turnstileWidgetId !== null && window.turnstile) window.turnstile.reset(turnstileWidgetId);
+  if (turnstileWidgetId !== null && window.turnstile) {
+    window.turnstile.remove(turnstileWidgetId);
+    turnstileWidgetId = null;
+  }
   setManualScanStatus(message, isError);
 }
 
@@ -240,11 +243,14 @@ function loadTurnstile() {
   if (turnstileScriptPromise) return turnstileScriptPromise;
   turnstileScriptPromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    
-    
-    script.onload = resolve;
+    window.irrig8TurnstileLoaded = () => {
+      delete window.irrig8TurnstileLoaded;
+      resolve();
+    };
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=irrig8TurnstileLoaded";
     script.onerror = () => {
+      delete window.irrig8TurnstileLoaded;
+      script.remove();
       turnstileScriptPromise = null;
       reject(new Error("The security check could not load. Please try again."));
     };
@@ -254,8 +260,9 @@ function loadTurnstile() {
 }
 
 async function startManualScan(event) {
-  if (!SCAN_CONFIG.endpoint || !SCAN_CONFIG.siteKey || manualScanBusy) return;
+  if (!SCAN_CONFIG.endpoint || !SCAN_CONFIG.siteKey) return;
   event.preventDefault();
+  if (manualScanBusy) return;
   manualScanBusy = true;
   manualScanBaseline = state.updatedAt;
   $("manual-scan").setAttribute("aria-disabled", "true");
@@ -263,13 +270,18 @@ async function startManualScan(event) {
   setManualScanStatus("Starting a secure scan…");
   try {
     await loadTurnstile();
-    await new Promise((resolve) => window.turnstile.ready(resolve));
     if (turnstileWidgetId === null) {
       turnstileWidgetId = window.turnstile.render($("turnstile-container"), {
         sitekey: SCAN_CONFIG.siteKey,
-        size: "invisible",
+        execution: "execute",
+        appearance: "interaction-only",
+        retry: "never",
         action: "manual_scan",
-        callback: (token) => dispatchManualScan(token),
+        callback: (token) => {
+          window.turnstile.remove(turnstileWidgetId);
+          turnstileWidgetId = null;
+          dispatchManualScan(token);
+        },
         "error-callback": () => finishManualScan("The security check failed. Please try again.", true),
         "expired-callback": () => finishManualScan("The security check expired. Please try again.", true),
       });
