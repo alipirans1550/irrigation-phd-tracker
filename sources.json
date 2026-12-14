@@ -234,4 +234,253 @@
     "organization": "Lund University",
     "country": "Sweden"
   }
+  [
+  {
+    "name": "EURAXESS — irrigation opportunities",
+    "url": "https://euraxess.ec.europa.eu/jobs/search?f%5B0%5D=keywords%3Airrigation",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Josh's Water Jobs — PhD",
+    "url": "https://www.joshswaterjobs.com/opportunities?position_type=Academic-PhD",
+    "enabled": true,
+    "mode": "auto",
+    "parser": "josh",
+    "pages": 18,
+    "details": 15
+  },
+  {
+    "name": "AgriPhD — open PhD positions",
+    "url": "https://agriphd.com/open-phd-positions/",
+    "enabled": true,
+    "mode": "auto",
+    "details": 4,
+    "phd_only": true
+  },
+  {
+    "name": "FindAPhD — irrigation",
+    "url": "https://www.findaphd.com/phds/?Keywords=irrigation",
+    "enabled": true,
+    "mode": "auto",
+    "phd_only": true
+  },
+  {
+    "name": "AcademicTransfer — academic vacancies",
+    "url": "https://www.academictransfer.com/en/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Netherlands"
+  },
+  {
+    "name": "Wageningen University & Research — agriculture vacancies",
+    "url": "https://www.wur.nl/en/jobs/jobs-wageningen-university-research",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Netherlands",
+    "organization": "Wageningen University & Research"
+  },
+  {
+    "name": "Uppsala University — PhD vacancies",
+    "url": "https://www.uu.se/en/about-uu/join-us/jobs-and-vacancies?varbiCategory=PhD+positions",
+    "enabled": true,
+    "mode": "auto",
+    "pages": 3,
+    "country": "Sweden",
+    "organization": "Uppsala University"
+  },
+  {
+    "name": "Swedish University of Agricultural Sciences — vacancies",
+    "url": "https://www.slu.se/en/about-slu/work-at-slu/jobs-and-vacancies/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Sweden",
+    "organization": "Swedish University of Agricultural Sciences"
+  },
+  {
+    "name": "University of Copenhagen — PhD positions",
+    "url": "https://employment.ku.dk/phd/",
+    "enabled": true,
+    "mode": "auto",
+    "phd_only": true,
+    "country": "Denmark",
+    "organization": "University of Copenhagen"
+  },
+  {
+    "name": "Technical University of Denmark — vacancies",
+    "url": "https://www.dtu.dk/english/About/JOB-and-CAREER/vacant-positions",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Denmark",
+    "organization": "Technical University of Denmark"
+  },
+  {
+    "name": "Wetsus — PhD research positions",
+    "url": "https://phdpositionswetsus.eu/available-research-position/",
+    "enabled": true,
+    "mode": "auto",
+    "phd_only": true,
+    "country": "Netherlands",
+    "organization": "Wetsus"
+  },
+  {
+    "name": "Norwegian University of Life Sciences — vacancies",
+    "url": "https://www.nmbu.no/en/about/vacancies",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Norway",
+    "organization": "Norwegian University of Life Sciences"
+  },
+  {
+    "name": "University of Twente — vacancies",
+    "url": "https://www.utwente.nl/en/organization/careers/?educationlevel=74185,74187,74186,74189,74188,74184",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Netherlands",
+    "organization": "University of Twente"
+  },
+  {
+    "name": "University of Auckland — jobs",
+    "url": "https://jobs.auckland.ac.nz/?languageCd=ENG",
+    "enabled": true,
+    "mode": "auto",
+    "country": "New Zealand"
+  },
+  {
+    "name": "Massey University — current vacancies",
+    "url": "https://www.massey.ac.nz/about/jobs-at-massey/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "New Zealand"
+  },
+  {
+    "name": "University of Amsterdam — PhD vacancies",
+    "url": "https://www.uva.nl/en/research/phd/phd-vacancies/phd-vacancies.html",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Netherlands",
+    "organization": "University of Amsterdam"
+  },
+  {
+    "name": "Aalborg University — PhD positions",
+    "url": "https://www.vacancies.aau.dk/phd-positions/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Denmark",
+    "organization": "Aalborg University"
+  },
+  {
+    "name": "University of Southern Denmark — PhD vacancies",
+    "url": "https://fa-eosd-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs?lastSelectedFacet=CATEGORIES&selectedCategoriesFacet=300000002425892",
+    "enabled": true,
+    "mode": "auto",
+    "phd_only": true,
+    "country": "Denmark",
+    "organization": "University of Southern Denmark"
+  },
+  {
+    "name": "Leiden University — PhD vacancies",
+    "url": "https://www.universiteitleiden.nl/en/vacancies?functioncategory=phd-function",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Netherlands",
+    "organization": "Leiden University"
+  },
+  {
+    "name": "IRTA — agricultural research vacancies",
+    "url": "https://talent.irta.cat/en/jobs",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Spain",
+    "organization": "IRTA"
+  },
+  {
+    "name": "Agricultural Engineering vacancies — IOE Agrineer",
+    "url": "https://ioeagrineer.blogspot.com/search/label/vacancies",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Aarhus University — Technical Sciences",
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Denmark",
+    "organization": "Aarhus University",
+    "parser": "aarhus",
+    "details": 3
+  },
+  {
+    "name": "Lancaster Environment Centre",
+    "url": "https://www.lancaster.ac.uk/lec/graduate-school/phd/phd-opportunities/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United Kingdom",
+    "organization": "Lancaster University",
+    "parser": "lancaster"
+  },
+  {
+    "name": "TERRA-MED — doctoral research projects",
+    "url": "https://terra-med.euroregio.eu/call-overview/phd-offers",
+    "enabled": true,
+    "mode": "auto",
+    "parser": "terra",
+    "deadline_url": "https://terra-med.euroregio.eu/events/closing-of-the-call-for-candidates"
+  },
+  {
+    "name": "Yorkshire Environmental Sciences — YES•DTN",
+    "url": "https://yes-dtn.ac.uk/research/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United Kingdom",
+    "organization": "University of Leeds / University of York",
+    "parser": "yorkshire",
+    "pages": 13,
+    "deadline_url": "https://yes-dtn.ac.uk/apply/"
+  },
+  {
+    "name": "CENTA — PhD studentships",
+    "url": "https://centa.ac.uk/projects/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United Kingdom",
+    "organization": "CENTA doctoral partnership",
+    "parser": "centa",
+    "pages": 12,
+    "deadline_url": "https://centa.ac.uk/apply/"
+  },
+  {
+    "name": "European Geosciences Union",
+    "url": "https://www.egu.eu/jobs/rss/",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "Agristok — PhDs",
+    "url": "https://agristok.net/category/phds/",
+    "enabled": true,
+    "mode": "auto",
+    "pages": 2
+  },
+  {
+    "name": "Lund University — vacancies",
+    "url": "https://www.lunduniversity.lu.se/vacancies",
+    "enabled": true,
+    "mode": "auto",
+    "organization": "Lund University",
+    "country": "Sweden"
+  },
+  {
+    "name": "everyphd 1",
+    "url": "https://everyphd.com/",
+    "enabled": true,
+    "mode": "auto"
+  },
+  {
+    "name": "everyphd 2",
+    "url": "https://everyphd.com/phds?q=irrigation",
+    "enabled": true,
+    "mode": "auto"
+  }
+]
 ]
