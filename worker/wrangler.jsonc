@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "irrigation-phd-scan-trigger",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-14",
+  "routes": [
+    { "pattern": "scan.irrig8.ir", "custom_domain": true }
+  ],
+  "vars": {
+    "ALLOWED_ORIGIN": "https://irrig8.ir",
+    "GITHUB_OWNER": "alipirans1550",
+    "GITHUB_REPO": "irrigation-phd-tracker",
+    "GITHUB_WORKFLOW": "deploy.yml",
+    "GITHUB_REF": "main",
+    "TURNSTILE_HOSTNAME": "irrig8.ir",
+    "TURNSTILE_ACTION": "manual_scan"
+  },
+  "ratelimits": [
+    {
+      "name": "SCAN_RATE_LIMITER",
+      "namespace_id": "2026121401",
+      "simple": { "limit": 1, "period": 60 }
+    }
+  ]
+}
