@@ -244,13 +244,20 @@
     "details": 8
   },
   {
-    "name": "EveryPhD — irrigation search",
+    "name": "EveryPhD — irrigation and related searches",
     "url": "https://everyphd.com/phds?q=irrigation",
     "enabled": true,
     "mode": "auto",
     "parser": "everyphd",
     "phd_only": true,
-    "query_topic": "irrigation",
+    "query_topics": [
+      "irrigation",
+      "irrigated area",
+      "soil water",
+      "soil moisture",
+      "water stress",
+      "drought"
+    ],
     "details": 8
   }
 ]
