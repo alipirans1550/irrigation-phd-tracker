@@ -26,10 +26,11 @@
             <span class="meta-icon" aria-hidden="true">↻</span>
             <span id="last-updated">Checking update status…</span>
           </div>
-          <a class="manual-scan" href="https://github.com/alipirans1550/irrigation-phd-tracker/actions/workflows/deploy.yml" target="_blank" rel="noopener noreferrer">
-            <span>Manual scan</span><span aria-hidden="true">↗</span>
+          <a id="manual-scan" class="manual-scan" href="https://github.com/alipirans1550/irrigation-phd-tracker/actions/workflows/deploy.yml" target="_blank" rel="noopener noreferrer">
+            <span>Manual scan</span><span aria-hidden="true">↻</span>
           </a>
-          <p class="manual-scan-help">GitHub Actions will open. Select <strong>Run workflow</strong> to refresh the listings now.</p>
+          <p id="manual-scan-status" class="manual-scan-help" role="status" aria-live="polite">GitHub Actions will open. Select <strong>Run workflow</strong> to refresh the listings now.</p>
+          <div id="turnstile-container"></div>
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="sun"></div>
@@ -151,6 +152,7 @@
       <span>Irrigation PhD Finder</span>
       <span>Independent opportunity tracker · Links lead to original sources</span>
     </footer>
+    <script src="scan-config.js" defer></script>
     <script src="app.js" defer></script>
   </body>
 </html>

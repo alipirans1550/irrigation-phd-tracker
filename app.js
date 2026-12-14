@@ -1,7 +1,8 @@
 const DATA_URL = "jobs.json";
 const SOURCES_URL = "sources.json";
 const SOURCE_DRAFT_KEY = "irrigation-phd-finder-source-draft-v1";
-const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "", topic: "", funding: "", sort: "relevance", scope: "all" };
+const SCAN_CONFIG = window.TRACKER_SCAN_CONFIG || {};
+const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "", topic: "", funding: "", sort: "relevance", scope: "all", updatedAt: "" };
 
 const $ = (id) => document.getElementById(id);
 
@@ -165,15 +166,123 @@ async function loadData() {
     const data = await response.json();
     state.jobs = Array.isArray(data.jobs) ? data.jobs : [];
     state.sources = Array.isArray(data.sources) ? data.sources : [];
+    state.updatedAt = data.updated_at || "";
     renderUpdateStatus(data);
   } catch (error) {
     state.jobs = [];
     state.sources = [];
+    state.updatedAt = "";
     $("last-updated").textContent = "Waiting for the first successful scan";
     $("status-note").hidden = false;
     $("status-note").textContent = "The site is online, but its listing data has not been published yet. Check the repository’s Actions tab after setup.";
   }
   render();
+}
+
+let turnstileScriptPromise = null;
+let turnstileWidgetId = null;
+let manualScanBusy = false;
+let manualScanBaseline = "";
+
+function setManualScanStatus(message, isError = false) {
+  const status = $("manual-scan-status");
+  status.textContent = message;
+  status.classList.toggle("error", isError);
+}
+
+function finishManualScan(message, isError = false) {
+  manualScanBusy = false;
+  $("manual-scan").removeAttribute("aria-disabled");
+  $("manual-scan").classList.remove("is-busy");
+  if (turnstileWidgetId !== null && window.turnstile) window.turnstile.reset(turnstileWidgetId);
+  setManualScanStatus(message, isError);
+}
+
+async function waitForListingRefresh(baseline) {
+  const started = Date.now();
+  const maxWait = 8 * 60 * 1000;
+  while (Date.now() - started < maxWait) {
+    await new Promise((resolve) => setTimeout(resolve, 12000));
+    try {
+      const response = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
+      if (!response.ok) continue;
+      const data = await response.json();
+      if (data.updated_at && data.updated_at !== baseline) {
+        await loadData();
+        finishManualScan("Listings refreshed successfully.");
+        return;
+      }
+    } catch { /* Keep waiting while the workflow runs. */ }
+  }
+  finishManualScan("The scan is taking longer than expected. Check the listings again in a few minutes.", true);
+}
+
+async function dispatchManualScan(turnstileToken) {
+  try {
+    const response = await fetch(SCAN_CONFIG.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ turnstileToken }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.message || "Could not start the scan. Please try again shortly.");
+    setManualScanStatus(result.alreadyRunning
+      ? "A scan is already running. Waiting for its listings to publish…"
+      : "Scan started. Waiting for the new listings to publish…");
+    await waitForListingRefresh(manualScanBaseline);
+  } catch (error) {
+    finishManualScan(error.message || "Could not start the scan. Please try again shortly.", true);
+  }
+}
+
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve();
+  if (turnstileScriptPromise) return turnstileScriptPromise;
+  turnstileScriptPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.defer = true;
+    script.onload = resolve;
+    script.onerror = () => {
+      turnstileScriptPromise = null;
+      reject(new Error("The security check could not load. Please try again."));
+    };
+    document.head.append(script);
+  });
+  return turnstileScriptPromise;
+}
+
+async function startManualScan(event) {
+  if (!SCAN_CONFIG.endpoint || !SCAN_CONFIG.siteKey || manualScanBusy) return;
+  event.preventDefault();
+  manualScanBusy = true;
+  manualScanBaseline = state.updatedAt;
+  $("manual-scan").setAttribute("aria-disabled", "true");
+  $("manual-scan").classList.add("is-busy");
+  setManualScanStatus("Starting a secure scan…");
+  try {
+    await loadTurnstile();
+    await new Promise((resolve) => window.turnstile.ready(resolve));
+    if (turnstileWidgetId === null) {
+      turnstileWidgetId = window.turnstile.render($("turnstile-container"), {
+        sitekey: SCAN_CONFIG.siteKey,
+        size: "invisible",
+        action: "manual_scan",
+        callback: (token) => dispatchManualScan(token),
+        "error-callback": () => finishManualScan("The security check failed. Please try again.", true),
+        "expired-callback": () => finishManualScan("The security check expired. Please try again.", true),
+      });
+    }
+    window.turnstile.execute(turnstileWidgetId);
+  } catch (error) {
+    finishManualScan(error.message || "Could not start the scan. Please try again shortly.", true);
+  }
+}
+
+if (SCAN_CONFIG.endpoint && SCAN_CONFIG.siteKey) {
+  $("manual-scan").addEventListener("click", startManualScan);
+  setManualScanStatus("Click once to scan. The listings will refresh here when the scan finishes.");
 }
 
 function normalizedUrl(value) {

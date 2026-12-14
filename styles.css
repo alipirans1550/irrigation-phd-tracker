@@ -40,6 +40,9 @@ h1 span { color: var(--lime); }
 .manual-scan { display: inline-flex; align-items: center; gap: 10px; margin-top: 21px; padding: 11px 15px; border: 1px solid rgba(215,237,170,.45); border-radius: 10px; background: rgba(215,237,170,.11); color: #eff8df; font-size: 13px; font-weight: 750; text-decoration: none; transition: background .18s ease, transform .18s ease; }
 .manual-scan:hover { transform: translateY(-1px); background: rgba(215,237,170,.2); }
 .manual-scan-help { margin: 8px 0 0; color: #b9ccbd; font-size: 11px; }
+.manual-scan[aria-disabled="true"] { cursor: wait; opacity: .72; pointer-events: none; }
+.manual-scan-help.error { color: #ffd3c7; }
+#turnstile-container:empty { display: none; }
 .hero-art { position: relative; min-height: 340px; overflow: hidden; background: linear-gradient(154deg, #274f3b, #5c8054 70%, #a9bb76); }
 .sun { position: absolute; top: 43px; right: 59px; width: 74px; height: 74px; border-radius: 50%; background: #f0dda0; box-shadow: 0 0 60px rgba(240,221,160,.24); }
 .field { position: absolute; right: -15%; width: 130%; transform: rotate(-11deg); border-radius: 50% 0 0 0; }

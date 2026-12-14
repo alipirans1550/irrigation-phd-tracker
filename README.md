@@ -29,9 +29,19 @@ You can also edit `sources.json` directly:
 
 The configured sources include EURAXESS, Josh's Water Jobs, AgriPhD, FindAPhD, Stem Skills Lab, Wageningen, Uppsala, SLU, Copenhagen, DTU, Wetsus, NMBU, and other job pages saved in the bookmarks. The source-status message shows which pages could not be read on the latest scan. Coverage depends on the public pages and their formats; the site cannot guarantee that it finds every PhD opening worldwide. Verify the deadline, eligibility, and funding on the original listing before applying.
 
-## Manual scan
+## One-click manual scan
 
-The **Manual scan** button opens the repository's GitHub Actions workflow. Choose **Run workflow** there. The site stays static, so a GitHub login is needed to trigger a manual run.
+The **Manual scan** button can start the GitHub Actions workflow and refresh the listings without sending visitors to GitHub. The static site calls a Cloudflare Worker at `scan.irrig8.ir`; the Worker validates a Cloudflare Turnstile challenge and dispatches the workflow through GitHub's API. The GitHub token and Turnstile secret must remain Cloudflare Worker secrets. Never put either secret in `app.js`, `scan-config.js`, or another public file.
+
+One-time setup:
+
+1. Create a Cloudflare Turnstile widget that allows `irrig8.ir`. Put its public site key in `scan-config.js` as `siteKey`.
+2. Create a fine-grained GitHub token for only `alipirans1550/irrigation-phd-tracker`, with **Actions: Read and write** permission.
+3. From the `worker` directory, run `npx wrangler@latest login` and then `npx wrangler@latest deploy`. Its custom domain, `scan.irrig8.ir`, and per-IP rate limit are defined in `wrangler.jsonc`.
+4. Add the GitHub token and Turnstile secret to the Worker as secrets named `GITHUB_TOKEN` and `TURNSTILE_SECRET` (Cloudflare dashboard → **Workers & Pages** → the new Worker → **Settings** → **Variables and Secrets**). Enter their values in Cloudflare only; never send them in chat or commit them.
+5. Commit the updated public `siteKey` in `scan-config.js` and publish the site.
+
+Until the Worker and Turnstile site key are configured, the button keeps its existing GitHub Actions link as a fallback.
 
 ## Change the update interval
 
