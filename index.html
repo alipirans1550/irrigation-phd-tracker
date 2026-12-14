@@ -27,9 +27,9 @@
             <span id="last-updated">Checking update status…</span>
           </div>
           <a class="manual-scan" href="https://github.com/alipirans1550/irrigation-phd-tracker/actions/workflows/deploy.yml" target="_blank" rel="noopener noreferrer">
-            <span>اسکن دستی</span><span aria-hidden="true">↗</span>
+            <span>Manual scan</span><span aria-hidden="true">↗</span>
           </a>
-          <p class="manual-scan-help">صفحه‌ی GitHub باز می‌شود؛ آنجا روی <strong>Run workflow</strong> بزن.</p>
+          <p class="manual-scan-help">GitHub Actions will open. Select <strong>Run workflow</strong> to refresh the listings now.</p>
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="sun"></div>
@@ -109,39 +109,39 @@
         <div class="source-manager-heading">
           <div>
             <p class="eyebrow">Personalize the tracker</p>
-            <h2 id="source-manager-title">مدیریت منابع بررسی</h2>
-            <p class="source-manager-intro">آدرس صفحه‌ی عمومی فرصت‌های دکتری یا جست‌وجوی شغلی را اضافه کن. سیستم RSS و صفحه‌ی معمولی را خودش تشخیص می‌دهد.</p>
+            <h2 id="source-manager-title">Manage sources</h2>
+            <p class="source-manager-intro">Add a public PhD listings or job search page. The tracker detects RSS feeds and regular web pages automatically.</p>
           </div>
-          <button id="source-toggle" class="secondary-button" type="button" aria-expanded="false">افزودن منبع</button>
+          <button id="source-toggle" class="secondary-button" type="button" aria-expanded="false">Add a source</button>
         </div>
 
         <div id="source-panel" class="source-panel" hidden>
           <form id="source-form" class="source-form">
-            <label>نام منبع
-              <input id="source-name" type="text" maxlength="100" placeholder="مثلاً: صفحه‌ی فرصت‌های دکتری دانشگاه" required />
+            <label>Source name
+              <input id="source-name" type="text" maxlength="100" placeholder="e.g., University PhD listings" required />
             </label>
-            <label>آدرس صفحه‌ی فرصت‌ها
+            <label>Listings page URL
               <input id="source-url" type="url" inputmode="url" placeholder="https://example.edu/jobs" required />
             </label>
-            <p class="source-form-help">صفحه باید بدون ورود به حساب باز شود. اگر سایت دسترسی خودکار را ببندد، در آخرین اسکن به‌عنوان منبع ناموفق نشان داده می‌شود.</p>
-            <button class="primary-button" type="submit">افزودن به پیش‌نویس</button>
+            <p class="source-form-help">The page must be public and accessible without signing in. If a site blocks automated access, it will be marked unavailable on the latest scan.</p>
+            <button class="primary-button" type="submit">Add to draft</button>
           </form>
 
           <div id="source-feedback" class="source-feedback" role="status" aria-live="polite"></div>
           <div id="draft-sources" class="source-list"></div>
           <div id="source-publish" class="source-publish" hidden>
-            <label for="source-json-output">فهرست کامل آماده‌ی ذخیره در GitHub</label>
+            <label for="source-json-output">Full source list to commit in GitHub</label>
             <textarea id="source-json-output" class="source-json-output" readonly rows="8" spellcheck="false"></textarea>
             <div class="source-actions">
-              <button id="copy-source-json" class="primary-button" type="button">کپی فهرست</button>
-              <a class="secondary-button" href="https://github.com/alipirans1550/irrigation-phd-tracker/edit/main/sources.json" target="_blank" rel="noopener noreferrer">بازکردن فایل sources.json</a>
-              <button id="clear-source-draft" class="text-button" type="button">پاک‌کردن پیش‌نویس</button>
+              <button id="copy-source-json" class="primary-button" type="button">Copy full list</button>
+              <a class="secondary-button" href="https://github.com/alipirans1550/irrigation-phd-tracker/edit/main/sources.json" target="_blank" rel="noopener noreferrer">Open sources.json</a>
+              <button id="clear-source-draft" class="text-button" type="button">Clear draft</button>
             </div>
-            <p class="source-form-help">در GitHub محتوای فایل را با متن کپی‌شده جایگزین کن و <strong>Commit changes</strong> را بزن. از آن به بعد این منبع در اسکن ساعتی می‌آید. برای اسکن فوری هم از دکمه‌ی «اسکن دستی» بالای صفحه استفاده کن.</p>
+            <p class="source-form-help">Replace the contents of sources.json in GitHub with the copied list and select <strong>Commit changes</strong>. The source will then be included in hourly scans. To scan now, use <strong>Manual scan</strong> above.</p>
           </div>
         </div>
 
-        <h3 class="source-list-title">منابع فعلی</h3>
+        <h3 class="source-list-title">Current sources</h3>
         <div id="configured-sources" class="source-list"></div>
       </section>
     </main>

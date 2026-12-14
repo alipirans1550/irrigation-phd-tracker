@@ -235,15 +235,18 @@
     "country": "Sweden"
   },
   {
-    "name": "everyphd 1",
+    "name": "EveryPhD — latest positions",
     "url": "https://everyphd.com/",
     "enabled": true,
     "mode": "auto"
   },
   {
-    "name": "everyphd 2",
+    "name": "EveryPhD — irrigation search",
     "url": "https://everyphd.com/phds?q=irrigation",
     "enabled": true,
-    "mode": "auto"
+    "mode": "auto",
+    "phd_only": true,
+    "query_topic": "irrigation",
+    "details": 8
   }
 ]

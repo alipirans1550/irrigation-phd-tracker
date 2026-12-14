@@ -30,9 +30,7 @@ function searchable(text) {
 }
 
 function matchingJobs() {
-  const aliases = { "آبیاری": "irrigation", "خشکسالی": "drought", "زهکشی": "drainage",
-    "رطوبت خاک": "soil moisture", "منابع آب": "water resources", "تنش گرمایی": "heat" };
-  const query = searchable(aliases[state.search.trim()] || state.search).split(/\s+/);
+  const query = searchable(state.search).split(/\s+/);
   const jobs = state.jobs.filter((job) => {
     if (!isOpen(job)) return false;
     const priority = job.score >= 3;
@@ -281,7 +279,7 @@ $("source-toggle").addEventListener("click", () => {
   const panel = $("source-panel");
   panel.hidden = !panel.hidden;
   $("source-toggle").setAttribute("aria-expanded", String(!panel.hidden));
-  $("source-toggle").textContent = panel.hidden ? "افزودن منبع" : "بستن";
+  $("source-toggle").textContent = panel.hidden ? "Add a source" : "Close";
 });
 
 $("source-form").addEventListener("submit", (event) => {
