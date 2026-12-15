@@ -12,7 +12,7 @@ import unicodedata
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, replace, field
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
@@ -585,6 +585,7 @@ class Listing:
     funding: str = ""
     rolling: bool = False
     detail_checked: str = ""
+    professors: list = field(default_factory=list)
 
 
 def acceptable(item):
@@ -612,6 +613,88 @@ def acceptable(item):
             )
         )
     )
+
+
+# Profile URLs below were checked against the named person's institutional or
+# personal page. Match both name and institution before applying them.
+VERIFIED_PROFILES = {
+    ("jess davies", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/jessica-davies", "ORCID": "https://orcid.org/0000-0001-9832-7412"},
+    ("jessica davies", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/jessica-davies", "ORCID": "https://orcid.org/0000-0001-9832-7412"},
+    ("ian dodd", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/ian-dodd", "ORCID": "https://orcid.org/0000-0003-2725-859X"},
+    ("pere quintana segui", "ramon llull"): {"University": "https://merit.url.edu/en/persons/pere-quintana-segu%C3%AD-4/", "ORCID": "https://orcid.org/0000-0002-7107-9671"},
+    ("olivier merlin", "ramon llull"): {"Institution": "https://www.cesbio.cnrs.fr/author/olivier-merlin/", "LinkedIn": "https://fr.linkedin.com/in/olivier-merlin-07a85924a", "ORCID": "https://orcid.org/0000-0003-1985-6039"},
+}
+
+def add_verified_profiles(people, organization):
+    org = plain(organization or "")
+    for person in people:
+        name = plain(person["name"])
+        for (known, institution), links in VERIFIED_PROFILES.items():
+            if name == known and institution in org:
+                person.setdefault("links", {}).update(links)
+                break
+    return people
+
+
+def supervisors_from_text(text, source_url=""):
+    # Only a labelled supervisory section can establish supervision.
+    match = re.search(
+        r"\b(?:PhD |Project |Academic |Research )?Supervisors?\s*[:–-]?\s+(.{3,400}?)"
+        r"(?=\s+(?:For (?:all )?enquiries|For further information|Contact|Apply|Application|Overview|"
+        r"Project Summary|Summary|Eligibility|Funding|Research (?:area|field))\b|$)", text, re.I)
+    if not match:
+        return []
+    block = match.group(1).strip(" .:")
+    people = []
+    for part in re.split(r"\s*,\s*|\s+and\s+|\s*;\s*", block):
+        part = part.strip(" .:")
+        title = re.match(r"^(?:Professor|Prof\.?|Dr\.?|Doctor)\s+", part, re.I)
+        if not title:
+            continue
+        name = part[title.end():].strip()
+        # Reject text containing affiliations, instructions, or email addresses.
+        words = name.split()
+        if not 2 <= len(words) <= 5 or not all(
+            re.fullmatch(r"[A-ZÀ-Ž][\w'’‘-]*", word) for word in words
+        ):
+            continue
+        links = {"Source offer": source_url} if source_url.startswith("https://") else {}
+        people.append({"name": name, "links": links})
+    return people[:8]
+
+
+def supervisors_from_tree(root, source_url):
+    all_nodes = list(walk_nodes(root))
+    for index, node in enumerate(all_nodes):
+        if node.tag not in {"h2", "h3", "h4", "h5", "h6", "p", "strong", "b"}:
+            continue
+        if not re.fullmatch(r"(?:PhD |Project |Academic )?Supervisors?\s*:?", node_text(node), re.I):
+            continue
+        block = []
+        for following in all_nodes[index + 1:]:
+            if following.tag in {"h2", "h3", "h4", "h5", "h6"}:
+                break
+            if following.tag in {"p", "li"}:
+                text = node_text(following)
+                if re.match(r"(?:For (?:all )?enquiries|Contact|Apply|Application|Overview|Summary|Eligibility)", text, re.I):
+                    break
+                block.append(following)
+                if len(block) >= 8:
+                    break
+        people = supervisors_from_text("Supervisors " + " ".join(node_text(n) for n in block), source_url)
+        for person in people:
+            for paragraph in block:
+                for anchor in nodes(paragraph, "a"):
+                    label = re.sub(r"^(?:Professor|Prof\.?|Dr\.?)\s+", "", node_text(anchor), flags=re.I)
+                    href = anchor.attrs.get("href", "")
+                    if plain(label) == plain(person["name"]) and href:
+                        link = urljoin(source_url, href)
+                        host = (urlsplit(link).hostname or "").lower()
+                        if link.startswith("https://") and host and "safelinks.protection.outlook.com" not in host:
+                            person["links"]["Institution"] = link
+        if people:
+            return people
+    return []
 
 
 def terra_supervisors(url):
@@ -670,7 +753,7 @@ def finalize(item, source):
     if re.search(r"uk students only|only open to uk|uk applicants only", item.description, re.IGNORECASE):
         access = "UK only"
     known = item.deadline[:10] if item.deadline else None
-    return {
+    result = {
         "id": link,
         "title": item.title[:300],
         "organization": item.org or source.get("organization", ""),
@@ -690,6 +773,9 @@ def finalize(item, source):
         "last_seen": now_iso(),
         "detail_checked": item.detail_checked,
     }
+    if item.professors:
+        result["professors"] = add_verified_profiles(item.professors, result["organization"])
+    return result
 
 
 class HtmlNode:
@@ -1027,6 +1113,7 @@ def lancaster_items(root, source):
             deadline=deadline,
             phd=True,
             funding="Competitive funding" if shared else funding(desc),
+            professors=supervisors_from_tree(panel, source["url"] + "#" + n.attrs["id"]) or supervisors_from_text(desc, source["url"] + "#" + n.attrs["id"]),
         )
 
 
@@ -1326,6 +1413,7 @@ def enrich(item, source, body):
         access=access,
         deadline=item.deadline or extract_date(desc),
         detail_checked=now_iso(),
+        professors=item.professors or supervisors_from_tree(main, item.url) or supervisors_from_text(desc, item.url),
     )
 
 
@@ -1451,7 +1539,7 @@ def read_source(source, previous=None, fetch_page=fetch):
                 previous_people = (previous.get(item.url) or {}).get("professors", [])
                 people = previous_people or terra_supervisors(item.url)
                 if people:
-                    job["professors"] = people
+                    job["professors"] = add_verified_profiles(people, job.get("organization"))
             jobs.append(job)
     if status["detail_errors"]:
         status["warning"] = "Some detail pages could not be read. Titles and listing cards were used."
