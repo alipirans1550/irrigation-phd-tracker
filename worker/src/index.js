@@ -147,6 +147,7 @@ function ensureSchema(db) {
       db.prepare("CREATE TABLE IF NOT EXISTS scanner_settings (id INTEGER PRIMARY KEY CHECK (id = 1), config TEXT NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS administrator (id INTEGER PRIMARY KEY CHECK (id = 1), salt TEXT NOT NULL, password_hash TEXT NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS account_flags (email TEXT PRIMARY KEY, disabled INTEGER NOT NULL DEFAULT 0)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS researcher_cache (cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS publication_health (id INTEGER PRIMARY KEY CHECK (id = 1), status TEXT NOT NULL)"),
     ]).then(() => { schemaReady = true; });
   }
@@ -336,6 +337,80 @@ async function accessExpiry(db, session) {
     .bind(FREE_SECONDS, session.email).first();
   return row?.expires_at || 0;
 }
+function researchWords(value) {
+  return String(value || "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+    .match(/[\p{L}\d]+/gu) || [];
+}
+const institutionStop = new Set(["university","université","universitat","universiteit","college","institute","technology","the","of","and","for","at","school","department","national","state"]);
+const topicStop = new Set(["phd","doctoral","doctorate","position","positions","studentship","student","research","project","funded","funding","in","of","and","the","for","on","a","an","with","at","to","using","science","university"]);
+function researchMatches(items, job) {
+  const institution = [...new Set(researchWords(job.organization).filter(w => w.length >= 4 && !institutionStop.has(w)))];
+  const topics = [...new Set(researchWords(job.title).filter(w => w.length >= 4 && !topicStop.has(w) && !institution.includes(w)))];
+  if (!institution.length || !topics.length) return [];
+  const found = new Map();
+  for (const work of items || []) {
+    const title = (work.title || []).join(" ");
+    const words = new Set(researchWords(title));
+    const topicHits = topics.filter(w => words.has(w)).length;
+    if (!topicHits) continue;
+    for (const author of work.author || []) {
+      const affiliations = (author.affiliation || []).map(a => a.name || "").filter(Boolean);
+      const affiliation = affiliations.find(a => {
+        const aw = new Set(researchWords(a));
+        const hits = institution.filter(w => aw.has(w)).length;
+        return hits >= Math.min(2, institution.length);
+      });
+      const name = [author.given, author.family].filter(Boolean).join(" ").trim();
+      if (!affiliation || !name || name.length > 150) continue;
+      const links = {};
+      const orcid = String(author.ORCID || "").match(/^https?:\/\/orcid\.org\/(\d{4}-\d{4}-\d{4}-[\dX]{4})$/i);
+      if (orcid) links.ORCID = "https://orcid.org/" + orcid[1];
+      if (/^10\.\d{4,9}\/[^\s]+$/.test(work.DOI || "")) links.Publication = "https://doi.org/" + work.DOI;
+      if (!Object.keys(links).length) continue;
+      const key = (orcid?.[1] || name).toLowerCase();
+      const score = topicHits + (orcid ? 0.5 : 0);
+      if (!found.has(key) || found.get(key).score < score)
+        found.set(key, { name, affiliation: affiliation.slice(0, 200), links, score });
+    }
+  }
+  return [...found.values()].sort((a,b) => b.score - a.score).slice(0, 5)
+    .map(({ score, ...person }) => person);
+}
+async function findResearchers(request, env, origin) {
+  const session = await currentSession(request, env.DB);
+  const data = await syncPublication(env.DB);
+  const full = await accessExpiry(env.DB, session) > Math.floor(Date.now() / 1000);
+  const visible = full ? data.jobs : data.jobs.slice(0, 2);
+  const jobUrl = new URL(request.url).searchParams.get("url");
+  const job = visible.find(j => j.url === jobUrl);
+  if (!job) return reply({ message: "Position unavailable." }, 404, origin);
+  if (!env.TURNSTILE_SECRET || !await allowAuthAttempt(request, env.DB, env, "researchers", 60))
+    return reply({ message: "Researcher search is temporarily limited. Try again later." }, 429, origin);
+  const key = await digest(JSON.stringify([job.url, job.title, job.organization, "v1"]));
+  const now = Math.floor(Date.now() / 1000);
+  const cache = await env.DB.prepare("SELECT payload FROM researcher_cache WHERE cache_key = ? AND expires_at > ?").bind(key, now).first();
+  if (cache) return reply({ researchers: JSON.parse(cache.payload) }, 200, origin);
+  if (!job.organization || !researchWords(job.organization).some(w => w.length >= 4 && !institutionStop.has(w)))
+    return reply({ researchers: [] }, 200, origin);
+  const endpoint = new URL("https://api.crossref.org/works");
+  endpoint.searchParams.set("query.affiliation", job.organization.slice(0, 200));
+  endpoint.searchParams.set("query.bibliographic", job.title.slice(0, 200));
+  endpoint.searchParams.set("filter", "type:journal-article");
+  endpoint.searchParams.set("select", "title,author,DOI");
+  endpoint.searchParams.set("rows", "30");
+  try {
+    const response = await fetch(endpoint, { signal: AbortSignal.timeout(12000), headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("Crossref unavailable");
+    const result = await response.json();
+    const researchers = researchMatches(result.message?.items, job);
+    await env.DB.prepare("INSERT OR REPLACE INTO researcher_cache (cache_key, payload, expires_at) VALUES (?, ?, ?)")
+      .bind(key, JSON.stringify(researchers), now + (researchers.length ? 604800 : 86400)).run();
+    return reply({ researchers }, 200, origin);
+  } catch {
+    return reply({ message: "Researcher search is temporarily unavailable. Please try again." }, 502, origin);
+  }
+}
+
 async function handleAccess(request, env) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
@@ -351,6 +426,7 @@ async function handleAccess(request, env) {
   if (!env.DB) return reply({ message: "Account service unavailable" }, 503, origin);
   await ensureSchema(env.DB);
   const path = url.pathname;
+  if (request.method === "GET" && path === "/api/researchers") return findResearchers(request, env, origin);
   if (request.method === "GET" && path === "/api/session") {
     const session = await currentSession(request, env.DB);
     const expires = await accessExpiry(env.DB, session);
@@ -362,6 +438,16 @@ async function handleAccess(request, env) {
     const data = await syncPublication(env.DB);
     const expires = await accessExpiry(env.DB, session);
     const fullAccess = expires > Math.floor(Date.now() / 1000);
+    let sourceCounts;
+    if (session?.email === ADMIN_ID) {
+      const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tehran" }).format(new Date());
+      sourceCounts = Object.create(null);
+      for (const job of data.jobs) {
+        if (job.deadline_date && job.deadline_date.slice(0, 10) < day) continue;
+        const name = job.source || "Original listing";
+        sourceCounts[name] = (sourceCounts[name] || 0) + 1;
+      }
+    }
     if (!fullAccess) data.jobs = data.jobs.slice(0, 2);
     const settings = await env.DB.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
     const profiles = settings ? (JSON.parse(settings.config).professors || []) : [];
@@ -375,7 +461,7 @@ async function handleAccess(request, env) {
       });
       if (people.length) job.professors = people;
     }
-    return reply({ ...data, authenticated: !!session, fullAccess, expiresAt: session?.email === ADMIN_ID ? null : expires }, 200, origin);
+    return reply({ ...data, ...(sourceCounts ? { sourceCounts } : {}), authenticated: !!session, fullAccess, expiresAt: session?.email === ADMIN_ID ? null : expires }, 200, origin);
   }
   if (path.startsWith("/api/admin/") || path === "/api/contact")
     return handleAdminOrContact(request, env, origin);
