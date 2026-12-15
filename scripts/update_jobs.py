@@ -17,7 +17,7 @@ from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, unquote, urlencode, urljoin, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1226,7 +1226,13 @@ def general_items(root, source):
     base = source["url"]
     for a in nodes(root, "a"):
         path = a.attrs.get("href", "").strip()
-        if not path or path.startswith(("#", "javascript:", "mailto:", "tel:")) or is_navigation_context(a):
+        if not path or path.startswith(("#", "javascript:", "mailto:", "tel:")):
+            continue
+        # jobs.ac.uk wraps actual search results in a navigation-like filter container.
+        job_result = (urlsplit(base).hostname or "").endswith("jobs.ac.uk") and bool(
+            re.search(r"/job/[A-Z0-9]+/", urlsplit(urljoin(base, path)).path, re.I)
+        )
+        if is_navigation_context(a) and not job_result:
             continue
         url = normalize_url(urljoin(base, path))
         if not url or url.rstrip("/") == base.rstrip("/") or is_category_link(url):
@@ -1348,7 +1354,85 @@ def everyphd_items(root, source):
         yield item
 
 
+def section_items(root, source):
+    """Read explicit project sections on group pages with headings rather than links."""
+    headings = [n for n in walk_nodes(root) if n.tag in {"h2", "h3", "h4", "h5"}]
+    for heading in headings:
+        title = node_text(heading).strip()
+        if re.search(r"previously announced|past (?:positions|vacancies)|archived (?:positions|vacancies)", title, re.I):
+            break
+        if len(title) < 12 or len(title) > 300 or not PHD_RE.search(title):
+            continue
+        if OTHER_ROLE.search(title) or re.search(r"previous|past|closed|archive", title, re.I):
+            continue
+        parts = []
+        sibling = None
+        current = heading
+        # A heading may be wrapped in a div. Stop at the first level containing
+        # content after the heading, without borrowing another project's text.
+        for _ in range(3):
+            parent = current.parent
+            if not parent:
+                break
+            siblings = parent.children
+            index = siblings.index(current)
+            for child in siblings[index + 1:]:
+                if isinstance(child, HtmlNode) and (child.tag in {"h2", "h3", "h4", "h5"} or
+                    any(n.tag in {"h2", "h3", "h4", "h5"} for n in walk_nodes(child))):
+                    break
+                parts.append(node_text(child) if isinstance(child, HtmlNode) else child)
+            if any(str(part).strip() for part in parts):
+                break
+            current = parent
+        desc = clean_html(" ".join(parts))[:8000]
+        if not desc:
+            continue
+        link = next((a.attrs["href"] for a in nodes(heading, "a") if a.attrs.get("href")), "")
+        anchor = heading.attrs.get("id") or (heading.parent.attrs.get("id") if heading.parent else "")
+        if link:
+            url = urljoin(source["url"], link)
+        elif anchor:
+            url = source["url"].split("#")[0] + "#" + quote(anchor)
+        else:
+            url = source["url"].split("#")[0] + "#:~:text=" + quote(title, safe="")
+        yield Listing(title, url, desc, country=source.get("country", ""),
+                      org=source.get("organization", ""), deadline=extract_date(desc), phd=True)
+
+
+def ufz_items(root, source):
+    """Read the PhD accordion and its explicit links to individual UFZ offers."""
+    ids = {n.attrs["id"]: n for n in walk_nodes(root) if n.attrs.get("id")}
+    panel_id = "ccms-cit-accordion-element-11277929"
+    panel = ids.get(panel_id)
+    if not panel:
+        return
+    for a in nodes(panel, "a"):
+        href = a.attrs.get("href", "")
+        if not re.search(r"/Vacancies/\d+/", href, re.I):
+            continue
+        container = a.parent
+        for _ in range(5):
+            if not container or len(node_text(container)) >= 150:
+                break
+            container = container.parent
+        if not container:
+            continue
+        desc = node_text(container)
+        title = next((node_text(h) for h in walk_nodes(container)
+                      if h.tag in {"h2", "h3", "h4", "h5", "strong"} and len(node_text(h)) > 12), "")
+        if not title:
+            title = re.sub(r"^.*?(?:Location:.*?[•|]\s*|Location:\s*\w+\s*)", "", desc, flags=re.I)
+            title = re.split(r"To the job offer|Closing date", title, flags=re.I)[0].strip(" •-")
+        if len(title) < 12 or len(title) > 300:
+            continue
+        yield Listing(title, urljoin(source["url"], href), desc,
+                      org="Helmholtz Centre for Environmental Research (UFZ)",
+                      country="Germany", deadline=extract_date(desc), phd=True)
+
+
 PARSERS = {
+    "sections": section_items,
+    "ufz": ufz_items,
     "josh": josh_items,
     "lancaster": lancaster_items,
     "terra": terra_items,
@@ -1739,6 +1823,7 @@ def read_source(source, previous=None, fetch_page=fetch):
             source.get("details", 20)
             and interest(item) >= 2
             and urlsplit(item.url).netloc == urlsplit(source["url"]).netloc
+            and not urlsplit(item.url).fragment
             and normalize_url(item.url) not in {normalize_url(url) for url in source.get("direct_urls", [])}
         ):
             last = previous.get(item.url)
