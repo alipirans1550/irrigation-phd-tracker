@@ -12,7 +12,7 @@
     "mode": "auto",
     "parser": "josh",
     "pages": 18,
-    "details": 15
+    "details": 40
   },
   {
     "name": "AgriPhD — open PhD positions",
@@ -275,5 +275,158 @@
     "phd_only": true,
     "pages": 18,
     "details": 15
+  },
+  {
+    "name": "Academic Positions — water science PhD",
+    "url": "https://academicpositions.com/jobs/position/phd/field/water-science-agricultural-science",
+    "enabled": true,
+    "mode": "auto",
+    "country": "",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "Academic Positions — agricultural science PhD",
+    "url": "https://academicpositions.com/jobs/position/phd/field/agricultural-science",
+    "enabled": true,
+    "mode": "auto",
+    "country": "",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "AgriGrok — PhD opportunities",
+    "url": "https://agrigrok.com/phd/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "Jobs.ac.uk — agriculture and environment",
+    "url": "https://www.jobs.ac.uk/search/?academicDisciplineFacet%5B0%5D=agriculture-food-and-veterinary&academicDisciplineFacet%5B1%5D=physical-and-environmental-science",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United Kingdom",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "One Basin CRC — PhD opportunities",
+    "url": "https://onebasin.com.au/phd-program/phd-opportunities/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "Crawford Fund RAID — jobs and opportunities",
+    "url": "https://raidnetwork.crawfordfund.org/jobs-and-opportunities/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "Adelaide University — agriculture research projects",
+    "url": "https://adelaide.edu.au/research/research-degrees/research-projects/?researcharea=Agriculture+food+and+wine",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "Guelph Water and Environment Group — opportunities",
+    "url": "https://www.weg.uoguelph.ca/opportunities/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Canada",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "Guelph Geography Environment and Geomatics — graduate opportunities",
+    "url": "https://geg.uoguelph.ca/graduate-opportunities",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Canada",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "Saskatchewan Razavi group — openings",
+    "url": "https://research-groups.usask.ca/razavi/opportunities/current-openings.php",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Canada",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "Guelph Plant Agriculture — graduate positions",
+    "url": "https://www.plant.uoguelph.ca/about-us/employment/research-associatepostdoctoral-fellowmsc-phd-positions",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Canada",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "Food Transitions 2050 — available PhDs",
+    "url": "https://www.foodtransitions2050.ac.nz/available-phd-positions",
+    "enabled": true,
+    "mode": "auto",
+    "country": "New Zealand",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "Food Transitions 2050 — current projects",
+    "url": "https://www.foodtransitions2050.ac.nz/current-phd-projects",
+    "enabled": true,
+    "mode": "auto",
+    "country": "New Zealand",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "CGIAR — vacancies",
+    "url": "https://www.cgiar.org/news-events/vacancy/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "FAPESP — opportunities",
+    "url": "https://oportunidades.fapesp.br/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Brazil",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "University of the Free State — PhD bursaries",
+    "url": "https://www.ufs.ac.za/natagri/departments-and-divisions/SAENSE-Platforms/saense-platform/vacancies/phd-bursaries-offered",
+    "enabled": true,
+    "mode": "auto",
+    "country": "South Africa",
+    "details": 20,
+    "pack_version": 1
+  },
+  {
+    "name": "Shiv Nadar University — civil engineering PhD",
+    "url": "https://snu.edu.in/admissions/graduate-programs/ph.d-in-civil-engineering-admission-announcement/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "India",
+    "details": 20,
+    "pack_version": 1
   }
 ]

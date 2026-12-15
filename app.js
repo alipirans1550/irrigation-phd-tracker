@@ -2,7 +2,7 @@ const DATA_URL = "jobs.json";
 const SOURCES_URL = "sources.json";
 const SOURCE_DRAFT_KEY = "irrigation-phd-finder-source-draft-v1";
 const SCAN_CONFIG = window.TRACKER_SCAN_CONFIG || {};
-const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "", topic: "", funding: "", sort: "relevance", scope: "all", updatedAt: "" };
+const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "", topic: "", funding: "", sort: "relevance", scope: "all", minMatch: 20, maxMatch: 100, updatedAt: "" };
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,10 +30,13 @@ function searchable(text) {
     .replace(/[^\p{L}\d]+/gu, " ").trim();
 }
 
+function matchPercent(job) {
+  return job.match_percent ?? Math.min(100, Math.max(20, 20 + (job.score || 0) * 15 + Math.min(20, (job.topics || []).length * 5)));
+}
 function matchingJobs() {
   const query = searchable(state.search).split(/\s+/);
   const jobs = state.jobs.filter((job) => {
-    if (!isOpen(job)) return false;
+    if (!isOpen(job) || matchPercent(job) < state.minMatch || matchPercent(job) > state.maxMatch) return false;
     const priority = job.score >= 3;
     if (state.scope === "priority" && !priority || state.scope === "related" && priority) return false;
     const text = searchable([job.title, job.organization, job.country, job.summary, job.source, job.access,
@@ -95,6 +98,7 @@ function renderJob(job) {
 
   const tags = document.createElement("div");
   tags.className = "job-tags";
+  tags.append(makeTag(matchPercent(job) + "% match"));
   if (job.score) tags.append(makeTag(job.score >= 3 ? "Close match" : "Related field", job.score >= 3 ? "priority" : ""));
   (job.topics || []).forEach((topic) => tags.append(makeTag(topic)));
   if (job.access) tags.append(makeTag(job.access));
@@ -106,6 +110,7 @@ function renderJob(job) {
   const source = document.createElement("span");
   source.className = "job-source";
   source.textContent = `Source: ${job.source || "Original listing"}${job.posted_at ? ` · Posted ${formatDate(job.posted_at)}` : ""}`;
+  if (job.added_at) source.append(" · Added to Irrig8 " + formatDate(job.added_at));
   const link = document.createElement("a");
   link.className = "view-link";
   link.href = job.url;
@@ -133,6 +138,10 @@ function renderJob(job) {
     const name = document.createElement("strong");
     name.textContent = person.name;
     row.append(name);
+    const confidence = document.createElement("span");
+    confidence.className = "researcher-confidence";
+    confidence.textContent = person.confidence === "related" ? " · Related researcher, supervision unconfirmed" : " · Listed in source";
+    row.append(confidence);
     if (person.affiliation) row.append(document.createTextNode(" · " + person.affiliation));
     const links = { ...person.links };
     // Search links are explicitly labelled when no verified profile is available.
@@ -149,7 +158,15 @@ function renderJob(job) {
   }
   const entries = Array.isArray(job.professors) ? job.professors : [];
   for (const person of entries) if (person?.name) addPerson(person);
-  if (entries.some(person => person.links?.["Source offer"])) {
+  if (!entries.length) {
+    const note = document.createElement("p");
+    note.textContent = "Supervisor not identified yet. ";
+    const search = document.createElement("a");
+    search.href = "https://www.google.com/search?q=" + encodeURIComponent('"' + job.title + '" ' + (job.organization || "") + " supervisor");
+    search.target = "_blank"; search.rel = "noopener noreferrer"; search.textContent = "Search for project supervisors";
+    note.append(search); results.append(note);
+  }
+  if (entries.some(person => person.links?.["Source offer"] || person.confidence === "related")) {
     const profileButton = document.createElement("button");
     profileButton.type = "button";
     profileButton.className = "secondary-button";
@@ -446,6 +463,17 @@ $("search-input").addEventListener("input", (event) => { state.search = event.ta
 $("topic-filter").addEventListener("change", (event) => { state.topic = event.target.value; render(); });
 $("funding-filter").addEventListener("change", (event) => { state.funding = event.target.value; render(); });
 $("sort-select").addEventListener("change", (event) => { state.sort = event.target.value; render(); });
+function updateMatchRange(changed) {
+  let min = Number($("match-min").value), max = Number($("match-max").value);
+  if (min > max) {
+    if (changed === "min") $("match-max").value = max = min;
+    else $("match-min").value = min = max;
+  }
+  state.minMatch = min; state.maxMatch = max;
+  $("match-value").textContent = min + "–" + max + "%"; render();
+}
+$("match-min").addEventListener("input", () => updateMatchRange("min"));
+$("match-max").addEventListener("input", () => updateMatchRange("max"));
 loadData();
 
 function showLoginHelp(id, message) {

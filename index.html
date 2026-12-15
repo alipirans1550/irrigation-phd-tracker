@@ -6,7 +6,7 @@
     <meta name="description" content="A focused tracker for PhD positions in agricultural irrigation, water management, and crop stress." />
     <title>Irrig8 · PhD Finder</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg?v=4" />
-    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="stylesheet" href="styles.css?v=7" />
   </head>
   <body>
     <header class="topbar">
@@ -24,22 +24,34 @@
     </header>
 
     <main>
-      <section id="account-panel" class="account-panel" aria-labelledby="account-title" hidden>
+      <dialog id="account-panel" class="account-panel login-dialog" aria-labelledby="account-title">
         <h2 id="account-title">Sign in</h2>
         <p>Create an account for 30 days of full access at no cost. Guests can view two positions.</p>
         <form id="account-form">
           <label>Email <input id="account-email" type="email" autocomplete="email" maxlength="254" required /></label>
-          <label>Password <input id="account-password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required /></label>
+          <label>Password <input id="account-password" type="password" autocomplete="current-password" maxlength="128" required /></label>
           <div id="account-challenge"></div>
           <div class="account-actions">
             <button id="account-submit" class="primary-button" type="submit">Sign in</button>
+            <button id="account-forgot" class="text-button" type="button">Forgot password?</button>
             <button id="account-switch" class="text-button" type="button">Create an account</button>
             <button id="account-close" class="text-button" type="button">Close</button>
           </div>
         </form>
-        <p class="account-help">Your email and a password hash are stored to manage your account. Email verification and password recovery are not available.</p>
-      </section>
-      <section id="admin-login-panel" class="account-panel" aria-labelledby="admin-login-title" hidden>
+        <form id="forgot-form" hidden>
+          <label>Account email <input id="forgot-email" type="email" autocomplete="email" maxlength="254" required /></label>
+          <button class="primary-button" type="submit">Send reset link</button>
+          <button id="forgot-back" class="text-button" type="button">Back to sign in</button>
+        </form>
+        <form id="reset-form" hidden>
+          <label>New password <input id="reset-password" type="password" autocomplete="new-password" maxlength="128" required /></label>
+          <button class="primary-button" type="submit">Set new password</button>
+          <button id="reset-close" class="text-button" type="button">Close</button>
+        </form>
+        <p id="account-dialog-status" role="status" aria-live="polite"></p>
+        <p class="account-help">Your email is your username. Passwords are stored as hashes.</p>
+      </dialog>
+      <dialog id="admin-login-panel" class="account-panel login-dialog" aria-labelledby="admin-login-title">
         <h2 id="admin-login-title">Administrator sign in</h2>
         <form id="admin-login-form">
           <label>Username <input id="admin-username" autocomplete="username" value="Admin" required /></label>
@@ -47,11 +59,12 @@
           <div id="admin-challenge"></div>
           <div class="account-actions">
             <button class="primary-button" type="submit">Sign in as admin</button>
+            <a id="admin-forgot" href="#contact">Forgot admin password?</a>
             <button id="admin-close" class="text-button" type="button">Close</button>
           </div>
         </form>
         <p id="admin-login-status" role="status" aria-live="polite"></p>
-      </section>
+      </dialog>
       <p id="account-status" class="account-status" role="status" aria-live="polite"></p>
       <section class="hero">
         <div class="hero-copy">
@@ -83,7 +96,7 @@
             <p class="eyebrow">Latest opportunities</p>
             <h2>PhD positions</h2>
           </div>
-          <label class="sort-control">Sort by
+          <div class="sort-tools"><label class="sort-control">Sort by
             <select id="sort-select" aria-label="Sort positions">
               <option value="relevance">Best matches first</option>
               <option value="added">Recently added to list</option>
@@ -92,6 +105,11 @@
               <option value="title">Title A–Z</option>
             </select>
           </label>
+          <fieldset class="match-range"><legend>Match range</legend>
+            <label>Min <input id="match-min" type="range" min="20" max="100" step="5" value="20" /></label>
+            <label>Max <input id="match-max" type="range" min="20" max="100" step="5" value="100" /></label>
+            <output id="match-value">20–100%</output>
+          </fieldset></div>
         </div>
 
         <div class="filters" role="search">
@@ -148,7 +166,7 @@
         <div id="admin-users"></div>
         <form id="user-password-form" hidden>
           <label>New password for <span id="selected-user"></span>
-            <input id="user-new-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
+            <input id="user-new-password" type="password" autocomplete="new-password" maxlength="128" required />
           </label>
           <div class="account-actions">
             <button class="primary-button" type="submit">Reset user password</button>
@@ -164,9 +182,12 @@
         <form id="scanner-form">
           <div id="scanner-sources"></div>
           <button id="add-scanner-source" class="secondary-button" type="button">Add source</button>
-          <label>Search keywords (one per line)
-            <textarea id="scanner-keywords" rows="5" maxlength="8000"></textarea>
-          </label>
+          <details class="keyword-settings"><summary>Search keywords</summary>
+            <p>Keywords used when scanning for positions.</p>
+            <div id="keyword-list" class="keyword-list"></div>
+            <label>Add keyword <input id="keyword-input" maxlength="80" type="text" /></label>
+            <button id="add-keyword" class="secondary-button" type="button">Add keyword</button>
+          </details>
           <button class="primary-button" type="submit">Save scanner settings</button>
         </form>
         <p id="scanner-status" role="status" aria-live="polite"></p>
@@ -207,8 +228,8 @@
       <span>Listings are collected automatically. Visit the original posting and verify details before contacting professors. The site is currently free; report issues through Contact.</span>
     </footer>
     <script src="scan-config.js" defer></script>
-    <script src="app.js?v=6" defer></script>
-    <script src="account.js?v=5" defer></script>
-    <script src="admin.js?v=5" defer></script>
+    <script src="app.js?v=7" defer></script>
+    <script src="account.js?v=7" defer></script>
+    <script src="admin.js?v=7" defer></script>
   </body>
 </html>

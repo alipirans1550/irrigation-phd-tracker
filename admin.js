@@ -1,7 +1,10 @@
 (() => {
   const el = id => document.getElementById(id);
   const api = "https://scan.irrig8.ir/api";
-  let admin = false, selectedEmail = "", sources = [], profiles = [], configLoaded = false;
+  const defaultKeywords = ["irrigat", "drainage", "water resources", "water management", "agricultural water",
+    "drought", "heat stress", "crop water", "soil moisture", "water productivity",
+    "agrohydrology", "rainfed agriculture", "water use efficiency"];
+  let admin = false, selectedEmail = "", sources = [], profiles = [], keywords = [], configLoaded = false;
   async function request(path, data) {
     const res = await fetch(api + path, {
       method: data === undefined ? "GET" : "POST", credentials: "include", cache: "no-store",
@@ -26,7 +29,7 @@
     el("manual-scan").hidden = !admin;
     el("manual-scan-status").hidden = !admin;
     if (admin) {
-      el("admin-login-panel").hidden = true;
+      if (el("admin-login-panel").open) el("admin-login-panel").close();
       loadUsers();
       if (!configLoaded) loadConfig();
     } else {
@@ -34,23 +37,31 @@
       sources = [];
       el("admin-users").replaceChildren();
       el("scanner-sources").replaceChildren();
-      el("scanner-keywords").value = "";
+      keywords = []; el("keyword-list").replaceChildren();
       el("user-password-form").hidden = true;
     }
   }
   window.addEventListener("irrig8-session", event => syncSession(event.detail));
   if (window.irrig8Session) syncSession(window.irrig8Session);
   el("admin-toggle").addEventListener("click", async () => {
-    el("admin-login-panel").hidden = false;
+    el("admin-login-panel").showModal();
     el("admin-toggle").setAttribute("aria-expanded", "true");
     try { await adminChallenge.warm(); }
     catch { status("admin-login-status", "Security check unavailable.", true); }
   });
   el("admin-close").addEventListener("click", () => {
-    el("admin-login-panel").hidden = true;
+    if (el("admin-login-panel").open) el("admin-login-panel").close();
     el("admin-toggle").setAttribute("aria-expanded", "false");
     el("admin-password").value = "";
     adminChallenge.reset();
+  });
+  el("admin-login-panel").addEventListener("close", () => {
+    el("admin-toggle").setAttribute("aria-expanded", "false");
+    el("admin-password").value = ""; adminChallenge.reset();
+  });
+  el("admin-forgot").addEventListener("click", () => {
+    el("admin-login-panel").close();
+    status("account-status", "Use the contact form to request administrator recovery. Never include your password.");
   });
   el("admin-login-form").addEventListener("submit", async event => {
     event.preventDefault();
@@ -162,17 +173,40 @@
   async function loadConfig() {
     try {
       let { config } = await request("/admin/config");
-      if (!config) {
-        const res = await fetch("sources.json", { cache: "no-store" });
-        if (!res.ok) throw new Error("Could not load default sources.");
-        config = { sources: await res.json(), keywords: [] };
+      const res = await fetch("sources.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("Could not load default sources.");
+      const defaults = await res.json();
+      if (!config) config = { sources: defaults, keywords: defaultKeywords, sourcePackVersion: 1 };
+      if (!config.sourcePackVersion) {
+        const existing = new Set(config.sources.map(s => s.url));
+        config.sources.push(...defaults.filter(s => s.pack_version === 1 && !existing.has(s.url)));
       }
       sources = []; profiles = config.professors || []; renderProfiles(); el("scanner-sources").replaceChildren();
       for (const source of config.sources) sourceRow(source);
-      el("scanner-keywords").value = (config.keywords || []).join("\n");
+      keywords = [...(config.sourcePackVersion ? config.keywords || [] : config.keywords?.length ? config.keywords : defaultKeywords)]; renderKeywords();
       configLoaded = true;
     } catch (e) { status("scanner-status", e.message, true); }
   }
+  function renderKeywords() {
+    const list = el("keyword-list"); list.replaceChildren();
+    keywords.forEach((word, index) => {
+      const chip = document.createElement("span"); chip.className = "keyword-chip";
+      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×";
+      remove.setAttribute("aria-label", "Remove " + word);
+      remove.addEventListener("click", () => { keywords.splice(index, 1); renderKeywords(); });
+      chip.append(word, remove); list.append(chip);
+    });
+  }
+  function addKeyword() {
+    const field = el("keyword-input"), word = field.value.trim();
+    if (!word || keywords.length >= 100) return;
+    if (!keywords.some(k => k.toLowerCase() === word.toLowerCase())) keywords.push(word);
+    field.value = ""; renderKeywords();
+  }
+  el("add-keyword").addEventListener("click", addKeyword);
+  el("keyword-input").addEventListener("keydown", event => {
+    if (event.key === "Enter") { event.preventDefault(); addKeyword(); }
+  });
   el("add-scanner-source").addEventListener("click", () => sourceRow({ name: "", url: "", enabled: true, mode: "auto" }));
   el("scanner-form").addEventListener("submit", async event => {
     event.preventDefault();
@@ -180,7 +214,7 @@
     const config = {
       sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
       professors: profiles,
-      keywords: [...new Set(el("scanner-keywords").value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean))],
+      keywords, sourcePackVersion: 1,
     };
     try {
       const result = await request("/admin/config", { config });
@@ -214,7 +248,7 @@
     try {
       await request("/admin/config", { config: {
         sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
-        keywords: [...new Set(el("scanner-keywords").value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean))],
+        keywords, sourcePackVersion: 1,
         professors: profiles,
       } });
       event.target.reset(); renderProfiles(); status("professor-status", "Profile saved.");
