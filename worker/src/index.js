@@ -376,6 +376,38 @@ function researchMatches(items, job) {
   return [...found.values()].sort((a,b) => b.score - a.score).slice(0, 5)
     .map(({ score, ...person }) => person);
 }
+async function resolveSupervisorProfiles(job) {
+  const people = (job.professors || []).slice(0, 4);
+  const institution = [...new Set(researchWords(job.organization).filter(w => w.length >= 4 && !institutionStop.has(w)))];
+  let complete = true;
+  const resolved = await Promise.all(people.map(async person => {
+    const result = { name: person.name, links: { ...person.links } };
+    const emailDomain = String(result.links.Email || "").match(/^mailto:[^@]+@([a-z0-9-]+)\./i)?.[1]?.toLowerCase();
+    const nameKey = researchWords(person.name).join(" ");
+    const endpoint = new URL("https://api.crossref.org/works");
+    endpoint.searchParams.set("query.author", person.name);
+    endpoint.searchParams.set("rows", "20");
+    endpoint.searchParams.set("select", "author");
+    try {
+      const response = await fetch(endpoint, { signal: AbortSignal.timeout(12000), headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("Crossref unavailable");
+      const data = await response.json();
+      const ids = new Set();
+      for (const work of data.message?.items || []) for (const author of work.author || []) {
+        if (researchWords([author.given, author.family].filter(Boolean).join(" ")).join(" ") !== nameKey) continue;
+        const affiliations = (author.affiliation || []).map(a => new Set(researchWords(a.name)));
+        const supported = affiliations.some(words =>
+          (emailDomain && words.has(emailDomain)) ||
+          (institution.length && institution.filter(w => words.has(w)).length >= Math.min(2, institution.length)));
+        const id = String(author.ORCID || "").match(/^https?:\/\/orcid\.org\/(\d{4}-\d{4}-\d{4}-[\dX]{4})$/i)?.[1];
+        if (supported && id) ids.add(id);
+      }
+      if (ids.size === 1) result.links.ORCID = "https://orcid.org/" + [...ids][0];
+    } catch { complete = false; }
+    return result;
+  }));
+  return { resolved, complete };
+}
 async function findResearchers(request, env, origin) {
   const session = await currentSession(request, env.DB);
   const data = await syncPublication(env.DB);
@@ -386,10 +418,17 @@ async function findResearchers(request, env, origin) {
   if (!job) return reply({ message: "Position unavailable." }, 404, origin);
   if (!env.TURNSTILE_SECRET || !await allowAuthAttempt(request, env.DB, env, "researchers", 60))
     return reply({ message: "Researcher search is temporarily limited. Try again later." }, 429, origin);
-  const key = await digest(JSON.stringify([job.url, job.title, job.organization, "v1"]));
+  const hasListedSupervisors = Array.isArray(job.professors) && job.professors.length > 0;
+  const key = await digest(JSON.stringify([job.url, job.title, job.organization, hasListedSupervisors ? "profiles-v1" : "v1"]));
   const now = Math.floor(Date.now() / 1000);
   const cache = await env.DB.prepare("SELECT payload FROM researcher_cache WHERE cache_key = ? AND expires_at > ?").bind(key, now).first();
   if (cache) return reply({ researchers: JSON.parse(cache.payload) }, 200, origin);
+  if (hasListedSupervisors) {
+    const { resolved, complete } = await resolveSupervisorProfiles(job);
+    if (complete) await env.DB.prepare("INSERT OR REPLACE INTO researcher_cache (cache_key, payload, expires_at) VALUES (?, ?, ?)")
+      .bind(key, JSON.stringify(resolved), now + 604800).run();
+    return reply({ researchers: resolved }, 200, origin);
+  }
   if (!job.organization || !researchWords(job.organization).some(w => w.length >= 4 && !institutionStop.has(w)))
     return reply({ researchers: [] }, 200, origin);
   const endpoint = new URL("https://api.crossref.org/works");
