@@ -5,11 +5,17 @@ on:
     - cron: "37 * * * *"
       timezone: "Asia/Tehran"
   workflow_dispatch:
+    inputs:
+      scanner_config:
+        description: "Scanner settings supplied by the administrator"
+        required: false
+        type: string
   push:
     branches: [main]
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: github-pages
@@ -29,12 +35,34 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Restore scanner settings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIG_INPUT: ${{ inputs.scanner_config }}
+        run: |
+          if [ -n "$CONFIG_INPUT" ]; then
+            printf '%s' "$CONFIG_INPUT" > scanner-settings.json
+          else
+            run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=scanner-settings&per_page=100" --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | reverse | .[0].workflow_run.id // empty')
+            if [ -n "$run_id" ]; then
+              gh run download "$run_id" --name scanner-settings --dir .
+            else
+              python -c 'import json; from pathlib import Path; Path("scanner-settings.json").write_text(json.dumps({"sources":json.loads(Path("sources.json").read_text()),"keywords":[]}))'
+            fi
+          fi
+          python -c 'import json; x=json.load(open("scanner-settings.json")); assert isinstance(x["sources"],list) and isinstance(x["keywords"],list)'
+      - name: Preserve scanner settings
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanner-settings
+          path: scanner-settings.json
+          retention-days: 90
       - name: Collect and encrypt full listings
         run: python scripts/publish_jobs.py
       - name: Prepare public website
         run: |
           mkdir -p dist
-          cp index.html app.js account.js styles.css scan-config.js sources.json jobs.json sealed.json dist/
+          cp index.html app.js account.js admin.js styles.css logo.svg landscape.svg scan-config.js sources.json jobs.json sealed.json dist/
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
         with:
