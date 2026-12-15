@@ -618,9 +618,10 @@ def acceptable(item):
 # Profile URLs below were checked against the named person's institutional or
 # personal page. Match both name and institution before applying them.
 VERIFIED_PROFILES = {
-    ("jess davies", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/jessica-davies", "ORCID": "https://orcid.org/0000-0001-9832-7412"},
-    ("jessica davies", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/jessica-davies", "ORCID": "https://orcid.org/0000-0001-9832-7412"},
+    ("jess davies", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/jessica-davies", "ORCID": "https://orcid.org/0000-0001-9832-7412", "LinkedIn": "https://uk.linkedin.com/in/drjessdavies"},
+    ("jessica davies", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/jessica-davies", "ORCID": "https://orcid.org/0000-0001-9832-7412", "LinkedIn": "https://uk.linkedin.com/in/drjessdavies"},
     ("ian dodd", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/ian-dodd", "ORCID": "https://orcid.org/0000-0003-2725-859X"},
+    ("tara o neill", "lancaster"): {"Professional profile": "https://farmpep.net/user/tara-oneill"},
     ("pere quintana segui", "ramon llull"): {"University": "https://merit.url.edu/en/persons/pere-quintana-segu%C3%AD-4/", "ORCID": "https://orcid.org/0000-0002-7107-9671"},
     ("olivier merlin", "ramon llull"): {"Institution": "https://www.cesbio.cnrs.fr/author/olivier-merlin/", "LinkedIn": "https://fr.linkedin.com/in/olivier-merlin-07a85924a", "ORCID": "https://orcid.org/0000-0003-1985-6039"},
 }
