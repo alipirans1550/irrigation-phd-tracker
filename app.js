@@ -144,6 +144,34 @@ function renderJob(job) {
   }
   const entries = Array.isArray(job.professors) ? job.professors : [];
   for (const person of entries) if (person?.name) addPerson(person);
+  if (entries.some(person => person.links?.["Source offer"])) {
+    const profileButton = document.createElement("button");
+    profileButton.type = "button";
+    profileButton.className = "secondary-button";
+    profileButton.textContent = "Find profile links";
+    profileButton.addEventListener("click", async () => {
+      if (!setButtonBusy(profileButton, true, "Finding profiles…")) return;
+      try {
+        const response = await fetch("https://scan.irrig8.ir/api/researchers?url=" + encodeURIComponent(job.url),
+          { credentials: "include", cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Profile search unavailable.");
+        results.replaceChildren();
+        data.researchers.forEach(addPerson);
+        if (!data.researchers.some(person => person.links?.ORCID)) {
+          const note = document.createElement("p");
+          note.textContent = "No matching ORCID profile was verified. See the source offer for contact details.";
+          results.append(note);
+        }
+        profileButton.hidden = true;
+      } catch (error) {
+        const note = document.createElement("p");
+        note.textContent = error.message || "Profile search unavailable. Please try again.";
+        results.append(note);
+      } finally { setButtonBusy(profileButton, false); }
+    });
+    supervisors.append(profileButton);
+  }
   if (!entries.length) {
     const button = document.createElement("button");
     button.type = "button";
