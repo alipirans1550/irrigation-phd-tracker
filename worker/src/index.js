@@ -142,6 +142,7 @@ function ensureSchema(db) {
       db.prepare("CREATE TABLE IF NOT EXISTS rate_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS encryption_keys (id INTEGER PRIMARY KEY CHECK (id = 1), public_jwk TEXT NOT NULL, private_jwk TEXT NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS sealed_cache (id INTEGER PRIMARY KEY CHECK (id = 1), digest TEXT NOT NULL, payload TEXT NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS publication_health (id INTEGER PRIMARY KEY CHECK (id = 1), status TEXT NOT NULL)"),
     ]).then(() => { schemaReady = true; });
   }
   return Promise.resolve();
@@ -279,32 +280,44 @@ let lastPublicationSync = 0;
 async function syncPublication(db) {
   let cached = await db.prepare("SELECT digest, payload FROM sealed_cache WHERE id = 1").first();
   if (cached && Date.now() - lastPublicationSync < 60000) return JSON.parse(cached.payload);
+  let stage = "fetch";
   try {
     const response = await fetch("https://irrig8.ir/sealed.json?v=" + Date.now(), { redirect: "error" });
+    stage = "fetch-" + response.status;
     if (!response.ok) throw new Error("Publication unavailable");
+    stage = "parse-envelope";
     const sealed = await readJson(response, 3000000);
     if (sealed.version !== 1 || typeof sealed.key !== "string" || typeof sealed.iv !== "string" ||
         typeof sealed.ciphertext !== "string") throw new Error("Invalid sealed publication");
+    stage = "digest";
     const hash = await digest(JSON.stringify(sealed));
     if (cached?.digest === hash) {
       lastPublicationSync = Date.now();
       return JSON.parse(cached.payload);
     }
+    stage = "load-key";
     const keys = await encryptionKeys(db);
     const privateKey = await crypto.subtle.importKey("jwk", JSON.parse(keys.private_jwk),
       { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"]);
+    stage = "unwrap-key";
     const rawKey = await crypto.subtle.decrypt({ name: "RSA-OAEP" }, privateKey, decode64(sealed.key));
     const aes = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+    stage = "decrypt-payload";
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: decode64(sealed.iv) }, aes, decode64(sealed.ciphertext));
+    stage = "validate-payload";
     const data = JSON.parse(new TextDecoder().decode(plain));
     if (data.schema !== 2 || !Array.isArray(data.jobs) || !Array.isArray(data.sources) ||
         typeof data.updated_at !== "string" || data.jobs.length > 5000) throw new Error("Invalid publication");
     if (cached) mergePublication(data, JSON.parse(cached.payload));
+    stage = "save-cache";
     await db.prepare("INSERT INTO sealed_cache (id, digest, payload) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET digest = excluded.digest, payload = excluded.payload")
       .bind(hash, JSON.stringify(data)).run();
+    await db.prepare("DELETE FROM publication_health WHERE id = 1").run();
     lastPublicationSync = Date.now();
     return data;
   } catch (error) {
+    await db.prepare("INSERT INTO publication_health (id, status) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET status = excluded.status")
+      .bind(stage + ":" + (error?.name || "Error")).run();
     if (cached) return JSON.parse(cached.payload);
     throw error;
   }
