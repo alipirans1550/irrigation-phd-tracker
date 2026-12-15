@@ -23,6 +23,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES_FILE = ROOT / "sources.json"
 DATA_FILE = ROOT / "jobs.json"
+CUSTOM_KEYWORDS = []
 USER_AGENT = "IrrigationPhDFinder/2.0 (+https://github.com/alipirans1550/irrigation-phd-tracker)"
 MAX_PAGE_BYTES = 5_000_000
 RETENTION_DAYS = 7
@@ -532,6 +533,9 @@ def matches(title, description):
             del found["Drought and heat"]
         if found.get("Irrigation") in {"water application", "rdi"}:
             del found["Irrigation"]
+    custom = [str(k) for k in CUSTOM_KEYWORDS if str(k).strip() and plain(str(k)) in text]
+    if custom:
+        found["Custom keywords"] = ", ".join(custom[:5])
     if not found:
         return {}, 0
     primary = (

@@ -15,7 +15,13 @@ def public_preview(payload):
 
 
 def main():
-    sources = json.loads(update_jobs.SOURCES_FILE.read_text(encoding="utf-8"))
+    settings_file = ROOT / "scanner-settings.json"
+    if settings_file.exists():
+        settings = json.loads(settings_file.read_text(encoding="utf-8"))
+        sources = settings["sources"]
+        update_jobs.CUSTOM_KEYWORDS = settings.get("keywords", [])
+    else:
+        sources = json.loads(update_jobs.SOURCES_FILE.read_text(encoding="utf-8"))
     # The Worker carries forward added dates and recently seen entries from
     # temporarily unavailable sources when it decrypts the new publication.
     payload = update_jobs.collect(sources, [])
