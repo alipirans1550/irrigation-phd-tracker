@@ -1,0 +1,238 @@
+(() => {
+  const el = id => document.getElementById(id);
+  const api = "https://scan.irrig8.ir/api";
+  let admin = false, selectedEmail = "", sources = [], profiles = [], configLoaded = false;
+  async function request(path, data) {
+    const res = await fetch(api + path, {
+      method: data === undefined ? "GET" : "POST", credentials: "include", cache: "no-store",
+      ...(data === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.message || "Service unavailable.");
+    return json;
+  }
+  function status(id, text, error = false) {
+    el(id).textContent = text;
+    el(id).classList.toggle("error", error);
+  }
+  function challenge(container, action) {
+    let widget = null, token = "", pending = false;
+    return {
+      async start() {
+        if (widget !== null || pending) return;
+        pending = true;
+        try {
+          await loadTurnstile();
+          widget = window.turnstile.render(el(container), {
+            sitekey: window.TRACKER_SCAN_CONFIG.siteKey, action, appearance: "interaction-only",
+            callback: value => { token = value; },
+            "expired-callback": () => { token = ""; },
+            "error-callback": () => { token = ""; },
+          });
+        } finally { pending = false; }
+      },
+      get: () => token,
+      reset() { token = ""; if (widget !== null && window.turnstile) window.turnstile.reset(widget); },
+    };
+  }
+  const adminChallenge = challenge("admin-challenge", "account_auth");
+  const contactChallenge = challenge("contact-challenge", "contact");
+  function syncSession(detail) {
+    admin = detail?.admin === true;
+    el("admin-toggle").hidden = admin;
+    el("admin-panel").hidden = !admin;
+    el("source-manager").hidden = !admin;
+    el("professor-manager").hidden = !admin;
+    el("manual-scan").hidden = !admin;
+    el("manual-scan-status").hidden = !admin;
+    if (admin) {
+      el("admin-login-panel").hidden = true;
+      loadUsers();
+      if (!configLoaded) loadConfig();
+    } else {
+      configLoaded = false;
+      sources = [];
+      el("admin-users").replaceChildren();
+      el("scanner-sources").replaceChildren();
+      el("scanner-keywords").value = "";
+      el("user-password-form").hidden = true;
+    }
+  }
+  window.addEventListener("irrig8-session", event => syncSession(event.detail));
+  if (window.irrig8Session) syncSession(window.irrig8Session);
+  el("admin-toggle").addEventListener("click", async () => {
+    el("admin-login-panel").hidden = false;
+    el("admin-toggle").setAttribute("aria-expanded", "true");
+    try { await adminChallenge.start(); }
+    catch { status("admin-login-status", "Security check unavailable.", true); }
+  });
+  el("admin-close").addEventListener("click", () => {
+    el("admin-login-panel").hidden = true;
+    el("admin-toggle").setAttribute("aria-expanded", "false");
+    el("admin-password").value = "";
+    adminChallenge.reset();
+  });
+  el("admin-login-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!adminChallenge.get()) return status("admin-login-status", "Complete the security check.", true);
+    try {
+      await request("/admin/login", { username: el("admin-username").value, password: el("admin-password").value,
+        turnstileToken: adminChallenge.get() });
+      el("admin-password").value = "";
+      adminChallenge.reset();
+      window.irrig8SetSession(true, true);
+      status("admin-login-status", "");
+      await loadData();
+      el("admin-panel").scrollIntoView({ behavior: "smooth" });
+    } catch (e) { status("admin-login-status", e.message, true); adminChallenge.reset(); }
+  });
+  el("admin-password-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+      await request("/admin/password", { currentPassword: el("admin-current").value, password: el("admin-new").value });
+      event.target.reset();
+      status("admin-status", "Administrator password changed.");
+    } catch (e) { status("admin-status", e.message, true); }
+  });
+  function button(text, fn) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "secondary-button"; b.textContent = text; b.addEventListener("click", fn);
+    return b;
+  }
+  async function loadUsers() {
+    if (!admin) return;
+    try {
+      const result = await request("/admin/users");
+      const list = el("admin-users"); list.replaceChildren();
+      if (!result.users.length) { list.textContent = "No registered users yet."; return; }
+      for (const user of result.users) {
+        const row = document.createElement("div"); row.className = "admin-user-row";
+        const label = document.createElement("span");
+        label.textContent = user.email + (user.disabled ? " · Disabled" : "") + " · Access until " +
+          new Date(user.expires_at * 1000).toLocaleDateString();
+        row.append(label,
+          button("Reset password", () => {
+            selectedEmail = user.email; el("selected-user").textContent = selectedEmail;
+            el("user-password-form").hidden = false; el("user-new-password").value = ""; el("user-new-password").focus();
+          }),
+          button("Extend 30 days", async () => {
+            try { await request("/admin/user-extend", { email: user.email, days: 30 }); await loadUsers(); }
+            catch (e) { status("admin-status", e.message, true); }
+          }),
+          button(user.disabled ? "Enable" : "Disable", async () => {
+            try { await request("/admin/user-status", { email: user.email, disabled: !user.disabled }); await loadUsers(); }
+            catch (e) { status("admin-status", e.message, true); }
+          }),
+          button("Delete", async () => {
+            if (!confirm("Permanently delete this account and its sessions?")) return;
+            try { await request("/admin/user-delete", { email: user.email }); await loadUsers(); }
+            catch (e) { status("admin-status", e.message, true); }
+          }));
+        list.append(row);
+      }
+    } catch (e) { status("admin-status", e.message, true); }
+  }
+  el("admin-refresh").addEventListener("click", loadUsers);
+  el("cancel-user-reset").addEventListener("click", () => {
+    el("user-password-form").reset(); el("user-password-form").hidden = true; selectedEmail = "";
+  });
+  el("user-password-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+      await request("/admin/user-password", { email: selectedEmail, password: el("user-new-password").value });
+      event.target.reset(); event.target.hidden = true; selectedEmail = "";
+      status("admin-status", "User password reset and sessions revoked.");
+    } catch (e) { status("admin-status", e.message, true); }
+  });
+  function input(value, type, placeholder) {
+    const field = document.createElement("input"); field.type = type; field.value = value || "";
+    field.placeholder = placeholder; field.required = true; return field;
+  }
+  function sourceRow(source) {
+    const row = document.createElement("div"); row.className = "scanner-row";
+    const name = input(source.name, "text", "Source name");
+    name.maxLength = 100; name.setAttribute("aria-label", "Source name");
+    const url = input(source.url, "url", "https://example.org/jobs");
+    url.setAttribute("aria-label", "Source URL");
+    const label = document.createElement("label"), enabled = document.createElement("input");
+    enabled.type = "checkbox"; enabled.checked = source.enabled !== false; label.append(enabled, " Active");
+    row.append(name, url, label, button("Remove", () => { row.remove(); sources = sources.filter(s => s.row !== row); }));
+    el("scanner-sources").append(row);
+    sources.push({ original: source, row, name, url, enabled });
+  }
+  async function loadConfig() {
+    try {
+      let { config } = await request("/admin/config");
+      if (!config) {
+        const res = await fetch("sources.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("Could not load default sources.");
+        config = { sources: await res.json(), keywords: [] };
+      }
+      sources = []; profiles = config.professors || []; renderProfiles(); el("scanner-sources").replaceChildren();
+      for (const source of config.sources) sourceRow(source);
+      el("scanner-keywords").value = (config.keywords || []).join("\n");
+      configLoaded = true;
+    } catch (e) { status("scanner-status", e.message, true); }
+  }
+  el("add-scanner-source").addEventListener("click", () => sourceRow({ name: "", url: "", enabled: true, mode: "auto" }));
+  el("scanner-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!configLoaded) return;
+    const config = {
+      sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
+      professors: profiles,
+      keywords: [...new Set(el("scanner-keywords").value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean))],
+    };
+    try {
+      const result = await request("/admin/config", { config });
+      status("scanner-status", result.queued ? "Saved and scan queued." : "Saved, but the scan could not be queued. Try Manual scan.", !result.queued);
+    }
+    catch (e) { status("scanner-status", e.message, true); }
+  });
+  function renderProfiles() {
+    const list = el("professor-list"); list.replaceChildren();
+    profiles.forEach((profile, index) => {
+      const row = document.createElement("div"); row.className = "admin-user-row";
+      const label = document.createElement("span"); label.textContent = profile.name + " · " + profile.jobUrl;
+      row.append(label, button("Remove", () => {
+        profiles.splice(index, 1); renderProfiles();
+        status("professor-status", "Removed from draft. Save scanner settings to apply.");
+      }));
+      list.append(row);
+    });
+  }
+  el("professor-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!configLoaded) return status("professor-status", "Load scanner settings first.", true);
+    const profile = {};
+    for (const key of ["job", "name", "email", "website", "university", "linkedin", "scholar"]) {
+      const value = el("prof-" + key).value.trim();
+      if (key === "job") profile.jobUrl = value; else profile[key] = value;
+    }
+    if (![profile.jobUrl, profile.website, profile.university, profile.linkedin, profile.scholar].every(v => !v || /^https:\/\//i.test(v)))
+      return status("professor-status", "Use HTTPS links.", true);
+    profiles.push(profile);
+    try {
+      await request("/admin/config", { config: {
+        sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
+        keywords: [...new Set(el("scanner-keywords").value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean))],
+        professors: profiles,
+      } });
+      event.target.reset(); renderProfiles(); status("professor-status", "Profile saved.");
+    } catch (e) { profiles.pop(); status("professor-status", e.message, true); }
+  });
+  el("contact-form").addEventListener("focusin", () => {
+    contactChallenge.start().catch(() => status("contact-status", "Security check unavailable.", true));
+  }, { once: true });
+  el("contact-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!contactChallenge.get()) return status("contact-status", "Complete the security check.", true);
+    const submit = event.target.querySelector("button[type=submit]"); submit.disabled = true;
+    try {
+      await request("/contact", { email: el("contact-email").value, message: el("contact-message").value,
+        turnstileToken: contactChallenge.get() });
+      event.target.reset(); status("contact-status", "Your message was sent.");
+    } catch (e) { status("contact-status", e.message, true); }
+    finally { submit.disabled = false; contactChallenge.reset(); }
+  });
+})();

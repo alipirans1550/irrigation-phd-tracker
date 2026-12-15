@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 370" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#173e36"/><stop offset="1" stop-color="#729a72"/></linearGradient>
+  <linearGradient id="soil" x2=".8" y2="1"><stop stop-color="#a27a52"/><stop offset="1" stop-color="#583d31"/></linearGradient>
+  <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#c8df9d"/><stop offset="1" stop-color="#4a995e"/></linearGradient>
+  <linearGradient id="water" x2="1" y2="1"><stop stop-color="#a5dfd0"/><stop offset="1" stop-color="#2d8e93"/></linearGradient>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h520v370H0z"/>
+ <circle cx="390" cy="74" r="37" fill="#d7d9a0" opacity=".8"/>
+ <path d="M0 174q105-70 212-16t308-22v234H0Z" fill="#789969"/>
+ <path d="M0 195q120-63 250-12t270-27v214H0Z" fill="#547a54"/>
+ <path d="M0 226q137-67 273-16t247-18v178H0Z" fill="url(#soil)"/>
+ <g fill="none" stroke="#d6ae75" stroke-width="3" opacity=".65">
+  <path d="M-30 263q151-88 301-25t280-24"/><path d="M-30 282q151-88 301-25t280-24"/>
+  <path d="M-30 305q151-88 301-25t280-24"/><path d="M-30 332q151-88 301-25t280-24"/>
+  <path d="M-30 365q151-88 301-25t280-24"/>
+ </g>
+ <path d="M-12 314q134-74 249-43t296-38" fill="none" stroke="#295f61" stroke-width="15"/>
+ <path d="M-12 311q134-74 249-43t296-38" fill="none" stroke="url(#water)" stroke-width="9"/>
+ <g stroke="#376b42" stroke-width="5" fill="none" stroke-linecap="round">
+  <path d="M287 242q-1-54 17-97"/><path d="M288 214q-17-31-48-45"/><path d="M295 185q18-30 45-39"/>
+ </g>
+ <g fill="url(#leaf)" stroke="#aacb87" stroke-width="1.2">
+  <path d="M282 207q-48 4-65-42 43-2 65 42Z"/>
+  <path d="M298 182q6-41 49-47-8 38-49 47Z"/>
+  <path d="M303 157q-15-35 17-67 14 41-17 67Z"/>
+ </g>
+ <g fill="#c3d98d" opacity=".8"><circle cx="96" cy="200" r="3"/><circle cx="142" cy="190" r="3"/><circle cx="442" cy="188" r="3"/></g>
+</svg>

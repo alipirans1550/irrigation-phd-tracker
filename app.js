@@ -122,7 +122,32 @@ function renderJob(job) {
     source.append(" · ", original);
   }
   bottom.append(source, link);
-  card.append(top, summary, tags, bottom);
+  const supervisors = document.createElement("div");
+  supervisors.className = "supervisor-links";
+  const entries = Array.isArray(job.professors) ? job.professors : [];
+  for (const person of entries) {
+    if (!person || !person.name) continue;
+    const name = document.createElement("span");
+    name.textContent = person.name;
+    supervisors.append(name);
+    for (const [label, url] of Object.entries(person.links || {})) {
+      if (!/^(https:\/\/|mailto:)/i.test(url)) continue;
+      const a = document.createElement("a");
+      a.href = url; a.textContent = label; a.target = "_blank"; a.rel = "noopener noreferrer";
+      supervisors.append(a);
+    }
+  }
+  if (!entries.length) {
+    const a = document.createElement("a");
+    a.href = "https://scholar.google.com/scholar?q=" + encodeURIComponent([job.organization, job.title].filter(Boolean).join(" "));
+    a.textContent = "Find related researchers ↗"; a.target = "_blank"; a.rel = "noopener noreferrer";
+    supervisors.append(a);
+    const site = document.createElement("a");
+    site.href = "https://www.google.com/search?q=" + encodeURIComponent([job.organization, "faculty irrigation water research"].filter(Boolean).join(" "));
+    site.textContent = "Find faculty profiles ↗"; site.target = "_blank"; site.rel = "noopener noreferrer";
+    supervisors.append(site);
+  }
+  card.append(top, summary, tags, supervisors, bottom);
   return card;
 }
 
@@ -138,7 +163,7 @@ function render() {
   $("empty-title").textContent = hasOpen && !jobs.length ? "No positions match these filters" : "No matching positions yet";
   $("empty-message").textContent = hasOpen && !jobs.length
     ? "Try a different search or clear one of the filters."
-    : "The tracker checks public job pages and feeds every hour. Use the source manager below to add more places to monitor.";
+    : "The tracker checks public job pages and feeds every hour. Check back after the next scan.";
 }
 
 function renderUpdateStatus(data) {
@@ -156,7 +181,6 @@ function renderUpdateStatus(data) {
   if (partial.length) parts.push(partial.length + " partially read");
   note.hidden = !parts.length;
   note.textContent = "Source coverage · " + parts.join(" · ") + ". See individual sources below.";
-  renderSourceManager();
 }
 
 async function loadData() {
@@ -178,6 +202,10 @@ async function loadData() {
     state.sources = Array.isArray(data.sources) ? data.sources : [];
     state.updatedAt = data.updated_at || "";
     renderUpdateStatus(data);
+    if (data.authenticated && !data.fullAccess) {
+      $("status-note").hidden = false;
+      $("status-note").textContent = "Your full access has expired. Contact the administrator to renew.";
+    }
     if (!privateServiceAvailable) {
       $("status-note").hidden = false;
       $("status-note").textContent = "Full listing service is temporarily unavailable. Showing the public preview.";
@@ -238,6 +266,7 @@ async function dispatchManualScan(turnstileToken) {
   try {
     const response = await fetch(SCAN_CONFIG.endpoint, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ turnstileToken }),
     });
@@ -311,153 +340,6 @@ if (SCAN_CONFIG.endpoint && SCAN_CONFIG.siteKey) {
   setManualScanStatus("Click once to scan. The listings will refresh here when the scan finishes.");
 }
 
-function normalizedUrl(value) {
-  const parsed = new URL(value.trim());
-  if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Use a public http:// or https:// page.");
-  if (parsed.username || parsed.password) throw new Error("Remove any username or password from the link.");
-  parsed.hash = "";
-  return parsed.href;
-}
-
-function sourceKey(source) {
-  try { return normalizedUrl(source.url || source.feed_url || "").replace(/\/$/, "").toLowerCase(); }
-  catch { return ""; }
-}
-
-function saveDraft() {
-  try { localStorage.setItem(SOURCE_DRAFT_KEY, JSON.stringify(state.draftSources)); }
-  catch { setSourceFeedback("This browser could not save the local draft. Copy the source list before leaving this page.", true); }
-}
-
-function setSourceFeedback(message, isError = false) {
-  const feedback = $("source-feedback");
-  feedback.textContent = message;
-  feedback.classList.toggle("error", isError);
-}
-
-function makeSourceChip(source, pending = false) {
-  const chip = document.createElement("span");
-  chip.className = `source-chip${pending ? " pending" : ""}`;
-  const link = document.createElement("a");
-  const url = source.url || source.feed_url || "";
-  link.href = url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.title = url;
-  link.textContent = source.name || new URL(url).hostname;
-  chip.append(link);
-  const status = !pending && state.sources.find(s => s.name === source.name);
-  if (status) {
-    const info = document.createElement("small");
-    info.textContent = status.error ? "Unavailable" : status.closed ? "Closed" :
-      !status.entries_checked ? "No entries" : String(status.items_found || 0) + " / " + status.entries_checked;
-    info.title = status.error || status.warning || "Matches / entries checked";
-    chip.append(info);
-  }
-  if (pending) {
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.setAttribute("aria-label", `Remove ${source.name || "source"} from draft`);
-    remove.textContent = "×";
-    remove.addEventListener("click", () => {
-      state.draftSources = state.draftSources.filter((item) => item.id !== source.id);
-      saveDraft();
-      renderSourceManager();
-    });
-    chip.append(remove);
-  }
-  return chip;
-}
-
-function combinedSources() {
-  const all = [];
-  const seen = new Set();
-  for (const source of [...state.registry, ...state.draftSources]) {
-    const key = sourceKey(source);
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    const { id, ...savedSource } = source;
-    all.push(savedSource);
-  }
-  return all;
-}
-
-function renderSourceManager() {
-  const current = $("configured-sources");
-  const drafts = $("draft-sources");
-  current.replaceChildren();
-  drafts.replaceChildren();
-  const savedKeys = new Set(state.registry.map(sourceKey));
-  for (const source of state.registry.filter((item) => item.enabled !== false)) current.append(makeSourceChip(source));
-  const pending = state.draftSources.filter((item) => !savedKeys.has(sourceKey(item)));
-  for (const source of pending) drafts.append(makeSourceChip(source, true));
-  $("source-publish").hidden = state.draftSources.length === 0;
-  if (state.draftSources.length) $("source-json-output").value = JSON.stringify(combinedSources(), null, 2);
-}
-
-async function loadSourceRegistry() {
-  try {
-    const response = await fetch(`${SOURCES_URL}?v=${Date.now()}`, { cache: "no-store" });
-    if (!response.ok) throw new Error("Source list is not available");
-    const sources = await response.json();
-    state.registry = Array.isArray(sources) ? sources : [];
-  } catch {
-    state.registry = [];
-    setSourceFeedback("Could not load the saved source list. You can still add a draft, then open the GitHub file to finish.", true);
-  }
-  try {
-    const draft = JSON.parse(localStorage.getItem(SOURCE_DRAFT_KEY) || "[]");
-    state.draftSources = Array.isArray(draft) ? draft.filter((item) => item && item.url && item.name) : [];
-  } catch { state.draftSources = []; }
-  renderSourceManager();
-}
-
-$("source-toggle").addEventListener("click", () => {
-  const panel = $("source-panel");
-  panel.hidden = !panel.hidden;
-  $("source-toggle").setAttribute("aria-expanded", String(!panel.hidden));
-  $("source-toggle").textContent = panel.hidden ? "Add a source" : "Close";
-});
-
-$("source-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const name = $("source-name").value.trim();
-  let url;
-  try { url = normalizedUrl($("source-url").value); }
-  catch (error) { setSourceFeedback(error.message || "Enter a valid public web address.", true); return; }
-  if (!name) { setSourceFeedback("Enter a name for this source.", true); return; }
-  const key = sourceKey({ url });
-  if (combinedSources().some((source) => sourceKey(source) === key)) {
-    setSourceFeedback("This page is already in the source list.", true);
-    return;
-  }
-  state.draftSources.push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, name, url, enabled: true, mode: "auto" });
-  saveDraft();
-  $("source-name").value = "";
-  $("source-url").value = "";
-  setSourceFeedback("Added to your browser draft. Copy the full list and commit it in GitHub to include it in hourly scans.");
-  renderSourceManager();
-});
-
-$("copy-source-json").addEventListener("click", async () => {
-  const value = $("source-json-output").value;
-  try {
-    await navigator.clipboard.writeText(value);
-    setSourceFeedback("Copied. Open sources.json in GitHub, replace its contents, and commit the change.");
-  } catch {
-    $("source-json-output").focus();
-    $("source-json-output").select();
-    setSourceFeedback("The list is selected. Copy it, then replace the contents of sources.json in GitHub.");
-  }
-});
-
-$("clear-source-draft").addEventListener("click", () => {
-  state.draftSources = [];
-  saveDraft();
-  renderSourceManager();
-  setSourceFeedback("Draft cleared.");
-});
-
 const scopeButtons = document.querySelectorAll(".scope button");
 scopeButtons.forEach((button) => button.addEventListener("click", () => {
   state.scope = button.value;
@@ -469,5 +351,4 @@ $("search-input").addEventListener("input", (event) => { state.search = event.ta
 $("topic-filter").addEventListener("change", (event) => { state.topic = event.target.value; render(); });
 $("funding-filter").addEventListener("change", (event) => { state.funding = event.target.value; render(); });
 $("sort-select").addEventListener("change", (event) => { state.sort = event.target.value; render(); });
-loadSourceRegistry();
 loadData();

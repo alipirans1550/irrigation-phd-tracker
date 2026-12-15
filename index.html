@@ -4,18 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="A focused tracker for PhD positions in agricultural irrigation, water management, and crop stress." />
-    <title>Irrigation PhD Finder</title>
-    <link rel="stylesheet" href="styles.css" />
+    <title>Irrig8 · PhD Finder</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="stylesheet" href="styles.css?v=3" />
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Irrigation PhD Finder home">
-        <span class="brand-mark" aria-hidden="true">I</span>
-        <span>Irrigation PhD Finder</span>
+      <a class="brand" href="./" aria-label="Irrig8 home">
+        <img class="brand-logo" src="logo.svg" alt="" />
+        <span>Irrig8</span>
       </a>
       <div class="header-actions">
+        <nav class="site-nav" aria-label="Main navigation"><a href="#positions">Positions</a><a href="#contact">Contact</a></nav>
         <span class="update-pill"><span class="pulse" aria-hidden="true"></span> Hourly scan</span>
         <button id="account-toggle" class="secondary-button" type="button" aria-expanded="false">Sign in / Register</button>
+        <button id="admin-toggle" class="secondary-button" type="button" aria-expanded="false">Admin sign in</button>
         <button id="account-logout" class="secondary-button" type="button" hidden>Sign out</button>
       </div>
     </header>
@@ -23,7 +26,7 @@
     <main>
       <section id="account-panel" class="account-panel" aria-labelledby="account-title" hidden>
         <h2 id="account-title">Sign in</h2>
-        <p>Create an account to view all positions. Guests can view two positions.</p>
+        <p>Create an account for 30 days of full access at no cost. Guests can view two positions.</p>
         <form id="account-form">
           <label>Email <input id="account-email" type="email" autocomplete="email" maxlength="254" required /></label>
           <label>Password <input id="account-password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required /></label>
@@ -36,6 +39,19 @@
         </form>
         <p class="account-help">Your email and a password hash are stored to manage your account. Email verification and password recovery are not available.</p>
       </section>
+      <section id="admin-login-panel" class="account-panel" aria-labelledby="admin-login-title" hidden>
+        <h2 id="admin-login-title">Administrator sign in</h2>
+        <form id="admin-login-form">
+          <label>Username <input id="admin-username" autocomplete="username" value="Admin" required /></label>
+          <label>Password <input id="admin-password" type="password" autocomplete="current-password" maxlength="128" required /></label>
+          <div id="admin-challenge"></div>
+          <div class="account-actions">
+            <button class="primary-button" type="submit">Sign in as admin</button>
+            <button id="admin-close" class="text-button" type="button">Close</button>
+          </div>
+        </form>
+        <p id="admin-login-status" role="status" aria-live="polite"></p>
+      </section>
       <p id="account-status" class="account-status" role="status" aria-live="polite"></p>
       <section class="hero">
         <div class="hero-copy">
@@ -46,22 +62,13 @@
             <span class="meta-icon" aria-hidden="true">↻</span>
             <span id="last-updated">Checking update status…</span>
           </div>
-          <a id="manual-scan" class="manual-scan" href="https://github.com/alipirans1550/irrigation-phd-tracker/actions/workflows/deploy.yml" target="_blank" rel="noopener noreferrer">
+          <a hidden id="manual-scan" class="manual-scan" href="https://github.com/alipirans1550/irrigation-phd-tracker/actions/workflows/deploy.yml" target="_blank" rel="noopener noreferrer">
             <span>Manual scan</span><span aria-hidden="true">↻</span>
           </a>
-          <p id="manual-scan-status" class="manual-scan-help" role="status" aria-live="polite">GitHub Actions will open. Select <strong>Run workflow</strong> to refresh the listings now.</p>
+          <p hidden id="manual-scan-status" class="manual-scan-help" role="status" aria-live="polite">GitHub Actions will open. Select <strong>Run workflow</strong> to refresh the listings now.</p>
           <div id="turnstile-container"></div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="sun"></div>
-          <div class="field field-back"></div>
-          <div class="field field-mid"></div>
-          <div class="field field-front"></div>
-          <div class="water-line water-one"></div>
-          <div class="water-line water-two"></div>
-          <div class="water-line water-three"></div>
-          <span class="art-label">WATER · CROPS · RESEARCH</span>
-        </div>
+        <div class="hero-art" aria-hidden="true"><img src="landscape.svg" alt="" /></div>
       </section>
 
       <section class="stats" aria-label="Listing summary">
@@ -70,7 +77,7 @@
         <div class="stat-card"><span class="stat-label">Sources read</span><strong id="source-count">—</strong></div>
       </section>
 
-      <section class="listing-section">
+      <section id="positions" class="listing-section">
         <div class="section-heading">
           <div>
             <p class="eyebrow">Latest opportunities</p>
@@ -127,53 +134,81 @@
         <p class="source-note">Always confirm the details, funding, eligibility, and deadline on the institution’s original listing.</p>
       </section>
 
-      <section class="source-manager" aria-labelledby="source-manager-title">
-        <div class="source-manager-heading">
-          <div>
-            <p class="eyebrow">Personalize the tracker</p>
-            <h2 id="source-manager-title">Manage sources</h2>
-            <p class="source-manager-intro">Add a public PhD listings or job search page. The tracker detects RSS feeds and regular web pages automatically.</p>
+      <section id="admin-panel" class="account-panel admin-panel" aria-labelledby="admin-panel-title" hidden>
+        <p class="eyebrow">Administrator</p>
+        <h2 id="admin-panel-title">Admin dashboard</h2>
+        <h3>Change admin password</h3>
+        <form id="admin-password-form">
+          <label>Current password <input id="admin-current" type="password" autocomplete="current-password" maxlength="128" required /></label>
+          <label>New password <input id="admin-new" type="password" autocomplete="new-password" minlength="12" maxlength="128" required /></label>
+          <button class="primary-button" type="submit">Change password</button>
+        </form>
+        <h3>Manage users</h3>
+        <button id="admin-refresh" class="secondary-button" type="button">Refresh users</button>
+        <div id="admin-users"></div>
+        <form id="user-password-form" hidden>
+          <label>New password for <span id="selected-user"></span>
+            <input id="user-new-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
+          </label>
+          <div class="account-actions">
+            <button class="primary-button" type="submit">Reset user password</button>
+            <button id="cancel-user-reset" class="text-button" type="button">Cancel</button>
           </div>
-          <button id="source-toggle" class="secondary-button" type="button" aria-expanded="false">Add a source</button>
-        </div>
-
-        <div id="source-panel" class="source-panel" hidden>
-          <form id="source-form" class="source-form">
-            <label>Source name
-              <input id="source-name" type="text" maxlength="100" placeholder="e.g., University PhD listings" required />
-            </label>
-            <label>Listings page URL
-              <input id="source-url" type="url" inputmode="url" placeholder="https://example.edu/jobs" required />
-            </label>
-            <p class="source-form-help">The page must be public and accessible without signing in. If a site blocks automated access, it will be marked unavailable on the latest scan.</p>
-            <button class="primary-button" type="submit">Add to draft</button>
-          </form>
-
-          <div id="source-feedback" class="source-feedback" role="status" aria-live="polite"></div>
-          <div id="draft-sources" class="source-list"></div>
-          <div id="source-publish" class="source-publish" hidden>
-            <label for="source-json-output">Full source list to commit in GitHub</label>
-            <textarea id="source-json-output" class="source-json-output" readonly rows="8" spellcheck="false"></textarea>
-            <div class="source-actions">
-              <button id="copy-source-json" class="primary-button" type="button">Copy full list</button>
-              <a class="secondary-button" href="https://github.com/alipirans1550/irrigation-phd-tracker/edit/main/sources.json" target="_blank" rel="noopener noreferrer">Open sources.json</a>
-              <button id="clear-source-draft" class="text-button" type="button">Clear draft</button>
-            </div>
-            <p class="source-form-help">Replace the contents of sources.json in GitHub with the copied list and select <strong>Commit changes</strong>. The source will then be included in hourly scans. To scan now, use <strong>Manual scan</strong> above.</p>
-          </div>
-        </div>
-
-        <h3 class="source-list-title">Current sources</h3>
-        <div id="configured-sources" class="source-list"></div>
+        </form>
+        <p id="admin-status" role="status" aria-live="polite"></p>
+      </section>
+      <section id="source-manager" class="account-panel admin-panel" hidden>
+        <p class="eyebrow">Scanner settings</p>
+        <h2>Sources and keywords</h2>
+        <p>Changes apply to the next scan.</p>
+        <form id="scanner-form">
+          <div id="scanner-sources"></div>
+          <button id="add-scanner-source" class="secondary-button" type="button">Add source</button>
+          <label>Search keywords (one per line)
+            <textarea id="scanner-keywords" rows="5" maxlength="8000"></textarea>
+          </label>
+          <button class="primary-button" type="submit">Save scanner settings</button>
+        </form>
+        <p id="scanner-status" role="status" aria-live="polite"></p>
+      </section>
+      <section id="professor-manager" class="account-panel admin-panel" hidden>
+        <p class="eyebrow">Administrator</p>
+        <h2>Related professors</h2>
+        <p>Add verified public profiles for a position. Use its exact listing URL.</p>
+        <form id="professor-form">
+          <label>Position URL <input id="prof-job" type="url" required /></label>
+          <label>Professor name <input id="prof-name" maxlength="120" required /></label>
+          <label>Public email <input id="prof-email" type="email" /></label>
+          <label>Website <input id="prof-website" type="url" /></label>
+          <label>University profile <input id="prof-university" type="url" /></label>
+          <label>LinkedIn <input id="prof-linkedin" type="url" /></label>
+          <label>Google Scholar <input id="prof-scholar" type="url" /></label>
+          <button class="primary-button" type="submit">Save profile</button>
+        </form>
+        <div id="professor-list"></div>
+        <p id="professor-status" role="status" aria-live="polite"></p>
+      </section>
+      <section id="contact" class="account-panel contact-panel" aria-labelledby="contact-title">
+        <p class="eyebrow">Contact</p>
+        <h2 id="contact-title">Message the administrator</h2>
+        <p>Everyone can send a message. Your email is shared with the administrator so they can reply.</p>
+        <form id="contact-form">
+          <label>Email <input id="contact-email" type="email" autocomplete="email" maxlength="254" required /></label>
+          <label>Message (optional) <textarea id="contact-message" maxlength="4000" rows="4"></textarea></label>
+          <div id="contact-challenge"></div>
+          <button class="primary-button" type="submit">Send message</button>
+        </form>
+        <p id="contact-status" role="status" aria-live="polite"></p>
       </section>
     </main>
 
     <footer>
-      <span>Irrigation PhD Finder</span>
-      <span>Independent opportunity tracker · Links lead to original sources</span>
+      <span>Irrig8 · PhD Finder</span>
+      <span>Listings are collected automatically. Visit the original posting and verify details before contacting professors. The site is currently free; report issues through Contact.</span>
     </footer>
     <script src="scan-config.js" defer></script>
-    <script src="app.js?v=2" defer></script>
-    <script src="account.js?v=2" defer></script>
+    <script src="app.js?v=3" defer></script>
+    <script src="account.js?v=3" defer></script>
+    <script src="admin.js?v=1" defer></script>
   </body>
 </html>

@@ -206,3 +206,47 @@ footer span:first-child { color: var(--green); font-weight: 700; }
 @media (max-width: 600px) {
   .header-actions .update-pill { display: none; }
 }
+
+.admin-panel, .contact-panel { margin: 2rem auto; }
+.admin-panel h3 { margin: 1.5rem 0 .75rem; }
+.account-panel textarea {
+  width: 100%;
+  padding: .7rem;
+  border: 1px solid #b8c8c0;
+  border-radius: .5rem;
+  font: inherit;
+  resize: vertical;
+}
+.admin-user-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+  padding: .7rem 0;
+  border-bottom: 1px solid #d3ded9;
+}
+.admin-user-row span { flex: 1; overflow-wrap: anywhere; }
+#user-password-form { margin-top: 1rem; }
+.brand-logo { width: 43px; height: 43px; }
+.brand { font-size: 27px; letter-spacing: -.06em; }
+.site-nav { display: flex; gap: 14px; align-items: center; }
+.site-nav a, .supervisor-links a { color: var(--green); text-decoration: none; font-weight: 650; font-size: 13px; }
+.site-nav a:hover, .supervisor-links a:hover { text-decoration: underline; }
+.hero-art { background: #234b3c; }
+.hero-art img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+.supervisor-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0; }
+#scanner-sources { display: grid; gap: .6rem; }
+.scanner-row { display: grid; grid-template-columns: 1fr 1.5fr auto auto; gap: .5rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid #d3ded9; }
+.scanner-row input { min-width: 0; }
+.scanner-row label { display: flex; align-items: center; gap: .3rem; }
+.scanner-row input[type=checkbox] { width: auto; }
+@media(max-width: 760px) {
+ .site-nav, .header-actions .update-pill { display: none; }
+ .topbar { gap: 8px; height: auto; min-height: 68px; padding: 8px 0; }
+ .header-actions { gap: .35rem; justify-content: flex-end; }
+ .header-actions button { padding: .45rem; font-size: 11px; }
+ .brand-logo { width: 34px; height: 34px; }
+ .brand { font-size: 21px; gap: 5px; }
+ .hero-art { min-height: 200px; }
+ .scanner-row { grid-template-columns: 1fr; }
+}

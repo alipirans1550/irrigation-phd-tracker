@@ -22,12 +22,15 @@
     if (!response.ok) throw new Error(result.message || "Account service unavailable.");
     return result;
   }
-  function setSession(value) {
+  function setSession(value, admin = false) {
     authenticated = value;
     el("account-toggle").hidden = value;
     el("account-logout").hidden = !value;
     if (value) closePanel();
+    window.irrig8Session = { authenticated: value, admin };
+    window.dispatchEvent(new CustomEvent("irrig8-session", { detail: window.irrig8Session }));
   }
+  window.irrig8SetSession = setSession;
   function setMode(value) {
     mode = value;
     const register = value === "register";
@@ -102,9 +105,9 @@
     } catch (error) { status(error.message || "Could not sign out.", true); }
   });
   call("/session").then(result => {
-    setSession(result.authenticated);
+    setSession(result.authenticated, result.admin === true);
     if (!authenticated) status("Guest preview · Sign in or register to view all positions.");
-    else status("Signed in. All positions are available.");
+    else status(result.fullAccess ? "Signed in. Full access is available." : "Your access has expired. Contact the administrator to renew.");
   }).catch(() => {
     setSession(false);
     status("Account service temporarily unavailable. Showing the guest preview.", true);
