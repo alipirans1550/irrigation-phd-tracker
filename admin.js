@@ -85,15 +85,25 @@
   });
   el("admin-password-form").addEventListener("submit", async event => {
     event.preventDefault();
+    const submit = event.target.querySelector('button[type="submit"]');
+    if (!setButtonBusy(submit, true, "Changing…")) return;
+    try {
     try {
       await request("/admin/password", { currentPassword: el("admin-current").value, password: el("admin-new").value });
       event.target.reset();
       status("admin-status", "Administrator password changed.");
     } catch (e) { status("admin-status", e.message, true); }
+    } finally { setButtonBusy(submit, false); }
   });
+  async function withBusy(button, label, task) {
+    if (!button || !setButtonBusy(button, true, label)) return;
+    try { return await task(); }
+    finally { setButtonBusy(button, false); }
+  }
   function button(text, fn) {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "secondary-button"; b.textContent = text; b.addEventListener("click", fn);
+    b.type = "button"; b.className = "secondary-button"; b.textContent = text;
+    b.addEventListener("click", () => withBusy(b, "Working…", fn));
     return b;
   }
   async function loadUsers() {
@@ -129,17 +139,21 @@
       }
     } catch (e) { status("admin-status", e.message, true); }
   }
-  el("admin-refresh").addEventListener("click", loadUsers);
+  el("admin-refresh").addEventListener("click", () => withBusy(el("admin-refresh"), "Refreshing…", loadUsers));
   el("cancel-user-reset").addEventListener("click", () => {
     el("user-password-form").reset(); el("user-password-form").hidden = true; selectedEmail = "";
   });
   el("user-password-form").addEventListener("submit", async event => {
     event.preventDefault();
+    const submit = event.target.querySelector('button[type="submit"]');
+    if (!setButtonBusy(submit, true, "Resetting…")) return;
+    try {
     try {
       await request("/admin/user-password", { email: selectedEmail, password: el("user-new-password").value });
       event.target.reset(); event.target.hidden = true; selectedEmail = "";
       status("admin-status", "User password reset and sessions revoked.");
     } catch (e) { status("admin-status", e.message, true); }
+    } finally { setButtonBusy(submit, false); }
   });
   function input(value, type, placeholder) {
     const field = document.createElement("input"); field.type = type; field.value = value || "";
@@ -210,6 +224,9 @@
   el("add-scanner-source").addEventListener("click", () => sourceRow({ name: "", url: "", enabled: true, mode: "auto" }));
   el("scanner-form").addEventListener("submit", async event => {
     event.preventDefault();
+    const submit = event.target.querySelector('button[type="submit"]');
+    if (!setButtonBusy(submit, true, "Saving…")) return;
+    try {
     if (!configLoaded) return;
     const config = {
       sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
@@ -221,6 +238,7 @@
       status("scanner-status", result.queued ? "Saved and scan queued." : "Saved, but the scan could not be queued. Try Manual scan.", !result.queued);
     }
     catch (e) { status("scanner-status", e.message, true); }
+    } finally { setButtonBusy(submit, false); }
   });
   function renderProfiles() {
     const list = el("professor-list"); list.replaceChildren();
@@ -236,6 +254,9 @@
   }
   el("professor-form").addEventListener("submit", async event => {
     event.preventDefault();
+    const submit = event.target.querySelector('button[type="submit"]');
+    if (!setButtonBusy(submit, true, "Saving…")) return;
+    try {
     if (!configLoaded) return status("professor-status", "Load scanner settings first.", true);
     const profile = {};
     for (const key of ["job", "name", "email", "website", "university", "linkedin", "scholar"]) {
@@ -253,6 +274,7 @@
       } });
       event.target.reset(); renderProfiles(); status("professor-status", "Profile saved.");
     } catch (e) { profiles.pop(); status("professor-status", e.message, true); }
+    } finally { setButtonBusy(submit, false); }
   });
   el("contact-form").addEventListener("focusin", () => {
     contactChallenge.warm().catch(() => status("contact-status", "Security check unavailable.", true));

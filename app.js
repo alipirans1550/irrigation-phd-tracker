@@ -279,7 +279,7 @@ async function loadData() {
 }
 
 let turnstileScriptPromise = null;
-let turnstileWidgetId = null;
+
 let manualScanBusy = false;
 let manualScanBaseline = "";
 
@@ -291,12 +291,9 @@ function setManualScanStatus(message, isError = false) {
 
 function finishManualScan(message, isError = false) {
   manualScanBusy = false;
-  $("manual-scan").removeAttribute("aria-disabled");
+  setButtonBusy($("manual-scan"), false);
   $("manual-scan").classList.remove("is-busy");
-  if (turnstileWidgetId !== null && window.turnstile) {
-    window.turnstile.remove(turnstileWidgetId);
-    turnstileWidgetId = null;
-  }
+  scanChallenge.reset();
   setManualScanStatus(message, isError);
 }
 
@@ -390,7 +387,15 @@ function createSecurityChallenge(container, action) {
             sitekey: SCAN_CONFIG.siteKey, action, execution: "execute", appearance: "interaction-only",
             retry: "never",
             callback: value => finish(null, value),
-            "error-callback": () => { finish("Security check failed. Please try again."); return true; },
+            "error-callback": code => {
+            const detail = String(code || "");
+            const hint = detail === "110200" ? " This site is not authorized for the security widget."
+              : detail === "110100" || detail === "110110" ? " The security widget configuration is invalid."
+              : detail === "200500" ? " The security frame could not load. Check browser privacy settings."
+              : "";
+            finish("Security check failed." + hint + (detail ? " (Code " + detail + ")" : " Please try again."));
+            return true;
+          },
             "expired-callback": () => finish("Security check expired. Please try again."),
             "unsupported-callback": () => finish("This browser cannot complete the security check."),
           });
@@ -420,34 +425,18 @@ function setButtonBusy(button, busy, label) {
   return true;
 }
 
+const scanChallenge = createSecurityChallenge("turnstile-container", "manual_scan");
+
 async function startManualScan(event) {
-  if (!SCAN_CONFIG.endpoint || !SCAN_CONFIG.siteKey) return;
   event.preventDefault();
-  if (manualScanBusy) return;
+  if (!SCAN_CONFIG.endpoint || !SCAN_CONFIG.siteKey || manualScanBusy) return;
   manualScanBusy = true;
   manualScanBaseline = state.updatedAt;
-  $("manual-scan").setAttribute("aria-disabled", "true");
-  $("manual-scan").classList.add("is-busy");
-  setManualScanStatus("Starting a secure scan…");
+  setButtonBusy($("manual-scan"), true, "Starting scan…");
+  setManualScanStatus("Checking security and starting the scan…");
   try {
-    await loadTurnstile();
-    if (turnstileWidgetId === null) {
-      turnstileWidgetId = window.turnstile.render($("turnstile-container"), {
-        sitekey: SCAN_CONFIG.siteKey,
-        execution: "execute",
-        appearance: "interaction-only",
-        retry: "never",
-        action: "manual_scan",
-        callback: (token) => {
-          window.turnstile.remove(turnstileWidgetId);
-          turnstileWidgetId = null;
-          dispatchManualScan(token);
-        },
-        "error-callback": () => finishManualScan("The security check failed. Please try again.", true),
-        "expired-callback": () => finishManualScan("The security check expired. Please try again.", true),
-      });
-    }
-    window.turnstile.execute(turnstileWidgetId);
+    const token = await scanChallenge.token();
+    await dispatchManualScan(token);
   } catch (error) {
     finishManualScan(error.message || "Could not start the scan. Please try again shortly.", true);
   }
@@ -455,7 +444,7 @@ async function startManualScan(event) {
 
 if (SCAN_CONFIG.endpoint && SCAN_CONFIG.siteKey) {
   $("manual-scan").addEventListener("click", startManualScan);
-  setManualScanStatus("Click once to scan. The listings will refresh here when the scan finishes.");
+  setManualScanStatus("Start a secure scan and refresh the listings here when it finishes.");
 }
 
 const scopeButtons = document.querySelectorAll(".scope button");

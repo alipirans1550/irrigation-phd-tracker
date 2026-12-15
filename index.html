@@ -6,7 +6,7 @@
     <meta name="description" content="A focused tracker for PhD positions in agricultural irrigation, water management, and crop stress." />
     <title>Irrig8 · PhD Finder</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg?v=4" />
-    <link rel="stylesheet" href="styles.css?v=8" />
+    <link rel="stylesheet" href="styles.css?v=10" />
   </head>
   <body>
     <header class="topbar">
@@ -25,6 +25,7 @@
 
     <main>
       <dialog id="account-panel" class="account-panel login-dialog" aria-labelledby="account-title">
+        <button id="account-close" class="dialog-close" type="button" aria-label="Close sign in dialog">×</button>
         <h2 id="account-title">Sign in</h2>
         <p>Create an account for 30 days of full access at no cost. Guests can view two positions.</p>
         <form id="account-form">
@@ -35,7 +36,7 @@
             <button id="account-submit" class="primary-button" type="submit">Sign in</button>
             <button id="account-forgot" class="text-button" type="button">Forgot password?</button>
             <button id="account-switch" class="text-button" type="button">Create an account</button>
-            <button id="account-close" class="text-button" type="button">Close</button>
+
           </div>
         </form>
         <form id="forgot-form" hidden>
@@ -75,19 +76,17 @@
             <span class="meta-icon" aria-hidden="true">↻</span>
             <span id="last-updated">Checking update status…</span>
           </div>
-          <a hidden id="manual-scan" class="manual-scan" href="https://github.com/alipirans1550/irrigation-phd-tracker/actions/workflows/deploy.yml" target="_blank" rel="noopener noreferrer">
-            <span>Manual scan</span><span aria-hidden="true">↻</span>
-          </a>
-          <p hidden id="manual-scan-status" class="manual-scan-help" role="status" aria-live="polite">GitHub Actions will open. Select <strong>Run workflow</strong> to refresh the listings now.</p>
+          <button hidden id="manual-scan" class="manual-scan" type="button">Manual scan</button>
+          <p hidden id="manual-scan-status" class="manual-scan-help" role="status" aria-live="polite"></p>
           <div id="turnstile-container"></div>
         </div>
-        <div class="hero-art" aria-hidden="true"><img src="landscape.svg" alt="" /></div>
+        <div class="hero-art" aria-hidden="true"><img src="irrigated-valley.webp" alt="" fetchpriority="high" /></div>
       </section>
 
       <section class="stats" aria-label="Listing summary">
-        <div class="stat-card"><span class="stat-label">Matching positions</span><strong id="result-count">—</strong></div>
-        <div class="stat-card"><span class="stat-label">Known deadlines</span><strong id="open-count">—</strong></div>
-        <div class="stat-card"><span class="stat-label">Sources read</span><strong id="source-count">—</strong></div>
+        <div class="stat-card"><span class="stat-icon" aria-hidden="true">▤</span><span class="stat-label">Matching positions</span><strong id="result-count">—</strong></div>
+        <div class="stat-card"><span class="stat-icon" aria-hidden="true">◷</span><span class="stat-label">Known deadlines</span><strong id="open-count">—</strong></div>
+        <div class="stat-card"><span class="stat-icon" aria-hidden="true">◎</span><span class="stat-label">Sources read</span><strong id="source-count">—</strong></div>
       </section>
 
       <section id="positions" class="listing-section">
@@ -213,6 +212,8 @@
         <p id="professor-status" role="status" aria-live="polite"></p>
       </section>
       <section id="contact" class="account-panel contact-panel" aria-labelledby="contact-title">
+        <div class="contact-art" aria-hidden="true"><img src="field-water.webp" alt="" loading="lazy" /></div>
+        <div class="contact-copy">
         <p class="eyebrow">Contact</p>
         <h2 id="contact-title">Message the administrator</h2>
         <p>Everyone can send a message. Your email is shared with the administrator so they can reply.</p>
@@ -223,6 +224,7 @@
           <button class="primary-button" type="submit">Send message</button>
         </form>
         <p id="contact-status" role="status" aria-live="polite"></p>
+        </div>
       </section>
     </main>
 
@@ -230,9 +232,9 @@
       <span>Irrig8 · PhD Finder</span>
       <span>Listings are collected automatically. Visit the original posting and verify details before contacting professors. The site is currently free; report issues through Contact.</span>
     </footer>
-    <script src="scan-config.js" defer></script>
-    <script src="app.js?v=8" defer></script>
-    <script src="account.js?v=7" defer></script>
-    <script src="admin.js?v=7" defer></script>
+    <script src="scan-config.js?v=10" defer></script>
+    <script src="app.js?v=10" defer></script>
+    <script src="account.js?v=10" defer></script>
+    <script src="admin.js?v=10" defer></script>
   </body>
 </html>

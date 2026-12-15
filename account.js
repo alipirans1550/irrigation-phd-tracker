@@ -45,7 +45,7 @@
     el("account-password").autocomplete = register ? "new-password" : "current-password";
     el("account-password").value = "";
     const form = el(reset ? "reset-form" : forgot ? "forgot-form" : "account-form");
-    form.insertBefore(el("account-challenge"), form.querySelector("button"));
+    form.insertBefore(el("account-challenge"), form.querySelector(".account-actions") || form.querySelector("button"));
     dialogStatus("");
   }
   function openPanel(value = "login") {
@@ -100,8 +100,11 @@
       resetToken = ""; setMode("login"); dialogStatus("Password changed. Please sign in.");
     }));
   el("account-logout").addEventListener("click", async () => {
+    const button = el("account-logout");
+    if (!setButtonBusy(button, true, "Signing out…")) return;
     try { await call("/logout", {}); setSession(false); status("Signed out. Showing two preview positions."); await loadData(); }
     catch (error) { status(error.message || "Could not sign out.", true); }
+    finally { setButtonBusy(button, false); }
   });
   call("/session").then(result => {
     setSession(result.authenticated, result.admin === true);
