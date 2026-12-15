@@ -648,30 +648,18 @@ def add_verified_profiles(people, organization):
 
 
 def supervisors_from_text(text, source_url=""):
-    # Only a labelled supervisory section can establish supervision.
+    """Read explicitly labelled supervisor fields from a single project page."""
     match = re.search(
-        r"\b(?:PhD |Project |Academic |Research )?Supervisors?\s*[:–-]?\s+(.{3,400}?)"
-        r"(?=\s+(?:For (?:all )?enquiries|For further information|Contact|Apply|Application|Overview|"
-        r"Project Summary|Summary|Eligibility|Funding|Research (?:area|field))\b|$)", text, re.I)
+        r"\b(?:(?:PhD|Project|Academic|Research|Primary|Lead|Co|Secondary)\s+)?Supervisors?\s*[:–-]?\s+"
+        r"(.{3,400}?)(?=\s+(?:For (?:all )?enquiries|For (?:further|information|specific)|Contact|Apply|Application|"
+        r"Overview|Project Summary|Summary|Eligibility|Funding|Research (?:area|field)|"
+        r"Institution|Academic Supervisors?|Research Themes|Project Partners|Relevant Degree)\b|$)", text, re.I)
     if not match:
         return []
-    block = match.group(1).strip(" .:")
-    people = []
-    for part in re.split(r"\s*,\s*|\s+and\s+|\s*;\s*", block):
-        part = part.strip(" .:")
-        title = re.match(r"^(?:Professor|Prof\.?|Dr\.?|Doctor)\s+", part, re.I)
-        if not title:
-            continue
-        name = part[title.end():].strip()
-        # Reject text containing affiliations, instructions, or email addresses.
-        words = name.split()
-        if not 2 <= len(words) <= 5 or not all(
-            re.fullmatch(r"[A-ZÀ-Ž][\w'’‘-]*", word) for word in words
-        ):
-            continue
-        links = {"Source offer": source_url} if source_url.startswith("https://") else {}
-        people.append({"name": name, "confidence": "listed", "links": links})
-    return people[:8] or named_people(block, source_url)
+    block = match.group(1)
+    block = re.sub(r"<?[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}>?", ",", block)
+    block = re.sub(r"\s*\([^)]*\)", "", block).strip(" ,.:")
+    return named_people(block, source_url)
 
 
 def named_people(block, source_url, confidence="listed"):
@@ -707,36 +695,36 @@ def supervisors_from_intro(root, source_url):
 
 def supervisors_from_tree(root, source_url):
     all_nodes = list(walk_nodes(root))
+    people, seen = [], set()
     for index, node in enumerate(all_nodes):
-        if node.tag not in {"h2", "h3", "h4", "h5", "h6", "p", "strong", "b"}:
+        if node.tag not in {"h2", "h3", "h4", "h5", "h6", "p", "strong", "b", "dt"}:
             continue
-        if not re.fullmatch(r"(?:PhD |Project |Academic )?Supervisors?\s*:?", node_text(node), re.I):
+        if not re.fullmatch(r"(?:(?:PhD|Project|Academic|Research|Primary|Lead|Co|Secondary)\s+)?Supervisors?\s*:?", node_text(node), re.I):
             continue
         block = []
         for following in all_nodes[index + 1:]:
-            if following.tag in {"h2", "h3", "h4", "h5", "h6"}:
+            if following.tag in {"h2", "h3", "h4", "h5", "h6", "dt"}:
                 break
-            if following.tag in {"p", "li"}:
+            if following.tag in {"p", "li", "dd"}:
                 text = node_text(following)
                 if re.match(r"(?:For (?:all )?enquiries|Contact|Apply|Application|Overview|Summary|Eligibility)", text, re.I):
                     break
                 block.append(following)
                 if len(block) >= 8:
                     break
-        people = supervisors_from_text("Supervisors " + " ".join(node_text(n) for n in block), source_url)
-        for person in people:
+        found = supervisors_from_text("Supervisors " + " ".join(node_text(n) for n in block), source_url)
+        for person in found:
             for paragraph in block:
                 for anchor in nodes(paragraph, "a"):
                     label = re.sub(r"^(?:Professor|Prof\.?|Dr\.?)\s+", "", node_text(anchor), flags=re.I)
                     href = anchor.attrs.get("href", "")
                     if plain(label) == plain(person["name"]) and href:
                         link = urljoin(source_url, href)
-                        host = (urlsplit(link).hostname or "").lower()
-                        if link.startswith("https://") and host and "safelinks.protection.outlook.com" not in host:
+                        if link.startswith("https://") and "safelinks.protection.outlook.com" not in link:
                             person["links"]["Institution"] = link
-        if people:
-            return people
-    return []
+            if plain(person["name"]) not in seen:
+                people.append(person); seen.add(plain(person["name"]))
+    return people[:8]
 
 
 def terra_supervisors(url):
@@ -1427,8 +1415,48 @@ PROJECT_SUPERVISORS = {
                       ("Lisa Norton", "Lancaster University")]),
 }
 
+# Project-specific names from the linked official project descriptions.
+VERIFIED_PROJECTS = [
+    ("linking earth observation soil carbon and hydrological function across uk agricultural landscapes",
+     "https://yes-dtn.ac.uk/research/yes-27-g-16-linking-earth-observation-soil-carbon-and-hydrological-function-across-uk-agricultural-landscapes/",
+     [("Guy Ziv", "University of Leeds"), ("Richard Grayson", "University of Leeds")]),
+    ("yes 27 g 16", "https://yes-dtn.ac.uk/research/yes-27-g-16-linking-earth-observation-soil-carbon-and-hydrological-function-across-uk-agricultural-landscapes/",
+     [("Guy Ziv", "University of Leeds"), ("Richard Grayson", "University of Leeds")]),
+    ("yes 27 g 06", "https://yes-dtn.ac.uk/research/yes-27-g-06-integrating-remote-sensing-and-field-measurements-to-monitor-amazon-forest-climate-risk/",
+     [("David Galbraith", "University of Leeds"), ("Emanuel Gloor", "University of Leeds")]),
+    ("yes 27 a 28", "https://yes-dtn.ac.uk/research/yes-27-a-28-hydrologic-whiplash-in-a-changing-climate-evaluating-earth-system-models-for-decision-relevant-climate-risk/",
+     [("Caroline Wainwright", "University of Leeds"), ("Juliane Schwendike", "University of Leeds"),
+      ("Mari Tye", "NCAR"), ("Monica Morrison", "NCAR")]),
+    ("yes 27 g 02", "https://yes-dtn.ac.uk/research/yes-27-g-02-building-climate-resilient-landscapes-ecohydrological-recovery-of-peat-and-organo-mineral-soils/",
+     [("Steph Bond", "Yorkshire Environmental Sciences"), ("Joseph Holden", "University of Leeds")]),
+    ("yes 27 g 08", "https://yes-dtn.ac.uk/research/yes-27-g-08-evidencing-natural-flood-management-in-lowland-wetlands/",
+     [("Joseph Holden", "University of Leeds"), ("Richard Grayson", "University of Leeds")]),
+    ("new paradigm to disentangle hydrothermal stresses and assess regional agricultural vulnerability to drought heatwave events",
+     "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/new-paradigm-to-disentangle-hydrothermal-stresses-and-assess-regional-agricultural-vulnerability-to-drought-heatwave-events",
+     [("Sheng Wang", "Aarhus University"), ("Kiril Manevski", "Aarhus University"),
+      ("Suxia Liu", "Aarhus University"), ("Yongqiang Zhang", "Aarhus University")]),
+    ("optimising nature based interventions for flood and drought risk reduction",
+     "https://www.lboro.ac.uk/study/postgraduate/research-degrees/phd-opportunities/optimising-nature-based-interventions/",
+     [("Robert Houseago", "Loughborough University")]),
+    ("hidden signals beneath our feet ai and soil edna for predicting ecosystem health and drought resilience",
+     "https://www.lboro.ac.uk/study/postgraduate/research-degrees/phd-opportunities/hidden-signals-beneath-our-feet/",
+     [("Baihua Li", "Loughborough University")]),
+    ("fully funded ms phd research assistantships in ai and remote sensing for water resources",
+     "https://www.egu.eu/jobs/8881/fully-funded-msphd-research-assistantships-in-ai-and-remote-sensing-for-water-resources/",
+     [("Walter McDonald", "Marquette University")]),
+    ("phd stipend in satellite monitoring of forest drought stress", "",
+     [("Milad Asgarimehr", "Aalborg University"), ("Ehsan Forootan", "Aalborg University")]),
+]
+
 def project_people(item, organization=""):
-    entry = PROJECT_SUPERVISORS.get(plain(item.title))
+    title = plain(item.title)
+    for key, official, names in VERIFIED_PROJECTS:
+        if key in title:
+            if key == "phd stipend in satellite monitoring of forest drought stress" and "aalborg" not in plain(item.org or organization or item.url):
+                continue
+            return [{"name": name, "confidence": "listed", "affiliation": org,
+                     "links": {"Official project": official or item.url}} for name, org in names]
+    entry = PROJECT_SUPERVISORS.get(title)
     if not entry or entry[0] not in plain(item.org or organization):
         return []
     return [{"name": name, "confidence": "listed", "affiliation": org,
@@ -1442,6 +1470,10 @@ def project_contacts(item, organization=""):
         return [{"name": "José María Manzano Crespo", "confidence": "contact",
                  "affiliation": "Universidad Loyola Andalucía",
                  "links": {"Email": "mailto:jmanzano@uloyola.es", "Source offer": item.url}}]
+    if "pid2025 170575ob i00" in title:
+        return [{"name": "María Fernanda Ortuño Gallud", "confidence": "listed", "affiliation": "CSIC · CEBAS",
+                 "links": {"Email": "mailto:mfortuno@cebas.csic.es",
+                           "Official call": "https://bambu.csic.es/alfresco/webdav/aplicaciones/Convocatorias/rrhh/2026/32/38253/75752/2026_32_38253_75752_38253_20261201_Convocatoria_PIF2026_conAnexo.pdf"}}]
     if "pid2025 167719ob i00" in title or ("digital twin" in title and "wefe nexus" in title and "zebra mussel" in title):
         source = "https://bambu.csic.es/alfresco/webdav/aplicaciones/Convocatorias/rrhh/2026/32/38253/75752/2026_32_38253_75752_38253_20261201_Convocatoria_PIF2026_conAnexo.pdf"
         return [{"name": name, "confidence": "listed", "affiliation": "CSIC · EEAD",
@@ -1790,6 +1822,30 @@ def collect(sources, previous, fetch_page=fetch):
         ):
             jobs.append(dict(old, retained=True))
     jobs = deduplicate(jobs)
+    def recover_supervisors(job):
+        for url in dict.fromkeys([job.get("original_url"), job.get("url")]):
+            if not url or not url.startswith("https://") or urlsplit(url).fragment:
+                continue
+            try:
+                body, _ = fetch_page(url)
+                root = tree(body)
+                main = next(nodes(root, "main"), root)
+                people = supervisors_from_tree(main, url) or supervisors_from_text(node_text(main), url)
+                if people:
+                    return add_verified_profiles(people, job.get("organization"))
+            except (OSError, ValueError, RecursionError, KeyError):
+                continue
+        return []
+    missing = [j for j in jobs if not j.get("professors")]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(recover_supervisors, j): j for j in missing}
+        for future in as_completed(futures):
+            try:
+                people = future.result()
+                if people:
+                    futures[future]["professors"] = people
+            except (OSError, ValueError, TypeError, KeyError):
+                pass
     # Related authors are clearly marked and never presented as supervisors.
     pending = [j for j in jobs if not j.get("professors") and j.get("organization")]
     def find_related(job):

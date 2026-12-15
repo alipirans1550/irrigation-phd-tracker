@@ -26,6 +26,16 @@ class SupervisorTests(unittest.TestCase):
         with patch.object(update_jobs, "CUSTOM_KEYWORDS", ["irrigat"]):
             self.assertGreater(update_jobs.matches("Irrigation agriculture", "")[1], 0)
 
+    def test_primary_and_academic_headings(self):
+        root = update_jobs.tree(b"<main><h2>Primary Supervisor</h2><p>Guy Ziv</p>"
+                                b"<h2>Academic Supervisors</h2><p>Richard Grayson</p></main>")
+        people = update_jobs.supervisors_from_tree(root, "https://example.org/project")
+        self.assertEqual([p["name"] for p in people], ["Guy Ziv", "Richard Grayson"])
+
+    def test_verified_project_code(self):
+        item = update_jobs.Listing("YES-27-G-06: Integrating Remote Sensing", "https://example.org/project")
+        self.assertEqual([p["name"] for p in update_jobs.project_people(item)], ["David Galbraith", "Emanuel Gloor"])
+
     def test_profile_identity_requires_institution(self):
         people = [{"name": "Jess Davies"}]
         self.assertNotIn("links", update_jobs.add_verified_profiles(people, "Other University")[0])
