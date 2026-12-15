@@ -4,7 +4,10 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-14",
   "routes": [
-    { "pattern": "scan.irrig8.ir", "custom_domain": true }
+    {
+      "pattern": "scan.irrig8.ir",
+      "custom_domain": true
+    }
   ],
   "vars": {
     "ALLOWED_ORIGIN": "https://irrig8.ir",
@@ -19,7 +22,17 @@
     {
       "name": "SCAN_RATE_LIMITER",
       "namespace_id": "2026121401",
-      "simple": { "limit": 1, "period": 60 }
+      "simple": {
+        "limit": 1,
+        "period": 60
+      }
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "irrig8-accounts",
+      "database_id": "9fb9959a-2fb0-4059-92a1-9831ca81f097"
     }
   ]
 }
