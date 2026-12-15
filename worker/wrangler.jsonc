@@ -34,5 +34,13 @@
       "database_name": "irrig8-accounts",
       "database_id": "9fb9959a-2fb0-4059-92a1-9831ca81f097"
     }
+  ],
+  "send_email": [
+    {
+      "name": "CONTACT_EMAIL",
+      "allowed_sender_addresses": [
+        "contact@irrig8.ir"
+      ]
+    }
   ]
 }
