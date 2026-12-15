@@ -113,9 +113,6 @@ const scanWorker = {
 // Account and private listing endpoints. All browser responses are never cached.
 const SESSION_COOKIE = "__Host-irrig8_session";
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
-const OIDC_ISSUER = "https://token.actions.githubusercontent.com";
-const OIDC_AUDIENCE = "https://scan.irrig8.ir/internal";
-const OIDC_WORKFLOW = "alipirans1550/irrigation-phd-tracker/.github/workflows/deploy.yml@refs/heads/main";
 const encoder = new TextEncoder();
 let schemaReady = false;
 
@@ -143,7 +140,8 @@ function ensureSchema(db) {
       db.prepare("CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
       db.prepare("CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at)"),
       db.prepare("CREATE TABLE IF NOT EXISTS rate_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL)"),
-      db.prepare("CREATE TABLE IF NOT EXISTS publications (id INTEGER PRIMARY KEY CHECK (id = 1), payload TEXT NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS encryption_keys (id INTEGER PRIMARY KEY CHECK (id = 1), public_jwk TEXT NOT NULL, private_jwk TEXT NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS sealed_cache (id INTEGER PRIMARY KEY CHECK (id = 1), digest TEXT NOT NULL, payload TEXT NOT NULL)"),
     ]).then(() => { schemaReady = true; });
   }
   return Promise.resolve();
@@ -243,49 +241,84 @@ async function readJson(request, limit) {
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-async function verifyWorkflow(request) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer /, "");
-  if (token.length > 12000) return false;
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return false;
-    const parse = part => JSON.parse(new TextDecoder().decode(decode64(part)));
-    const header = parse(parts[0]);
-    if (header.alg !== "RS256" || typeof header.kid !== "string") return false;
-    const response = await fetch(OIDC_ISSUER + "/.well-known/jwks", { cf: { cacheTtl: 300, cacheEverything: true } });
-    if (!response.ok) return false;
-    const jwk = (await response.json()).keys.find(k => k.kid === header.kid && k.kty === "RSA" && (!k.use || k.use === "sig"));
-    if (!jwk) return false;
-    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-    if (!await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, decode64(parts[2]), encoder.encode(parts[0] + "." + parts[1]))) return false;
-    const claims = parse(parts[1]);
-    const now = Math.floor(Date.now() / 1000);
-    return claims.iss === OIDC_ISSUER && claims.aud === OIDC_AUDIENCE &&
-      claims.repository === "alipirans1550/irrigation-phd-tracker" &&
-      claims.workflow_ref === OIDC_WORKFLOW && claims.ref === "refs/heads/main" &&
-      ["push", "schedule", "workflow_dispatch"].includes(claims.event_name) &&
-      Number.isFinite(claims.exp) && claims.exp > now && Number.isFinite(claims.nbf) && claims.nbf <= now + 30;
-  } catch { return false; }
+async function encryptionKeys(db) {
+  let row = await db.prepare("SELECT public_jwk, private_jwk FROM encryption_keys WHERE id = 1").first();
+  if (row) return row;
+  const pair = await crypto.subtle.generateKey({
+    name: "RSA-OAEP", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256",
+  }, true, ["encrypt", "decrypt"]);
+  const publicJwk = JSON.stringify(await crypto.subtle.exportKey("jwk", pair.publicKey));
+  const privateJwk = JSON.stringify(await crypto.subtle.exportKey("jwk", pair.privateKey));
+  await db.prepare("INSERT OR IGNORE INTO encryption_keys (id, public_jwk, private_jwk) VALUES (1, ?, ?)")
+    .bind(publicJwk, privateJwk).run();
+  return db.prepare("SELECT public_jwk, private_jwk FROM encryption_keys WHERE id = 1").first();
 }
+
+function mergePublication(data, previous) {
+  if (!previous?.jobs) return data;
+  const old = new Map(previous.jobs.map(job => [job.url?.replace(/\/$/, ""), job]));
+  const present = new Set();
+  for (const job of data.jobs) {
+    const key = job.url?.replace(/\/$/, "");
+    present.add(key);
+    if (old.get(key)?.added_at) job.added_at = old.get(key).added_at;
+  }
+  const failed = new Set(data.sources.filter(s => s.error || (s.warning && !s.detail_errors)).map(s => s.name));
+  const cutoff = new Date(Date.now() - 7 * 86400000).toISOString();
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tehran" }).format(new Date());
+  for (const [key, job] of old) {
+    if (!key || present.has(key) || !failed.has(job.source) || !job.last_seen ||
+        job.last_seen <= cutoff || (job.deadline_date && job.deadline_date.slice(0, 10) < today) ||
+        job.country === "United States") continue;
+    data.jobs.push({ ...job, retained: true });
+  }
+  return data;
+}
+
+let lastPublicationSync = 0;
+async function syncPublication(db) {
+  let cached = await db.prepare("SELECT digest, payload FROM sealed_cache WHERE id = 1").first();
+  if (cached && Date.now() - lastPublicationSync < 60000) return JSON.parse(cached.payload);
+  try {
+    const response = await fetch("https://irrig8.ir/sealed.json?v=" + Date.now(), { redirect: "error" });
+    if (!response.ok) throw new Error("Publication unavailable");
+    const sealed = await readJson(response, 3000000);
+    if (sealed.version !== 1 || typeof sealed.key !== "string" || typeof sealed.iv !== "string" ||
+        typeof sealed.ciphertext !== "string") throw new Error("Invalid sealed publication");
+    const hash = await digest(JSON.stringify(sealed));
+    if (cached?.digest === hash) {
+      lastPublicationSync = Date.now();
+      return JSON.parse(cached.payload);
+    }
+    const keys = await encryptionKeys(db);
+    const privateKey = await crypto.subtle.importKey("jwk", JSON.parse(keys.private_jwk),
+      { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"]);
+    const rawKey = await crypto.subtle.decrypt({ name: "RSA-OAEP" }, privateKey, decode64(sealed.key));
+    const aes = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: decode64(sealed.iv) }, aes, decode64(sealed.ciphertext));
+    const data = JSON.parse(new TextDecoder().decode(plain));
+    if (data.schema !== 2 || !Array.isArray(data.jobs) || !Array.isArray(data.sources) ||
+        typeof data.updated_at !== "string" || data.jobs.length > 5000) throw new Error("Invalid publication");
+    if (cached) mergePublication(data, JSON.parse(cached.payload));
+    await db.prepare("INSERT INTO sealed_cache (id, digest, payload) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET digest = excluded.digest, payload = excluded.payload")
+      .bind(hash, JSON.stringify(data)).run();
+    lastPublicationSync = Date.now();
+    return data;
+  } catch (error) {
+    if (cached) return JSON.parse(cached.payload);
+    throw error;
+  }
+}
+
 async function handleAccess(request, env) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
   const allowed = env.ALLOWED_ORIGIN || "https://irrig8.ir";
-  if (url.pathname === "/internal/jobs") {
-    if (!["GET", "POST"].includes(request.method) || !await verifyWorkflow(request)) return reply({ message: "Unauthorized" }, 401);
+  if (url.pathname === "/public-key" && request.method === "GET") {
     if (!env.DB) return reply({ message: "Database unavailable" }, 503);
     await ensureSchema(env.DB);
-    if (request.method === "GET") {
-      const row = await env.DB.prepare("SELECT payload FROM publications WHERE id = 1").first();
-      return row ? reply(JSON.parse(row.payload), 200) : reply({ message: "No publication" }, 404);
-    }
-    let data;
-    try { data = await readJson(request, 2000000); } catch { return reply({ message: "Invalid payload" }, 400); }
-    if (data.schema !== 2 || !Array.isArray(data.jobs) || !Array.isArray(data.sources) ||
-        typeof data.updated_at !== "string" || data.jobs.length > 5000) return reply({ message: "Invalid publication" }, 400);
-    await env.DB.prepare("INSERT INTO publications (id, payload) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload")
-      .bind(JSON.stringify(data)).run();
-    return reply({ ok: true }, 200);
+    const keys = await encryptionKeys(env.DB);
+    return reply(JSON.parse(keys.public_jwk), 200);
   }
   if (origin !== allowed) return reply({ message: "Origin not allowed" }, 403);
   if (request.method === "OPTIONS") return reply({}, 204, origin);
@@ -298,9 +331,7 @@ async function handleAccess(request, env) {
   }
   if (request.method === "GET" && path === "/api/jobs") {
     const session = await currentSession(request, env.DB);
-    const row = await env.DB.prepare("SELECT payload FROM publications WHERE id = 1").first();
-    if (!row) return reply({ message: "No publication yet" }, 503, origin);
-    const data = JSON.parse(row.payload);
+    const data = await syncPublication(env.DB);
     if (!session) data.jobs = data.jobs.slice(0, 2);
     return reply({ ...data, authenticated: !!session }, 200, origin);
   }
@@ -341,7 +372,7 @@ async function handleAccess(request, env) {
 export default {
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
-    if (path.startsWith("/api/") || path === "/internal/jobs") {
+    if (path.startsWith("/api/") || path === "/public-key") {
       try { return await handleAccess(request, env); }
       catch (error) {
         console.error("Access service failed", error?.name || "Error");
