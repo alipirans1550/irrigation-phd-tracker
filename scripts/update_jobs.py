@@ -1444,15 +1444,46 @@ VERIFIED_PROJECTS = [
     ("fully funded ms phd research assistantships in ai and remote sensing for water resources",
      "https://www.egu.eu/jobs/8881/fully-funded-msphd-research-assistantships-in-ai-and-remote-sensing-for-water-resources/",
      [("Walter McDonald", "Marquette University")]),
+    ("predicting and managing flood and drought risks to buried water pipelines",
+     "https://www.lboro.ac.uk/study/postgraduate/research-degrees/phd-opportunities/predicting-managing-flood-drought/",
+     [("Qianchen Sun", "Loughborough University")]),
+    ("phd in predicting uk acid sulfate soils for safer restoration",
+     "https://www.cranfield.ac.uk/research/phd/hidden-acid-sulfate-soils",
+     [("Dan Evans", "Cranfield University")]),
+    ("exploiting insar loop closure for monitoring soil moisture and vegetation dynamics",
+     "https://www.exeter.ac.uk/study/funding/award/?id=6058",
+     [("Yasser Maghsoudi Mehrani", "University of Exeter"), ("Andy Hooper", "University of Oxford")]),
+    ("how do peatland restoration activities influence drought resilience and the reliability of water supplies",
+     "https://www.exeter.ac.uk/study/funding/award/?id=6049",
+     [("Naomi Gatis", "University of Exeter"), ("Diego Panici", "University of Exeter"),
+      ("Morag Angus", "South West Peatland Partnership"), ("Emma Taylor", "Environment Agency")]),
+    ("phd candidate just water", "https://www.academictransfer.com/en/jobs/366320/phd-candidate-just-water/",
+     [("Micha Werner", "IHE Delft"), ("Ilyas Masih", "IHE Delft")]),
+    ("autoregressive neural operators for water management", "",
+     [("Lia Song", "Adelaide University")]),
+    ("climate change adaptation of drainage systems", "",
+     [("Faisal Ahammed", "Adelaide University")]),
+    ("optimizing urban water management through advanced rainwater storage", "",
+     [("Lewis Mitchell", "Adelaide University")]),
+    ("phd fellowship in plant nutrition foliar application of nanozymes", "",
+     [("Søren Husted", "University of Copenhagen")]),
+    ("ai augmented physiological modelling for prediction and mitigation of heat stress in pigs",
+     "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/ai-augmented-physiological-modelling-for-prediction-and-mitigation-of-heat-stress-in-pigs",
+     [("Li Rong", "Aarhus University"), ("Tao Huang", "Aarhus University")]),
     ("phd stipend in satellite monitoring of forest drought stress", "",
-     [("Milad Asgarimehr", "Aalborg University"), ("Ehsan Forootan", "Aalborg University")]),
+     [("Milad Asgarimehr", "Aalborg University")]),
+    ("phd in satellite monitoring of forest drought stress", "",
+     [("Milad Asgarimehr", "Aalborg University")]),
 ]
 
 def project_people(item, organization=""):
     title = plain(item.title)
     for key, official, names in VERIFIED_PROJECTS:
         if key in title:
-            if key == "phd stipend in satellite monitoring of forest drought stress" and "aalborg" not in plain(item.org or organization or item.url):
+            if "satellite monitoring of forest drought stress" in key and not any(
+                marker in plain(" ".join([item.org or "", organization or "", item.url or ""]))
+                for marker in ("aalborg", "aau")
+            ):
                 continue
             return [{"name": name, "confidence": "listed", "affiliation": org,
                      "links": {"Official project": official or item.url}} for name, org in names]
