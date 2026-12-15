@@ -2,7 +2,7 @@ const DATA_URL = "jobs.json";
 const SOURCES_URL = "sources.json";
 const SOURCE_DRAFT_KEY = "irrigation-phd-finder-source-draft-v1";
 const SCAN_CONFIG = window.TRACKER_SCAN_CONFIG || {};
-const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "", topic: "", funding: "", sort: "relevance", scope: "all", minMatch: 20, maxMatch: 100, updatedAt: "" };
+const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "", topic: "", funding: "", sort: "relevance", scope: "all", minMatch: 20, maxMatch: 100, updatedAt: "", view: "horizontal" };
 
 const $ = (id) => document.getElementById(id);
 
@@ -89,7 +89,7 @@ function renderJob(job) {
   const dateValue = document.createElement("strong");
   dateValue.textContent = job.deadline_date ? formatDate(job.deadline_date.slice(0, 10), {year: "numeric", month: "short", day: "numeric", timeZone: "UTC"}) : (job.deadline_text || "Not stated");
   date.append(dateValue);
-  top.append(copy, date);
+  top.append(copy);
 
   const summary = document.createElement("p");
   summary.className = "job-summary";
@@ -202,7 +202,19 @@ function renderJob(job) {
   }
   // No researcher suggestions are shown unless the source names supervisors.
   supervisors.append(results);
-  card.append(top, summary, tags, supervisors, bottom);
+  const main = document.createElement("div");
+  main.className = "job-main";
+  const details = document.createElement("details");
+  details.className = "job-details";
+  details.open = state.view !== "compact";
+  const disclosure = document.createElement("summary");
+  disclosure.textContent = "Position details and profiles";
+  details.append(disclosure, summary, tags, supervisors);
+  main.append(top, details);
+  const side = document.createElement("div");
+  side.className = "job-side";
+  side.append(date, bottom);
+  card.append(main, side);
   return card;
 }
 
@@ -446,6 +458,22 @@ if (SCAN_CONFIG.endpoint && SCAN_CONFIG.siteKey) {
   $("manual-scan").addEventListener("click", startManualScan);
   setManualScanStatus("Start a secure scan and refresh the listings here when it finishes.");
 }
+
+const viewButtons = document.querySelectorAll(".view-options button");
+function setCardView(view, persist = true) {
+  if (!["horizontal", "grid", "compact"].includes(view)) view = "horizontal";
+  const changed = state.view !== view;
+  state.view = view;
+  $("job-list").dataset.view = view;
+  viewButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.view === view)));
+  if (changed) document.querySelectorAll(".job-details").forEach(details => { details.open = view !== "compact"; });
+  if (persist) {
+    try { localStorage.setItem("irrig8-card-view", view); } catch {}
+  }
+}
+try { setCardView(localStorage.getItem("irrig8-card-view") || "horizontal", false); }
+catch { setCardView("horizontal", false); }
+viewButtons.forEach(button => button.addEventListener("click", () => setCardView(button.dataset.view)));
 
 const scopeButtons = document.querySelectorAll(".scope button");
 scopeButtons.forEach((button) => button.addEventListener("click", () => {

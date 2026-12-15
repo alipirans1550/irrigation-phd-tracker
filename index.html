@@ -6,7 +6,7 @@
     <meta name="description" content="A focused tracker for PhD positions in agricultural irrigation, water management, and crop stress." />
     <title>Irrig8 · PhD Finder</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg?v=4" />
-    <link rel="stylesheet" href="styles.css?v=10" />
+    <link rel="stylesheet" href="styles.css?v=11" />
   </head>
   <body>
     <header class="topbar">
@@ -141,6 +141,20 @@
           <button type="button" value="priority" aria-pressed="false">Closest matches</button>
           <button type="button" value="related" aria-pressed="false">Related fields</button>
         </div>
+        <div class="view-toolbar">
+          <span id="view-label">Card layout</span>
+          <div class="view-options" role="group" aria-labelledby="view-label">
+            <button type="button" data-view="horizontal" aria-pressed="true">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="6" rx="1.5"/><rect x="2" y="11" width="16" height="6" rx="1.5"/></svg> Horizontal
+            </button>
+            <button type="button" data-view="grid" aria-pressed="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="7" height="6" rx="1"/><rect x="11" y="3" width="7" height="6" rx="1"/><rect x="2" y="11" width="7" height="6" rx="1"/><rect x="11" y="11" width="7" height="6" rx="1"/></svg> Grid
+            </button>
+            <button type="button" data-view="compact" aria-pressed="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg> Compact
+            </button>
+          </div>
+        </div>
         <div id="status-note" class="status-note" hidden></div>
         <div id="job-list" class="job-list" aria-live="polite"></div>
         <div id="empty-state" class="empty-state" hidden>
@@ -232,9 +246,9 @@
       <span>Irrig8 · PhD Finder</span>
       <span>Listings are collected automatically. Visit the original posting and verify details before contacting professors. The site is currently free; report issues through Contact.</span>
     </footer>
-    <script src="scan-config.js?v=10" defer></script>
-    <script src="app.js?v=10" defer></script>
-    <script src="account.js?v=10" defer></script>
-    <script src="admin.js?v=10" defer></script>
+    <script src="scan-config.js?v=11" defer></script>
+    <script src="app.js?v=11" defer></script>
+    <script src="account.js?v=11" defer></script>
+    <script src="admin.js?v=11" defer></script>
   </body>
 </html>
