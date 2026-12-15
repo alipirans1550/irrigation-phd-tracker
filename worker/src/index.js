@@ -282,7 +282,7 @@ async function syncPublication(db) {
   if (cached && Date.now() - lastPublicationSync < 60000) return JSON.parse(cached.payload);
   let stage = "fetch";
   try {
-    const response = await fetch("https://irrig8.ir/sealed.json?v=" + Date.now(), { redirect: "error" });
+    const response = await fetch("https://irrig8.ir/sealed.json?v=" + Date.now(), { redirect: "manual" });
     stage = "fetch-" + response.status;
     if (!response.ok) throw new Error("Publication unavailable");
     stage = "parse-envelope";
