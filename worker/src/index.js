@@ -435,6 +435,67 @@ async function resolveSupervisorProfiles(job) {
   }));
   return { resolved, complete };
 }
+// Read only URLs already present in the published listing. Redirects are rejected.
+function publicListingUrl(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== "https:" || url.username || url.password || url.port ||
+        !host.includes(".") || host.includes(":") || /^\d+(?:\.\d+){3}$/.test(host) ||
+        /(?:^|\.)(?:localhost|local|internal|test|invalid)$/.test(host)) return null;
+    if (url.hash) return null;
+    return url.href;
+  } catch { return null; }
+}
+function listingText(html) {
+  return html.replace(/<(script|style|nav|footer|aside)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<\/(?:p|li|h[1-6]|div|section|tr)>|<br\s*\/?\s*>/gi, "\n")
+    .replace(/<[^>]*>/g, " ").replace(/&amp;/gi, "&").replace(/&nbsp;/gi, " ")
+    .replace(/&(?:rsquo|#8217);/gi, "’").replace(/&(?:apos|#39);/gi, "'")
+    .replace(/&#(\d+);/g, (_, n) => Number(n) <= 0x10ffff ? String.fromCodePoint(Number(n)) : " ")
+    .split("\n").map(line => line.replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+function listedNames(line, url) {
+  const names = [];
+  for (let part of line.split(/\s*,\s*|\s+(?:and|&|y|et)\s+/i)) {
+    part = part.replace(/^(?:Professor|Prof\.?|Doctor|Dr\.?)\s+/i, "").trim().replace(/[.:]+$/, "");
+    if (!/^(?:[A-ZÀ-Ž][\p{L}’'’-]*\s+){1,4}[A-ZÀ-Ž][\p{L}’'’-]*$/u.test(part)) continue;
+    names.push({ name: part, confidence: "listed", links: { "Source offer": url } });
+  }
+  return names.slice(0, 8);
+}
+async function discoverListedSupervisors(job) {
+  const urls = [...new Set([job.original_url, job.url].map(publicListingUrl).filter(Boolean))];
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(8000),
+        headers: { Accept: "text/html" } });
+      if (!response.ok || !response.headers.get("Content-Type")?.includes("text/html")) continue;
+      const reader = response.body?.getReader();
+      if (!reader) continue;
+      const chunks = []; let size = 0, tooLarge = false;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        size += value.length;
+        if (size > 1500000) { tooLarge = true; await reader.cancel(); break; }
+        chunks.push(value);
+      }
+      if (tooLarge) continue;
+      const bytes = new Uint8Array(size); let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+      const lines = listingText(new TextDecoder().decode(bytes));
+      for (let i = 0; i < lines.length; i++) {
+        const match = lines[i].match(/^(?:PhD |Project |Academic |Research )?Supervisors?\s*:?[ ]*(.*)$/i);
+        if (!match) continue;
+        const line = match[1] || lines[i + 1] || "";
+        const names = listedNames(line, url);
+        if (names.length) return names;
+      }
+    } catch { /* Some listing sites do not permit automated access. */ }
+  }
+  return [];
+}
 async function findResearchers(request, env, origin) {
   const session = await currentSession(request, env.DB);
   const data = await syncPublication(env.DB);
@@ -446,12 +507,13 @@ async function findResearchers(request, env, origin) {
   if (!env.TURNSTILE_SECRET || !await allowAuthAttempt(request, env.DB, env, "researchers", 60))
     return reply({ message: "Researcher search is temporarily limited. Try again later." }, 429, origin);
   const hasListedSupervisors = Array.isArray(job.professors) && job.professors.length > 0;
-  const key = await digest(JSON.stringify([job.url, job.title, job.organization, hasListedSupervisors ? "profiles-v2" : "v2"]));
+  const key = await digest(JSON.stringify([job.url, job.title, job.organization, hasListedSupervisors ? "profiles-v3" : "discover-v3"]));
   const now = Math.floor(Date.now() / 1000);
   const cache = await env.DB.prepare("SELECT payload FROM researcher_cache WHERE cache_key = ? AND expires_at > ?").bind(key, now).first();
   if (cache) return reply({ researchers: JSON.parse(cache.payload) }, 200, origin);
-  if (hasListedSupervisors) {
-    const { resolved, complete } = await resolveSupervisorProfiles(job);
+  const people = hasListedSupervisors ? job.professors : await discoverListedSupervisors(job);
+  if (people.length) {
+    const { resolved, complete } = await resolveSupervisorProfiles({ ...job, professors: people });
     if (complete) await env.DB.prepare("INSERT OR REPLACE INTO researcher_cache (cache_key, payload, expires_at) VALUES (?, ?, ?)")
       .bind(key, JSON.stringify(resolved), now + 604800).run();
     return reply({ researchers: resolved }, 200, origin);
