@@ -162,10 +162,12 @@ function renderUpdateStatus(data) {
 async function loadData() {
   try {
     let data;
+    let privateServiceAvailable = false;
     try {
       const response = await fetch("https://scan.irrig8.ir/api/jobs", { credentials: "include", cache: "no-store" });
       if (!response.ok) throw new Error("Private listing service unavailable");
       data = await response.json();
+      privateServiceAvailable = true;
     } catch {
       const response = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
       if (!response.ok) throw new Error("Listing data is not available yet");
@@ -176,6 +178,10 @@ async function loadData() {
     state.sources = Array.isArray(data.sources) ? data.sources : [];
     state.updatedAt = data.updated_at || "";
     renderUpdateStatus(data);
+    if (!privateServiceAvailable) {
+      $("status-note").hidden = false;
+      $("status-note").textContent = "Full listing service is temporarily unavailable. Showing the public preview.";
+    }
   } catch (error) {
     state.jobs = [];
     state.sources = [];
