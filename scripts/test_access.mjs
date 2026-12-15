@@ -62,7 +62,9 @@ test("encrypted publication and account sessions", async () => {
     assert.equal(result.stdout.includes('"three"'), false);
     assert.equal((await (await call("/api/jobs")).json()).jobs.length, 2);
     assert.equal((await call("/api/jobs", { from: "https://evil.example" })).status, 403);
-    const credentials = { email: "user@example.org", password: "a long test password", turnstileToken: "valid" };
+    const sent = [];
+    env.CONTACT_EMAIL = { send: async message => { sent.push(message); } };
+    const credentials = { email: "user@example.org", password: "x", turnstileToken: "valid" };
     assert.equal((await call("/api/register", { method: "POST", data: { ...credentials, turnstileToken: "bad" } })).status, 403);
     const registration = await call("/api/register", { method: "POST", data: credentials });
     assert.equal(registration.status, 200);
@@ -73,6 +75,11 @@ test("encrypted publication and account sessions", async () => {
     assert.equal((await call("/api/register", { method: "POST", data: credentials })).status, 409);
     assert.equal((await call("/api/login", { method: "POST", data: { ...credentials, password: "incorrect password" } })).status, 401);
     assert.equal((await call("/api/login", { method: "POST", data: credentials })).status, 200);
+    assert.equal((await call("/api/forgot-password", { method: "POST", data: { email: credentials.email, turnstileToken: "valid" } })).status, 200);
+    const token = sent[0].text.match(/#reset=([A-Za-z0-9_-]{43})/)[1];
+    assert.equal((await call("/api/reset-password", { method: "POST", data: { token, password: "y", turnstileToken: "valid" } })).status, 200);
+    assert.equal((await call("/api/reset-password", { method: "POST", data: { token, password: "z", turnstileToken: "valid" } })).status, 400);
+    assert.equal((await call("/api/login", { method: "POST", data: { ...credentials, password: "y" } })).status, 200);
     assert.equal((await call("/api/logout", { method: "POST", data: {}, cookie })).status, 200);
     assert.equal((await (await call("/api/jobs", { cookie })).json()).jobs.length, 2);
   } finally {

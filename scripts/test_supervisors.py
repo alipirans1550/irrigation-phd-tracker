@@ -9,6 +9,23 @@ class SupervisorTests(unittest.TestCase):
         self.assertEqual([p["name"] for p in people], ["Jess Davies", "Ian Dodd", "Tara O’Neill"])
         self.assertEqual(update_jobs.supervisors_from_text("Related authors Professor Jess Davies"), [])
 
+    def test_intro_lists_all_reading_supervisors(self):
+        root = update_jobs.tree(b"<main><p>Dr Amelia Hood, Dr P Burgess, Prof Andrew Wade</p><p>About the Project</p></main>")
+        people = update_jobs.supervisors_from_intro(root, "https://example.org/project")
+        self.assertEqual([p["name"] for p in people], ["Amelia Hood", "P Burgess", "Andrew Wade"])
+        item = update_jobs.Listing("Working with farmers to improve water management with trees",
+                                   "https://example.org/project", org="University of Reading")
+        people = update_jobs.add_verified_profiles(update_jobs.project_people(item), item.org)
+        self.assertIn("LinkedIn", people[1]["links"])
+        self.assertEqual(people[1]["confidence"], "listed")
+        self.assertEqual(update_jobs.project_people(update_jobs.Listing(item.title, item.url, org="Other University")), [])
+
+    def test_keywords_can_be_removed(self):
+        with patch.object(update_jobs, "CUSTOM_KEYWORDS", ["drainage"]):
+            self.assertEqual(update_jobs.matches("Irrigation agriculture", "")[1], 0)
+        with patch.object(update_jobs, "CUSTOM_KEYWORDS", ["irrigat"]):
+            self.assertGreater(update_jobs.matches("Irrigation agriculture", "")[1], 0)
+
     def test_profile_identity_requires_institution(self):
         people = [{"name": "Jess Davies"}]
         self.assertNotIn("links", update_jobs.add_verified_profiles(people, "Other University")[0])

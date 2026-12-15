@@ -19,7 +19,12 @@ def main():
     if settings_file.exists():
         settings = json.loads(settings_file.read_text(encoding="utf-8"))
         sources = settings["sources"]
-        update_jobs.CUSTOM_KEYWORDS = settings.get("keywords", [])
+        if not settings.get("sourcePackVersion"):
+            known = {s["url"] for s in sources}
+            defaults = json.loads(update_jobs.SOURCES_FILE.read_text(encoding="utf-8"))
+            sources.extend(s for s in defaults if s.get("pack_version") == 1 and s["url"] not in known)
+        update_jobs.CUSTOM_KEYWORDS = (settings.get("keywords", []) if settings.get("sourcePackVersion")
+                                       else settings.get("keywords") or update_jobs.DEFAULT_KEYWORDS)
     else:
         sources = json.loads(update_jobs.SOURCES_FILE.read_text(encoding="utf-8"))
     # The Worker carries forward added dates and recently seen entries from

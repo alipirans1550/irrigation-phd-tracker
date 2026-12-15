@@ -33,7 +33,7 @@ class TrackerTests(unittest.TestCase):
 
     def test_dates_and_location(self):
         for country, due, keep in (
-            ("United States", FUTURE, False),
+            ("United States", FUTURE, True),
             ("Spain", PAST, False),
             ("Canada", today().isoformat(), True),
             ("France", "", True),

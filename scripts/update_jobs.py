@@ -23,14 +23,17 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES_FILE = ROOT / "sources.json"
 DATA_FILE = ROOT / "jobs.json"
-CUSTOM_KEYWORDS = []
+DEFAULT_KEYWORDS = ["irrigat", "drainage", "water resources", "water management", "agricultural water",
+                    "drought", "heat stress", "crop water", "soil moisture", "water productivity",
+                    "agrohydrology", "rainfed agriculture", "water use efficiency"]
+CUSTOM_KEYWORDS = None
 USER_AGENT = "IrrigationPhDFinder/2.0 (+https://github.com/alipirans1550/irrigation-phd-tracker)"
 MAX_PAGE_BYTES = 5_000_000
 RETENTION_DAYS = 7
 STALE_LISTING_DAYS = 90
 MAX_LISTING_TEXT = 2400
 MAX_LISTING_LINKS = 6
-EXCLUDED_COUNTRIES = {"united states", "united states of america", "us", "usa", "u.s.", "u.s.a."}
+EXCLUDED_COUNTRIES = set()
 VOID_TAGS = {
     "area",
     "base",
@@ -500,6 +503,8 @@ def funding(text):
 def matches(title, description):
     name = plain(title)
     text = plain(title + " " + description)
+    if CUSTOM_KEYWORDS is not None and not any(plain(k) and plain(k) in text for k in CUSTOM_KEYWORDS):
+        return {}, 0
     if OFF_SUBJECT.search(name) and not re.search(r"\birrigat\w*|crop water", name):
         return {}, 0
     found = {k: m.group() for k, rx in TOPIC_RE.items() if (m := rx.search(text))}
@@ -533,7 +538,7 @@ def matches(title, description):
             del found["Drought and heat"]
         if found.get("Irrigation") in {"water application", "rdi"}:
             del found["Irrigation"]
-    custom = [str(k) for k in CUSTOM_KEYWORDS if str(k).strip() and plain(str(k)) in text]
+    custom = [str(k) for k in (CUSTOM_KEYWORDS or []) if str(k).strip() and plain(str(k)) in text]
     if custom:
         found["Custom keywords"] = ", ".join(custom[:5])
     if not found:
@@ -618,6 +623,10 @@ def acceptable(item):
 # Profile URLs below were checked against the named person's institutional or
 # personal page. Match both name and institution before applying them.
 VERIFIED_PROFILES = {
+    ("amelia hood", "reading"): {"University": "https://www.reading.ac.uk/sustainable-land-management/our-staff/amelia-hood"},
+    ("p burgess", "cranfield"): {"University": "https://www.cranfield.ac.uk/people/professor-paul-burgess-784015", "LinkedIn": "https://uk.linkedin.com/in/pauljohnburgess", "ORCID": "https://orcid.org/0000-0001-8210-3430"},
+    ("paul burgess", "cranfield"): {"University": "https://www.cranfield.ac.uk/people/professor-paul-burgess-784015", "LinkedIn": "https://uk.linkedin.com/in/pauljohnburgess", "ORCID": "https://orcid.org/0000-0001-8210-3430"},
+    ("andrew wade", "reading"): {"University": "https://www.reading.ac.uk/ges/staff/professor-andrew-wade"},
     ("jess davies", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/jessica-davies", "ORCID": "https://orcid.org/0000-0001-9832-7412", "LinkedIn": "https://uk.linkedin.com/in/drjessdavies"},
     ("jessica davies", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/jessica-davies", "ORCID": "https://orcid.org/0000-0001-9832-7412", "LinkedIn": "https://uk.linkedin.com/in/drjessdavies"},
     ("ian dodd", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/ian-dodd", "ORCID": "https://orcid.org/0000-0003-2725-859X"},
@@ -631,7 +640,7 @@ def add_verified_profiles(people, organization):
     for person in people:
         name = plain(person["name"])
         for (known, institution), links in VERIFIED_PROFILES.items():
-            if name == known and institution in org:
+            if name == known and institution in plain(person.get("affiliation") or organization or ""):
                 person.setdefault("links", {}).update(links)
                 break
     return people
@@ -661,7 +670,38 @@ def supervisors_from_text(text, source_url=""):
             continue
         links = {"Source offer": source_url} if source_url.startswith("https://") else {}
         people.append({"name": name, "links": links})
-    return people[:8]
+    return people[:8] or named_people(block, source_url)
+
+
+def named_people(block, source_url, confidence="listed"):
+    """Parse names only inside a source's supervisor line or heading."""
+    block = re.sub(r"\s+", " ", block).strip(" .:–-")
+    result = []
+    for part in re.split(r"\s*[,;]\s*|\s+(?:and|&|y|et)\s+", block):
+        part = re.sub(r"^(?:Professor|Prof\.?|Doctor|Dr\.?|Associate Professor|Professors)\s+", "", part.strip(), flags=re.I)
+        words = part.strip(" .:").split()
+        if not 2 <= len(words) <= 5:
+            continue
+        if not all(re.fullmatch(r"(?:[A-ZÀ-Ž][\w'’‘-]*|[A-Z]\.)", w) for w in words):
+            continue
+        name = " ".join(words)
+        if any(plain(p["name"]) == plain(name) for p in result):
+            continue
+        result.append({"name": name, "confidence": confidence,
+                       "links": {"Source offer": source_url} if source_url.startswith("https://") else {}})
+    return result[:8]
+
+
+def supervisors_from_intro(root, source_url):
+    # Some boards put a bare list of titled names above the project background.
+    lines = [node_text(n) for n in walk_nodes(root)
+             if n.tag in {"p", "h2", "h3", "h4", "h5", "strong", "b"} and node_text(n)]
+    for line in lines[:12]:
+        if re.match(r"^(?:Professor|Prof\.?|Dr\.?|Doctor)\s+", line, re.I):
+            people = named_people(line, source_url)
+            if people:
+                return people
+    return []
 
 
 def supervisors_from_tree(root, source_url):
@@ -765,6 +805,7 @@ def finalize(item, source):
         "topics": list(found),
         "matched": reasons,
         "score": score,
+        "match_percent": min(100, max(20, 20 + score * 15 + min(20, len(found) * 5))),
         "summary": "",
         "access": access,
         "funding": item.funding or funding(item.title + " " + item.description),
@@ -1372,6 +1413,63 @@ def programme_due(kind, body):
     return extract_date(node_text(tree(body)), re.compile(patterns[kind], re.IGNORECASE))
 
 
+# Exact project and source match, checked against the project advertisement.
+PROJECT_SUPERVISORS = {
+    "working with farmers to improve water management with trees": [
+        ("Amelia Hood", "University of Reading"),
+        ("P Burgess", "Cranfield University"),
+        ("Andrew Wade", "University of Reading"),
+    ],
+}
+
+def project_people(item):
+    if "reading" not in plain(item.org):
+        return []
+    names = PROJECT_SUPERVISORS.get(plain(item.title), [])
+    return [{"name": name, "confidence": "listed", "affiliation": org,
+             "links": {"Source offer": item.url}} for name, org in names]
+
+
+def related_researchers(item):
+    """Find explicitly unconfirmed, topic-related authors with matching affiliations."""
+    org = item.org
+    stop = {"university", "universityof", "college", "institute", "the", "and", "of", "for", "department"}
+    org_words = {w for w in plain(org).split() if len(w) > 3 and w not in stop}
+    topic_words = {w for w in plain(item.title).split() if len(w) > 5 and w not in stop}
+    if not org_words or len(topic_words) < 2:
+        return []
+    url = "https://api.crossref.org/works?" + urlencode({
+        "query.bibliographic": item.title, "query.affiliation": org,
+        "rows": 8, "select": "title,author,DOI"
+    })
+    try:
+        body, _ = fetch(url)
+        works = json.loads(body)["message"]["items"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    people, seen = [], set()
+    for work in works:
+        words = set(plain(" ".join(work.get("title", []))).split())
+        if len(words & topic_words) < 2:
+            continue
+        doi = work.get("DOI", "")
+        if not re.fullmatch(r"10\.\d{4,9}/\S+", doi):
+            continue
+        for author in work.get("author", []):
+            name = " ".join(filter(None, [author.get("given"), author.get("family")])).strip()
+            aff = set(plain(" ".join(a.get("name", "") for a in author.get("affiliation", []))).split())
+            if not name or len(org_words & aff) < min(2, len(org_words)) or plain(name) in seen:
+                continue
+            seen.add(plain(name))
+            links = {"Related publication": "https://doi.org/" + doi}
+            if re.fullmatch(r"https?://orcid.org/\d{4}-\d{4}-\d{4}-[\dX]{4}", author.get("ORCID", ""), re.I):
+                links["ORCID"] = author["ORCID"].replace("http://", "https://")
+            people.append({"name": name, "confidence": "related", "affiliation": org, "links": links})
+            if len(people) >= 3:
+                return people
+    return people
+
+
 def enrich(item, source, body):
     root = tree(body)
     main = next(nodes(root, "main"), root)
@@ -1414,7 +1512,10 @@ def enrich(item, source, body):
         access=access,
         deadline=item.deadline or extract_date(desc),
         detail_checked=now_iso(),
-        professors=item.professors or supervisors_from_tree(main, item.url) or supervisors_from_text(desc, item.url),
+        professors=(item.professors or supervisors_from_tree(main, item.url)
+                    or supervisors_from_text(desc, item.url)
+                    or (supervisors_from_intro(next((n for n in walk_nodes(main) if has_class(n, "job-description")), main), item.url)
+                        if kind == "josh" else [])),
     )
 
 
@@ -1500,15 +1601,15 @@ def read_source(source, previous=None, fetch_page=fetch):
     if not candidates:
         status["warning"] = "No readable listings. The page may be empty or require JavaScript."
     jobs = []
-    budget = min(20, int(source.get("details", 0)))
+    budget = min(100, int(source.get("details", 20)))
     cache_limit = (datetime.now(UTC) - timedelta(hours=18)).isoformat()
     ordered = [l for l in candidates.values() if acceptable(l)]
     if budget:
         ordered.sort(key=interest, reverse=True)
     for item in ordered:
         if (
-            source.get("details")
-            and interest(item) >= 3
+            source.get("details", 20)
+            and interest(item) >= 2
             and urlsplit(item.url).netloc == urlsplit(source["url"]).netloc
             and normalize_url(item.url) not in {normalize_url(url) for url in source.get("direct_urls", [])}
         ):
@@ -1518,6 +1619,7 @@ def read_source(source, previous=None, fetch_page=fetch):
                 and last.get("detail_checked", "") > cache_limit
                 and last.get("source") == source["name"]
                 and last.get("title") == item.title
+                and last.get("professors")
             ):
                 saved = dict(
                     last, last_seen=now_iso(), deadline_date=item.deadline[:10] or last.get("deadline_date")
@@ -1534,6 +1636,9 @@ def read_source(source, previous=None, fetch_page=fetch):
                     status["details"] += 1
                 except (OSError, ValueError, RecursionError, ET.ParseError):
                     status["detail_errors"] += 1
+        curated = project_people(item)
+        if curated:
+            item = replace(item, professors=curated)
         job = finalize(item, source)
         if job:
             if source.get("parser") == "terra" and urlsplit(item.url).path.lower().endswith(".pdf"):
@@ -1659,10 +1764,23 @@ def collect(sources, previous, fetch_page=fetch):
         if (
             old.get("source") in failed
             and old.get("last_seen", "") > cutoff
-            and old.get("country") != "United States"
         ):
             jobs.append(dict(old, retained=True))
     jobs = deduplicate(jobs)
+    # Related authors are clearly marked and never presented as supervisors.
+    pending = [j for j in jobs if not j.get("professors") and j.get("organization")]
+    def find_related(job):
+        item = Listing(job["title"], job["url"], org=job["organization"])
+        return related_researchers(item)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(find_related, job): job for job in pending}
+        for future in as_completed(futures):
+            try:
+                people = future.result()
+                if people:
+                    futures[future]["professors"] = people
+            except (OSError, ValueError, TypeError):
+                pass
     scan_time = now_iso()
     for job in jobs:
         old = prior.get(normalize_url(job.get("url", "")), {})
