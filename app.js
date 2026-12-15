@@ -249,6 +249,7 @@ function render() {
   list.replaceChildren(...jobs.map(renderJob));
   $("result-count").textContent = String(jobs.length);
   $("open-count").textContent = String(jobs.filter((job) => job.deadline_date).length);
+  $("source-count").title = "Sources from which at least one listing was parsed; some reachable pages have no listings.";
   $("source-count").textContent = [state.sources.filter(s => s.enabled && !s.error && s.entries_checked > 0).length, state.sources.filter(s => s.enabled).length].join(" / ");
   $("empty-state").hidden = jobs.length > 0;
   const hasOpen = state.jobs.some(isOpen);
@@ -272,7 +273,7 @@ function renderUpdateStatus(data) {
   if (empty.length) parts.push(empty.length + " with no readable entries");
   if (partial.length) parts.push(partial.length + " partially read");
   note.hidden = !parts.length;
-  note.textContent = "Source coverage · " + parts.join(" · ") + ". See individual sources below.";
+  note.textContent = "Source coverage · " + parts.join(" · ") + ". See source details in scanner settings.";
 }
 
 async function loadData() {
@@ -291,9 +292,10 @@ async function loadData() {
       data.jobs = Array.isArray(data.jobs) ? data.jobs.slice(0, 2) : [];
     }
     window.irrig8SourceCounts = data.sourceCounts || null;
-    window.dispatchEvent(new CustomEvent("irrig8-source-counts", { detail: window.irrig8SourceCounts }));
     state.jobs = Array.isArray(data.jobs) ? data.jobs : [];
     state.sources = Array.isArray(data.sources) ? data.sources : [];
+    window.irrig8SourceStatuses = Object.fromEntries(state.sources.map(s => [s.name, s]));
+    window.dispatchEvent(new CustomEvent("irrig8-source-counts", { detail: window.irrig8SourceCounts }));
     state.updatedAt = data.updated_at || "";
     renderUpdateStatus(data);
     if (data.authenticated && !data.fullAccess) {

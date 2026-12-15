@@ -161,7 +161,15 @@
   }
   function sourceCountText(name) {
     const counts = window.irrig8SourceCounts;
-    return counts ? (counts[name] || 0) + " visible" : "Count unavailable";
+    const scan = window.irrig8SourceStatuses?.[name];
+    const visible = counts ? (counts[name] || 0) + " visible" : "Count unavailable";
+    if (!scan) return visible + " · No scan report";
+    if (!scan.enabled) return visible + " · Disabled";
+    if (scan.error) return visible + " · " + scan.error;
+    if (scan.closed) return visible + " · Programme closed";
+    if (!scan.entries_checked) return visible + " · Page reached; no listings detected";
+    return visible + " · " + scan.entries_checked + " listings parsed" +
+      (scan.warning ? " · " + scan.warning : "");
   }
   window.addEventListener("irrig8-source-counts", () => {
     document.querySelectorAll(".source-visible-count").forEach(node => {
@@ -190,12 +198,25 @@
       const res = await fetch("sources.json", { cache: "no-store" });
       if (!res.ok) throw new Error("Could not load default sources.");
       const defaults = await res.json();
-      if (!config) config = { sources: defaults, keywords: defaultKeywords, sourcePackVersion: 2 };
+      if (!config) config = { sources: defaults, keywords: defaultKeywords, sourcePackVersion: 3 };
       const version = Number(config.sourcePackVersion || 0);
       if (version < 2) {
         const existing = new Set(config.sources.map(s => s.url));
         config.sources.push(...defaults.filter(s => s.pack_version > version && s.pack_version <= 2 && !existing.has(s.url)));
         config.sourcePackVersion = 2;
+      }
+      if (version < 3) {
+        const revisions = new Map(defaults.filter(s => s.revision === 3).map(s => [s.previous_url, s]));
+        config.sources = config.sources.map(source => {
+          const revision = revisions.get(source.url);
+          if (!revision) return source;
+          const updated = { ...source, previous_url: revision.previous_url, revision: 3 };
+          for (const key of ["url", "parser", "phd_only", "country", "organization"]) {
+            if (key in revision) updated[key] = revision[key];
+          }
+          return updated;
+        });
+        config.sourcePackVersion = 3;
       }
       sources = []; profiles = config.professors || []; renderProfiles(); el("scanner-sources").replaceChildren();
       for (const source of config.sources) sourceRow(source);
@@ -233,7 +254,7 @@
     const config = {
       sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
       professors: profiles,
-      keywords, sourcePackVersion: 2,
+      keywords, sourcePackVersion: 3,
     };
     try {
       const result = await request("/admin/config", { config });
@@ -271,7 +292,7 @@
     try {
       await request("/admin/config", { config: {
         sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
-        keywords, sourcePackVersion: 2,
+        keywords, sourcePackVersion: 3,
         professors: profiles,
       } });
       event.target.reset(); renderProfiles(); status("professor-status", "Profile saved.");

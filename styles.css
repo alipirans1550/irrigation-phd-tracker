@@ -504,3 +504,5 @@ select { padding-top: 8px; padding-bottom: 8px; }
   box-shadow: 0 4px 16px #18362e24;
   pointer-events: none;
 }
+
+.source-visible-count { white-space: normal; overflow-wrap: anywhere; }

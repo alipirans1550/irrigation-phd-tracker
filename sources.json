@@ -89,19 +89,23 @@
   },
   {
     "name": "Norwegian University of Life Sciences — vacancies",
-    "url": "https://www.nmbu.no/en/about/vacancies",
+    "url": "https://www.nmbu.no/en/stillinger",
     "enabled": true,
     "mode": "auto",
     "country": "Norway",
-    "organization": "Norwegian University of Life Sciences"
+    "organization": "Norwegian University of Life Sciences",
+    "previous_url": "https://www.nmbu.no/en/about/vacancies",
+    "revision": 3
   },
   {
     "name": "University of Twente — vacancies",
-    "url": "https://www.utwente.nl/en/organization/careers/?educationlevel=74185,74187,74186,74189,74188,74184",
+    "url": "https://utwentecareers.nl/en/vacancies/?type=WP",
     "enabled": true,
     "mode": "auto",
     "country": "Netherlands",
-    "organization": "University of Twente"
+    "organization": "University of Twente",
+    "previous_url": "https://www.utwente.nl/en/organization/careers/?educationlevel=74185,74187,74186,74189,74188,74184",
+    "revision": 3
   },
   {
     "name": "University of Auckland — jobs",
@@ -305,12 +309,15 @@
   },
   {
     "name": "Jobs.ac.uk — agriculture and environment",
-    "url": "https://www.jobs.ac.uk/search/?academicDisciplineFacet%5B0%5D=agriculture-food-and-veterinary&academicDisciplineFacet%5B1%5D=physical-and-environmental-science",
+    "url": "https://www.jobs.ac.uk/search/?academicDisciplineFacet%5B0%5D=agriculture-food-and-veterinary&academicDisciplineFacet%5B1%5D=physical-and-environmental-science&jobTypeFacet%5B0%5D=phds",
     "enabled": true,
     "mode": "auto",
     "country": "United Kingdom",
     "details": 20,
-    "pack_version": 1
+    "pack_version": 1,
+    "previous_url": "https://www.jobs.ac.uk/search/?academicDisciplineFacet%5B0%5D=agriculture-food-and-veterinary&academicDisciplineFacet%5B1%5D=physical-and-environmental-science",
+    "phd_only": true,
+    "revision": 3
   },
   {
     "name": "One Basin CRC — PhD opportunities",
@@ -364,7 +371,11 @@
     "mode": "auto",
     "country": "Canada",
     "details": 20,
-    "pack_version": 1
+    "pack_version": 1,
+    "previous_url": "https://research-groups.usask.ca/razavi/opportunities/current-openings.php",
+    "parser": "sections",
+    "organization": "University of Saskatchewan",
+    "revision": 3
   },
   {
     "name": "Guelph Plant Agriculture — graduate positions",
@@ -501,13 +512,16 @@
   },
   {
     "name": "Ghent University — environmental research vacancies",
-    "url": "https://www.ugent.be/bw/environment/en/research/fornalab/phd_positions",
+    "url": "https://www.ugent.be/bw/environment/en/research/presco/job_vacancies",
     "enabled": true,
     "mode": "auto",
     "country": "Belgium",
     "organization": "Ghent University",
     "details": 8,
-    "pack_version": 2
+    "pack_version": 2,
+    "previous_url": "https://www.ugent.be/bw/environment/en/research/fornalab/phd_positions",
+    "parser": "sections",
+    "revision": 3
   },
   {
     "name": "Aalto University — open positions",
@@ -547,7 +561,10 @@
     "country": "Germany",
     "organization": "Helmholtz Centre for Environmental Research",
     "details": 8,
-    "pack_version": 2
+    "pack_version": 2,
+    "previous_url": "https://www.ufz.de/index.php?en=34276&ske=",
+    "parser": "ufz",
+    "revision": 3
   },
   {
     "name": "TU Dresden — job offers",
@@ -581,13 +598,16 @@
   },
   {
     "name": "QAAFI — PhD projects",
-    "url": "https://qaafi.uq.edu.au/QAAFI-PhD-projects",
+    "url": "https://qaafi.uq.edu.au/research/area/phd-project",
     "enabled": true,
     "mode": "auto",
     "country": "Australia",
     "organization": "University of Queensland",
     "details": 8,
-    "pack_version": 2
+    "pack_version": 2,
+    "previous_url": "https://qaafi.uq.edu.au/QAAFI-PhD-projects",
+    "phd_only": true,
+    "revision": 3
   },
   {
     "name": "UNSW — Water Research Centre PhD opportunities",
@@ -607,7 +627,10 @@
     "country": "Canada",
     "organization": "University of British Columbia",
     "details": 8,
-    "pack_version": 2
+    "pack_version": 2,
+    "previous_url": "https://hgs4wm.eoas.ubc.ca/jobs",
+    "parser": "sections",
+    "revision": 3
   },
   {
     "name": "Charles Darwin University — postgraduate projects",
