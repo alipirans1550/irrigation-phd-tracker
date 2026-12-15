@@ -138,6 +138,7 @@ function ensureSchema(db) {
   if (!schemaReady) {
     return db.batch([
       db.prepare("CREATE TABLE IF NOT EXISTS accounts (email TEXT PRIMARY KEY, salt TEXT NOT NULL, password_hash TEXT NOT NULL, created_at INTEGER NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS password_resets (email TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, expires_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
       db.prepare("CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at)"),
       db.prepare("CREATE TABLE IF NOT EXISTS rate_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL)"),
@@ -275,8 +276,7 @@ function mergePublication(data, previous) {
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tehran" }).format(new Date());
   for (const [key, job] of old) {
     if (!key || present.has(key) || !failed.has(job.source) || !job.last_seen ||
-        job.last_seen <= cutoff || (job.deadline_date && job.deadline_date.slice(0, 10) < today) ||
-        job.country === "United States") continue;
+        job.last_seen <= cutoff || (job.deadline_date && job.deadline_date.slice(0, 10) < today)) continue;
     data.jobs.push({ ...job, retained: true });
   }
   return data;
@@ -393,7 +393,7 @@ async function resolveSupervisorProfiles(job) {
   const institution = [...new Set(researchWords(job.organization).filter(w => w.length >= 4 && !institutionStop.has(w)))];
   let complete = true;
   const resolved = await Promise.all(people.map(async person => {
-    const result = { name: person.name, links: { ...person.links } };
+    const result = { ...person, links: { ...person.links } };
     if (!result.links.ORCID) {
       const emailDomain = String(result.links.Email || "").match(/^mailto:[^@]+@([a-z0-9-]+)\./i)?.[1]?.toLowerCase();
       const nameKey = researchWords(person.name).join(" ");
@@ -513,7 +513,7 @@ async function handleAccess(request, env) {
   }
   if (path.startsWith("/api/admin/") || path === "/api/contact")
     return handleAdminOrContact(request, env, origin);
-  if (request.method !== "POST" || !["/api/register", "/api/login", "/api/logout"].includes(path))
+  if (request.method !== "POST" || !["/api/register", "/api/login", "/api/logout", "/api/forgot-password", "/api/reset-password"].includes(path))
     return reply({ message: "Not found" }, 404, origin);
   if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json"))
     return reply({ message: "JSON required" }, 415, origin);
@@ -530,8 +530,42 @@ async function handleAccess(request, env) {
     return reply({ message: "Security check failed. Please try again." }, 403, origin);
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12 || password.length > 128)
-    return reply({ message: "Enter a valid email and a password of 12 to 128 characters." }, 400, origin);
+  if (path === "/api/forgot-password") {
+    if (!validEmail(email)) return reply({ message: "Enter a valid email." }, 400, origin);
+    if (!env.CONTACT_EMAIL) return reply({ message: "Password email delivery is unavailable. Use the contact form below." }, 503, origin);
+    const now = Math.floor(Date.now() / 1000);
+    const account = await env.DB.prepare("SELECT email FROM accounts WHERE email = ?").bind(email).first();
+    const flag = await env.DB.prepare("SELECT disabled FROM account_flags WHERE email = ?").bind(email).first();
+    const existing = await env.DB.prepare("SELECT expires_at FROM password_resets WHERE email = ?").bind(email).first();
+    if (account && !flag?.disabled && (!existing || existing.expires_at < now + 900)) {
+      const token = randomToken(), hash = await digest(token);
+      await env.DB.prepare("INSERT INTO password_resets (email, token_hash, expires_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET token_hash = excluded.token_hash, expires_at = excluded.expires_at")
+        .bind(email, hash, now + 1200).run();
+      try {
+        await env.CONTACT_EMAIL.send({ to: email, from: "contact@irrig8.ir", subject: "Reset your Irrig8 password",
+          text: "Use this link within 20 minutes to reset your password:\nhttps://irrig8.ir/#reset=" + token + "\nIf you did not request this, ignore this email." });
+      } catch {
+        await env.DB.prepare("DELETE FROM password_resets WHERE token_hash = ?").bind(hash).run();
+        return reply({ message: "Password email could not be delivered. Use the contact form below." }, 502, origin);
+      }
+    }
+    return reply({ ok: true }, 200, origin);
+  }
+  if (path === "/api/reset-password") {
+    if (typeof body.token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(body.token) || !validUserPassword(password))
+      return reply({ message: "Invalid reset link or password." }, 400, origin);
+    const hash = await digest(body.token), now = Math.floor(Date.now() / 1000), salt = randomToken(16);
+    const result = await env.DB.batch([
+      env.DB.prepare("UPDATE accounts SET salt = ?, password_hash = ? WHERE email = (SELECT email FROM password_resets WHERE token_hash = ? AND expires_at > ?)")
+        .bind(salt, await passwordHash(password, salt), hash, now),
+      env.DB.prepare("DELETE FROM sessions WHERE email = (SELECT email FROM password_resets WHERE token_hash = ? AND expires_at > ?)").bind(hash, now),
+      env.DB.prepare("DELETE FROM password_resets WHERE token_hash = ?").bind(hash),
+    ]);
+    if (!result[0].meta.changes) return reply({ message: "This reset link has expired or was already used." }, 400, origin);
+    return reply({ ok: true }, 200, origin, sessionCookie("", 0));
+  }
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !validUserPassword(password))
+    return reply({ message: "Enter a valid email and a password of 1 to 128 characters." }, 400, origin);
   if (path === "/api/register") {
     const salt = randomToken(16);
     const hash = await passwordHash(password, salt);
@@ -554,6 +588,9 @@ const ADMIN_ID = "__admin__";
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 function validEmail(email) {
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+function validUserPassword(password) {
+  return typeof password === "string" && password.length >= 1 && password.length <= 128;
 }
 function validNewPassword(password) {
   return typeof password === "string" && password.length >= 12 && password.length <= 128;
@@ -649,7 +686,7 @@ async function handleAdminOrContact(request, env, origin) {
       const dispatch = await fetch("https://api.github.com/" + repo + "/actions/workflows/" + workflow + "/dispatches", {
         method: "POST", headers: { ...githubHeaders(env.GITHUB_TOKEN), "Content-Type": "application/json" },
         body: JSON.stringify({ ref: env.GITHUB_REF || "main", inputs: {
-          scanner_config: JSON.stringify({ sources: config.sources, keywords: config.keywords })
+          scanner_config: JSON.stringify({ sources: config.sources, keywords: config.keywords, sourcePackVersion: config.sourcePackVersion || 1 })
         } }),
       });
       return reply({ ok: true, queued: dispatch.ok }, 200, origin);
@@ -686,7 +723,7 @@ async function handleAdminOrContact(request, env, origin) {
       const expires = Math.max(current?.expires_at || 0, Math.floor(Date.now() / 1000)) + body.days * 86400;
       await db.prepare("INSERT INTO access_grants (email, expires_at) VALUES (?, ?) ON CONFLICT(email) DO UPDATE SET expires_at = excluded.expires_at").bind(email, expires).run();
     } else if (path === "/api/admin/user-password") {
-      if (!validNewPassword(body.password)) return reply({ message: "New password must be 12 to 128 characters." }, 400, origin);
+      if (!validUserPassword(body.password)) return reply({ message: "New password must be 1 to 128 characters." }, 400, origin);
       const salt = randomToken(16);
       await db.batch([
         db.prepare("UPDATE accounts SET salt = ?, password_hash = ? WHERE email = ?").bind(salt, await passwordHash(body.password, salt), email),
