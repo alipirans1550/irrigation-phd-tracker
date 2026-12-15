@@ -10,6 +10,7 @@ function responseJson(payload, status, origin) {
   if (origin) {
     headers["Access-Control-Allow-Origin"] = origin;
     headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+    headers["Access-Control-Allow-Credentials"] = "true";
     headers["Access-Control-Allow-Headers"] = "Content-Type";
     headers["Access-Control-Max-Age"] = "86400";
   }
@@ -142,6 +143,10 @@ function ensureSchema(db) {
       db.prepare("CREATE TABLE IF NOT EXISTS rate_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS encryption_keys (id INTEGER PRIMARY KEY CHECK (id = 1), public_jwk TEXT NOT NULL, private_jwk TEXT NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS sealed_cache (id INTEGER PRIMARY KEY CHECK (id = 1), digest TEXT NOT NULL, payload TEXT NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS access_grants (email TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS scanner_settings (id INTEGER PRIMARY KEY CHECK (id = 1), config TEXT NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS administrator (id INTEGER PRIMARY KEY CHECK (id = 1), salt TEXT NOT NULL, password_hash TEXT NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS account_flags (email TEXT PRIMARY KEY, disabled INTEGER NOT NULL DEFAULT 0)"),
       db.prepare("CREATE TABLE IF NOT EXISTS publication_health (id INTEGER PRIMARY KEY CHECK (id = 1), status TEXT NOT NULL)"),
     ]).then(() => { schemaReady = true; });
   }
@@ -185,33 +190,33 @@ function cookieToken(request) {
 async function currentSession(request, db) {
   const token = cookieToken(request);
   if (!token) return null;
-  return db.prepare("SELECT email FROM sessions WHERE token_hash = ? AND expires_at > ?")
+  return db.prepare("SELECT email FROM sessions WHERE token_hash = ? AND expires_at > ? AND NOT EXISTS (SELECT 1 FROM account_flags f WHERE f.email = sessions.email AND f.disabled = 1)")
     .bind(await digest(token), Math.floor(Date.now() / 1000)).first();
 }
-async function newSession(db, email) {
+async function newSession(db, email, seconds = SESSION_SECONDS) {
   const token = randomToken();
   const now = Math.floor(Date.now() / 1000);
   await db.batch([
     db.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(now),
     db.prepare("INSERT INTO sessions (token_hash, email, expires_at) VALUES (?, ?, ?)")
-      .bind(await digest(token), email, now + SESSION_SECONDS),
+      .bind(await digest(token), email, now + seconds),
   ]);
-  return sessionCookie(token);
+  return sessionCookie(token, seconds);
 }
-async function allowAuthAttempt(request, db, env) {
+async function allowAuthAttempt(request, db, env, purpose = "account", limit = 20) {
   const now = Math.floor(Date.now() / 1000);
   const window = Math.floor(now / 900);
   // Use the existing server-side secret as a keyed hash so raw IPs are never stored.
   const key = await crypto.subtle.importKey("raw", encoder.encode(env.TURNSTILE_SECRET),
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const bucket = base64url(await crypto.subtle.sign("HMAC", key, encoder.encode(ip + ":" + window)));
+  const bucket = base64url(await crypto.subtle.sign("HMAC", key, encoder.encode(purpose + ":" + ip + ":" + window)));
   const row = await db.prepare("INSERT INTO rate_limits (bucket, count, expires_at) VALUES (?, 1, ?) ON CONFLICT(bucket) DO UPDATE SET count = count + 1 RETURNING count")
     .bind(bucket, (window + 2) * 900).first();
   await db.prepare("DELETE FROM rate_limits WHERE expires_at < ?").bind(now).run();
-  return row && row.count <= 20;
+  return row && row.count <= limit;
 }
-async function verifyAccountChallenge(token, request, env) {
+async function verifyAccountChallenge(token, request, env, action = "account_auth") {
   if (!token || !env.TURNSTILE_SECRET) return false;
   const form = new FormData();
   form.set("secret", env.TURNSTILE_SECRET);
@@ -221,7 +226,7 @@ async function verifyAccountChallenge(token, request, env) {
   const res = await fetch(TURNSTILE_VERIFY_URL, { method: "POST", body: form });
   if (!res.ok) return false;
   const result = await res.json();
-  return result.success && result.hostname === "irrig8.ir" && result.action === "account_auth";
+  return result.success && result.hostname === "irrig8.ir" && result.action === action;
 }
 async function readJson(request, limit) {
   const length = Number(request.headers.get("Content-Length") || 0);
@@ -323,6 +328,14 @@ async function syncPublication(db) {
   }
 }
 
+const FREE_SECONDS = 30 * 24 * 60 * 60;
+async function accessExpiry(db, session) {
+  if (!session) return 0;
+  if (session.email === ADMIN_ID) return Number.MAX_SAFE_INTEGER;
+  const row = await db.prepare("SELECT COALESCE(g.expires_at, a.created_at + ?) AS expires_at FROM accounts a LEFT JOIN access_grants g ON g.email = a.email WHERE a.email = ?")
+    .bind(FREE_SECONDS, session.email).first();
+  return row?.expires_at || 0;
+}
 async function handleAccess(request, env) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
@@ -340,14 +353,32 @@ async function handleAccess(request, env) {
   const path = url.pathname;
   if (request.method === "GET" && path === "/api/session") {
     const session = await currentSession(request, env.DB);
-    return reply({ authenticated: !!session }, 200, origin);
+    const expires = await accessExpiry(env.DB, session);
+    return reply({ authenticated: !!session, admin: session?.email === ADMIN_ID,
+      fullAccess: expires > Math.floor(Date.now() / 1000), expiresAt: session?.email === ADMIN_ID ? null : expires }, 200, origin);
   }
   if (request.method === "GET" && path === "/api/jobs") {
     const session = await currentSession(request, env.DB);
     const data = await syncPublication(env.DB);
-    if (!session) data.jobs = data.jobs.slice(0, 2);
-    return reply({ ...data, authenticated: !!session }, 200, origin);
+    const expires = await accessExpiry(env.DB, session);
+    const fullAccess = expires > Math.floor(Date.now() / 1000);
+    if (!fullAccess) data.jobs = data.jobs.slice(0, 2);
+    const settings = await env.DB.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
+    const profiles = settings ? (JSON.parse(settings.config).professors || []) : [];
+    for (const job of data.jobs) {
+      const people = profiles.filter(p => p.jobUrl === job.url).map(p => {
+        const links = {};
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email || "")) links.Email = "mailto:" + p.email;
+        for (const [key, label] of [["website", "Website"], ["university", "University"], ["linkedin", "LinkedIn"], ["scholar", "Scholar"]])
+          if (/^https:\/\//i.test(p[key] || "")) links[label] = p[key];
+        return { name: p.name, links };
+      });
+      if (people.length) job.professors = people;
+    }
+    return reply({ ...data, authenticated: !!session, fullAccess, expiresAt: session?.email === ADMIN_ID ? null : expires }, 200, origin);
   }
+  if (path.startsWith("/api/admin/") || path === "/api/contact")
+    return handleAdminOrContact(request, env, origin);
   if (request.method !== "POST" || !["/api/register", "/api/login", "/api/logout"].includes(path))
     return reply({ message: "Not found" }, 404, origin);
   if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json"))
@@ -376,15 +407,192 @@ async function handleAccess(request, env) {
   } else {
     const account = await env.DB.prepare("SELECT salt, password_hash FROM accounts WHERE email = ?").bind(email).first();
     const hash = await passwordHash(password, account?.salt || "AAAAAAAAAAAAAAAAAAAAAA");
-    if (!account || !equalHash(hash, account.password_hash))
+    const flag = await env.DB.prepare("SELECT disabled FROM account_flags WHERE email = ?").bind(email).first();
+    if (!account || flag?.disabled || !equalHash(hash, account.password_hash))
       return reply({ message: "Incorrect email or password." }, 401, origin);
   }
   return reply({ ok: true }, 200, origin, await newSession(env.DB, email));
 }
 
+// Administrative access is separate from public accounts. The initial password is
+// supplied as a Worker secret and is only used until the first successful login.
+const ADMIN_ID = "__admin__";
+const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
+function validEmail(email) {
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+function validNewPassword(password) {
+  return typeof password === "string" && password.length >= 12 && password.length <= 128;
+}
+async function adminPasswordMatches(password, row) {
+  return !!row && equalHash(await passwordHash(password, row.salt), row.password_hash);
+}
+async function handleAdminOrContact(request, env, origin) {
+  const db = env.DB;
+  const path = new URL(request.url).pathname;
+  const session = await currentSession(request, db);
+  const isAdmin = session?.email === ADMIN_ID;
+  if (path === "/api/admin/config" && request.method === "GET") {
+    if (!isAdmin) return reply({ message: "Administrator sign-in required." }, 401, origin);
+    const row = await db.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
+    return reply({ config: row ? JSON.parse(row.config) : null }, 200, origin);
+  }
+  if (path === "/api/admin/users" && request.method === "GET") {
+    if (!isAdmin) return reply({ message: "Administrator sign-in required." }, 401, origin);
+    const result = await db.prepare("SELECT a.email, a.created_at, COALESCE(f.disabled, 0) AS disabled, COALESCE(g.expires_at, a.created_at + 2592000) AS expires_at FROM accounts a LEFT JOIN account_flags f ON f.email = a.email LEFT JOIN access_grants g ON g.email = a.email ORDER BY a.created_at DESC").all();
+    return reply({ users: result.results || [] }, 200, origin);
+  }
+  if (request.method !== "POST" || !request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json"))
+    return reply({ message: "JSON POST required." }, 405, origin);
+  let body;
+  try { body = await readJson(request, path === "/api/admin/config" ? 65536 : 8192); } catch { return reply({ message: "Invalid request." }, 400, origin); }
+  if (path === "/api/contact") {
+    if (!env.CONTACT_EMAIL || !env.CONTACT_TO) return reply({ message: "Message delivery is not configured yet." }, 503, origin);
+    if (!await allowAuthAttempt(request, db, env, "contact", 5)) return reply({ message: "Too many attempts. Try again later." }, 429, origin);
+    if (!await verifyAccountChallenge(body.turnstileToken, request, env, "contact"))
+      return reply({ message: "Security check failed. Please try again." }, 403, origin);
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const message = typeof body.message === "string" ? body.message.trim() : "";
+    if (!validEmail(email) || message.length > 4000) return reply({ message: "Enter a valid email and a message of at most 4000 characters." }, 400, origin);
+    try {
+      await env.CONTACT_EMAIL.send({
+        to: env.CONTACT_TO, from: "contact@irrig8.ir", replyTo: email,
+        subject: "Irrig8 website message",
+        text: "Visitor email: " + email + "\n\n" + (message || "(No message text provided.)"),
+      });
+    } catch { return reply({ message: "Message could not be delivered. Please try again later." }, 502, origin); }
+    return reply({ ok: true }, 200, origin);
+  }
+  if (path === "/api/admin/login") {
+    if (!env.TURNSTILE_SECRET || !await allowAuthAttempt(request, db, env, "admin", 10))
+      return reply({ message: "Sign-in temporarily unavailable." }, 429, origin);
+    if (!await verifyAccountChallenge(body.turnstileToken, request, env))
+      return reply({ message: "Security check failed." }, 403, origin);
+    const password = typeof body.password === "string" ? body.password : "";
+    if (body.username !== "Admin" || !password || password.length > 128)
+      return reply({ message: "Incorrect administrator credentials." }, 401, origin);
+    let row = await db.prepare("SELECT salt, password_hash FROM administrator WHERE id = 1").first();
+    if (!row && env.ADMIN_INITIAL_PASSWORD) {
+      if (!equalHash(await digest(password), await digest(env.ADMIN_INITIAL_PASSWORD)))
+        return reply({ message: "Incorrect administrator credentials." }, 401, origin);
+      const salt = randomToken(16);
+      await db.prepare("INSERT OR IGNORE INTO administrator (id, salt, password_hash) VALUES (1, ?, ?)")
+        .bind(salt, await passwordHash(password, salt)).run();
+      row = await db.prepare("SELECT salt, password_hash FROM administrator WHERE id = 1").first();
+    }
+    if (!await adminPasswordMatches(password, row)) return reply({ message: "Incorrect administrator credentials or setup incomplete." }, 401, origin);
+    return reply({ ok: true, admin: true }, 200, origin, await newSession(db, ADMIN_ID, ADMIN_SESSION_SECONDS));
+  }
+  if (!isAdmin) return reply({ message: "Administrator sign-in required." }, 401, origin);
+  if (path === "/api/admin/config") {
+    const config = body.config;
+    if (!config || !Array.isArray(config.sources) || config.sources.length > 150 ||
+        !Array.isArray(config.keywords) || config.keywords.length > 100)
+      return reply({ message: "Invalid scanner configuration." }, 400, origin);
+    const urls = new Set();
+    for (const source of config.sources) {
+      let url;
+      try { url = new URL(source.url); } catch { return reply({ message: "Invalid source URL." }, 400, origin); }
+      if (url.protocol !== "https:" || url.username || url.password || !url.hostname.includes(".") ||
+          /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.|172\.(1[6-9]|2[0-9]|3[01])\.)/i.test(url.hostname) ||
+          url.hostname.includes(":") || typeof source.name !== "string" || !source.name.trim() || source.name.length > 100 ||
+          urls.has(url.href)) return reply({ message: "Use unique public HTTPS sources with names." }, 400, origin);
+      urls.add(url.href);
+    }
+    if (config.keywords.some(k => typeof k !== "string" || !k.trim() || k.length > 80))
+      return reply({ message: "Invalid keyword." }, 400, origin);
+    if (config.professors && (!Array.isArray(config.professors) || config.professors.length > 500 ||
+        config.professors.some(p => !p || typeof p.name !== "string" || p.name.length > 120 ||
+          typeof p.jobUrl !== "string" || !/^https:\/\//i.test(p.jobUrl) ||
+          ["email", "website", "university", "linkedin", "scholar"].some(k => p[k] && (typeof p[k] !== "string" || p[k].length > 500)))))
+      return reply({ message: "Invalid researcher details." }, 400, origin);
+    await db.prepare("INSERT INTO scanner_settings (id, config) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET config = excluded.config")
+      .bind(JSON.stringify(config)).run();
+    if (!env.GITHUB_TOKEN) return reply({ ok: true, queued: false }, 200, origin);
+    try {
+      const repo = "repos/" + encodeURIComponent(env.GITHUB_OWNER) + "/" + encodeURIComponent(env.GITHUB_REPO);
+      const workflow = encodeURIComponent(env.GITHUB_WORKFLOW);
+      const dispatch = await fetch("https://api.github.com/" + repo + "/actions/workflows/" + workflow + "/dispatches", {
+        method: "POST", headers: { ...githubHeaders(env.GITHUB_TOKEN), "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: env.GITHUB_REF || "main", inputs: {
+          scanner_config: JSON.stringify({ sources: config.sources, keywords: config.keywords })
+        } }),
+      });
+      return reply({ ok: true, queued: dispatch.ok }, 200, origin);
+    } catch { return reply({ ok: true, queued: false }, 200, origin); }
+  }
+  if (path === "/api/admin/password") {
+    if (!validNewPassword(body.password) || typeof body.currentPassword !== "string" || body.currentPassword.length > 128)
+      return reply({ message: "Enter the current password and a new password of 12 to 128 characters." }, 400, origin);
+    const row = await db.prepare("SELECT salt, password_hash FROM administrator WHERE id = 1").first();
+    if (!await adminPasswordMatches(body.currentPassword, row)) return reply({ message: "Current password is incorrect." }, 401, origin);
+    const salt = randomToken(16);
+    await db.batch([
+      db.prepare("UPDATE administrator SET salt = ?, password_hash = ? WHERE id = 1").bind(salt, await passwordHash(body.password, salt)),
+      db.prepare("DELETE FROM sessions WHERE email = ?").bind(ADMIN_ID),
+    ]);
+    return reply({ ok: true, admin: true }, 200, origin, await newSession(db, ADMIN_ID, ADMIN_SESSION_SECONDS));
+  }
+  if (["/api/admin/user-password", "/api/admin/user-status", "/api/admin/user-delete", "/api/admin/user-extend"].includes(path)) {
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (!validEmail(email)) return reply({ message: "Invalid email." }, 400, origin);
+    const user = await db.prepare("SELECT email FROM accounts WHERE email = ?").bind(email).first();
+    if (!user) return reply({ message: "User not found." }, 404, origin);
+    if (path === "/api/admin/user-delete") {
+      await db.batch([
+        db.prepare("DELETE FROM sessions WHERE email = ?").bind(email),
+        db.prepare("DELETE FROM account_flags WHERE email = ?").bind(email),
+        db.prepare("DELETE FROM access_grants WHERE email = ?").bind(email),
+        db.prepare("DELETE FROM accounts WHERE email = ?").bind(email),
+      ]);
+    } else if (path === "/api/admin/user-extend") {
+      if (!Number.isInteger(body.days) || body.days < 1 || body.days > 365)
+        return reply({ message: "Choose 1 to 365 days." }, 400, origin);
+      const current = await db.prepare("SELECT COALESCE(g.expires_at, a.created_at + 2592000) AS expires_at FROM accounts a LEFT JOIN access_grants g ON g.email = a.email WHERE a.email = ?").bind(email).first();
+      const expires = Math.max(current?.expires_at || 0, Math.floor(Date.now() / 1000)) + body.days * 86400;
+      await db.prepare("INSERT INTO access_grants (email, expires_at) VALUES (?, ?) ON CONFLICT(email) DO UPDATE SET expires_at = excluded.expires_at").bind(email, expires).run();
+    } else if (path === "/api/admin/user-password") {
+      if (!validNewPassword(body.password)) return reply({ message: "New password must be 12 to 128 characters." }, 400, origin);
+      const salt = randomToken(16);
+      await db.batch([
+        db.prepare("UPDATE accounts SET salt = ?, password_hash = ? WHERE email = ?").bind(salt, await passwordHash(body.password, salt), email),
+        db.prepare("DELETE FROM sessions WHERE email = ?").bind(email),
+      ]);
+    } else {
+      if (typeof body.disabled !== "boolean") return reply({ message: "Invalid status." }, 400, origin);
+      await db.batch([
+        db.prepare("INSERT INTO account_flags (email, disabled) VALUES (?, ?) ON CONFLICT(email) DO UPDATE SET disabled = excluded.disabled").bind(email, body.disabled ? 1 : 0),
+        db.prepare("DELETE FROM sessions WHERE email = ?").bind(email),
+      ]);
+    }
+    return reply({ ok: true }, 200, origin);
+  }
+  return reply({ message: "Not found." }, 404, origin);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
+    if (path === "/scan") {
+      const origin = request.headers.get("Origin");
+      const allowed = env.ALLOWED_ORIGIN || "https://irrig8.ir";
+      if (origin !== allowed) return responseJson({ message: "Origin not allowed." }, 403);
+      if (request.method === "OPTIONS") return responseJson({}, 204, origin);
+      if (!env.DB) return responseJson({ message: "Unavailable." }, 503, origin);
+      await ensureSchema(env.DB);
+      if ((await currentSession(request, env.DB))?.email !== ADMIN_ID)
+        return responseJson({ message: "Administrator sign-in required." }, 401, origin);
+      return scanWorker.fetch(request, env, ctx);
+    }
+    if (path === "/scanner-config" && request.method === "GET") {
+      try {
+        if (!env.DB) return reply({ message: "Unavailable" }, 503);
+        await ensureSchema(env.DB);
+        const row = await env.DB.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
+        return row ? new Response(JSON.stringify({ sources: JSON.parse(row.config).sources, keywords: JSON.parse(row.config).keywords }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } })
+          : reply({ message: "Default configuration" }, 404);
+      } catch { return reply({ message: "Unavailable" }, 503); }
+    }
     if (path.startsWith("/api/") || path === "/public-key") {
       try { return await handleAccess(request, env); }
       catch (error) {
