@@ -1444,7 +1444,17 @@ VERIFIED_PROJECTS = [
     ("fully funded ms phd research assistantships in ai and remote sensing for water resources",
      "https://www.egu.eu/jobs/8881/fully-funded-msphd-research-assistantships-in-ai-and-remote-sensing-for-water-resources/",
      [("Walter McDonald", "Marquette University")]),
-    ("predicting and managing flood and drought risks to buried water pipelines",
+    ("microbial engineering of vineyard soils", "",
+     [("Mayreli Ortiz", "Universitat Rovira i Virgili"), ("Antoni Sánchez-Ortiz", "Universitat Rovira i Virgili"),
+      ("Olivier Geffroy", "Universitat Rovira i Virgili")]),
+    ("deepsoil integrated soil hydrological assessment", "",
+     [("Adnan Khan", "James Hutton Institute"), ("David Boldrin", "James Hutton Institute"),
+      ("Zisis Gagkas", "James Hutton Institute")]),
+    ("future proofing water resources integrating advanced analytical chemistry and catchment hydrology", "",
+     [("Patrick Byrne", "Liverpool John Moores University")]),
+    ("doctoral researcher in tree ecophysiology hydrogen isotopes and tree drought stress responses", "",
+     [("Charlotte Angove", "University of Helsinki")]),
+    ("predicting and managing flood and drought risks to buried water",
      "https://www.lboro.ac.uk/study/postgraduate/research-degrees/phd-opportunities/predicting-managing-flood-drought/",
      [("Qianchen Sun", "Loughborough University")]),
     ("phd in predicting uk acid sulfate soils for safer restoration",
@@ -1485,7 +1495,8 @@ def project_people(item, organization=""):
                 for marker in ("aalborg", "aau")
             ):
                 continue
-            return [{"name": name, "confidence": "listed", "affiliation": org,
+            confidence = "contact" if key.startswith("doctoral researcher in tree ecophysiology") else "listed"
+            return [{"name": name, "confidence": confidence, "affiliation": org,
                      "links": {"Official project": official or item.url}} for name, org in names]
     entry = PROJECT_SUPERVISORS.get(title)
     if not entry or entry[0] not in plain(item.org or organization):
