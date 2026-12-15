@@ -539,7 +539,7 @@ def matches(title, description):
         if found.get("Irrigation") in {"water application", "rdi"}:
             del found["Irrigation"]
     custom = [str(k) for k in (CUSTOM_KEYWORDS or []) if str(k).strip() and plain(str(k)) in text]
-    if custom:
+    if custom and not found:
         found["Custom keywords"] = ", ".join(custom[:5])
     if not found:
         return {}, 0
@@ -623,13 +623,14 @@ def acceptable(item):
 # Profile URLs below were checked against the named person's institutional or
 # personal page. Match both name and institution before applying them.
 VERIFIED_PROFILES = {
-    ("amelia hood", "reading"): {"University": "https://www.reading.ac.uk/sustainable-land-management/our-staff/amelia-hood"},
+    ("amelia hood", "reading"): {"University": "https://www.reading.ac.uk/sustainable-land-management/our-staff/amelia-hood", "ORCID": "https://orcid.org/0000-0003-3803-0603"},
     ("p burgess", "cranfield"): {"University": "https://www.cranfield.ac.uk/people/professor-paul-burgess-784015", "LinkedIn": "https://uk.linkedin.com/in/pauljohnburgess", "ORCID": "https://orcid.org/0000-0001-8210-3430"},
     ("paul burgess", "cranfield"): {"University": "https://www.cranfield.ac.uk/people/professor-paul-burgess-784015", "LinkedIn": "https://uk.linkedin.com/in/pauljohnburgess", "ORCID": "https://orcid.org/0000-0001-8210-3430"},
     ("andrew wade", "reading"): {"University": "https://www.reading.ac.uk/ges/staff/professor-andrew-wade"},
     ("jess davies", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/jessica-davies", "ORCID": "https://orcid.org/0000-0001-9832-7412", "LinkedIn": "https://uk.linkedin.com/in/drjessdavies"},
     ("jessica davies", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/jessica-davies", "ORCID": "https://orcid.org/0000-0001-9832-7412", "LinkedIn": "https://uk.linkedin.com/in/drjessdavies"},
     ("ian dodd", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/ian-dodd", "ORCID": "https://orcid.org/0000-0003-2725-859X"},
+    ("richard bardgett", "lancaster"): {"University": "https://www.lancaster.ac.uk/lec/about-us/people/richard-bardgett"},
     ("tara o neill", "lancaster"): {"Professional profile": "https://farmpep.net/user/tara-oneill"},
     ("pere quintana segui", "ramon llull"): {"University": "https://merit.url.edu/en/persons/pere-quintana-segu%C3%AD-4/", "ORCID": "https://orcid.org/0000-0002-7107-9671"},
     ("olivier merlin", "ramon llull"): {"Institution": "https://www.cesbio.cnrs.fr/author/olivier-merlin/", "LinkedIn": "https://fr.linkedin.com/in/olivier-merlin-07a85924a", "ORCID": "https://orcid.org/0000-0003-1985-6039"},
@@ -669,7 +670,7 @@ def supervisors_from_text(text, source_url=""):
         ):
             continue
         links = {"Source offer": source_url} if source_url.startswith("https://") else {}
-        people.append({"name": name, "links": links})
+        people.append({"name": name, "confidence": "listed", "links": links})
     return people[:8] or named_people(block, source_url)
 
 
@@ -770,7 +771,7 @@ def terra_supervisors(url):
         links = {"Source offer": url}
         if address:
             links["Email"] = "mailto:" + address
-        people.append({"name": name, "links": links})
+        people.append({"name": name, "confidence": "listed", "links": links})
     return people[:4]
 
 
@@ -1415,19 +1416,39 @@ def programme_due(kind, body):
 
 # Exact project and source match, checked against the project advertisement.
 PROJECT_SUPERVISORS = {
-    "working with farmers to improve water management with trees": [
-        ("Amelia Hood", "University of Reading"),
-        ("P Burgess", "Cranfield University"),
-        ("Andrew Wade", "University of Reading"),
-    ],
+    "working with farmers to improve water management with trees": (
+        "reading", [("Amelia Hood", "University of Reading"), ("Paul Burgess", "Cranfield University"),
+                    ("Andrew Wade", "University of Reading")]),
+    "quantifying and predicting carbon cycling and water acquisition in multi species arable cropping systems": (
+        "lancaster", [("Jess Davies", "Lancaster University"), ("Ian Dodd", "Lancaster University"),
+                      ("Tara O’Neill", "Lancaster University")]),
+    "building drought resilient grasslands through regenerative management": (
+        "lancaster", [("Richard Bardgett", "Lancaster University"), ("Ian Dodd", "Lancaster University"),
+                      ("Lisa Norton", "Lancaster University")]),
 }
 
-def project_people(item):
-    if "reading" not in plain(item.org):
+def project_people(item, organization=""):
+    entry = PROJECT_SUPERVISORS.get(plain(item.title))
+    if not entry or entry[0] not in plain(item.org or organization):
         return []
-    names = PROJECT_SUPERVISORS.get(plain(item.title), [])
     return [{"name": name, "confidence": "listed", "affiliation": org,
-             "links": {"Source offer": item.url}} for name, org in names]
+             "links": {"Source offer": item.url}} for name, org in entry[1]]
+
+def project_contacts(item, organization=""):
+    org = plain(item.org or organization)
+    title = plain(item.title)
+    if "universidad loyola" in org and "smart irrigation systems" in title and "sustain" in title:
+        # The advertisement supplies a contact email. The role of supervisor is unconfirmed.
+        return [{"name": "José María Manzano Crespo", "confidence": "contact",
+                 "affiliation": "Universidad Loyola Andalucía",
+                 "links": {"Email": "mailto:jmanzano@uloyola.es", "Source offer": item.url}}]
+    if "pid2025 167719ob i00" in title or ("digital twin" in title and "wefe nexus" in title and "zebra mussel" in title):
+        source = "https://bambu.csic.es/alfresco/webdav/aplicaciones/Convocatorias/rrhh/2026/32/38253/75752/2026_32_38253_75752_38253_20261201_Convocatoria_PIF2026_conAnexo.pdf"
+        return [{"name": name, "confidence": "listed", "affiliation": "CSIC · EEAD",
+                 "links": {"Official call": source, "Email": "mailto:" + email}}
+                for name, email in [("María Valvanera Zapata Ruiz", "vzap@eead.csic.es"),
+                                    ("Javier Fernández Pato", "jfernandez@eead.csic.es")]]
+    return []
 
 
 def related_researchers(item):
@@ -1636,9 +1657,11 @@ def read_source(source, previous=None, fetch_page=fetch):
                     status["details"] += 1
                 except (OSError, ValueError, RecursionError, ET.ParseError):
                     status["detail_errors"] += 1
-        curated = project_people(item)
+        curated = project_people(item, source.get("organization", ""))
         if curated:
             item = replace(item, professors=curated)
+        elif not item.professors:
+            item = replace(item, professors=project_contacts(item, source.get("organization", "")))
         job = finalize(item, source)
         if job:
             if source.get("parser") == "terra" and urlsplit(item.url).path.lower().endswith(".pdf"):
