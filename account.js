@@ -4,9 +4,17 @@
   const panel = el("account-panel");
   const security = createSecurityChallenge("account-challenge", "account_auth");
   let mode = "login", busy = false, authenticated = false, resetToken = "";
-  function status(message, error = false) {
-    el("account-status").textContent = message;
-    el("account-status").classList.toggle("error", error);
+  let statusTimer;
+  function status(message, error = false, transient = false) {
+    const node = el("account-status");
+    clearTimeout(statusTimer);
+    node.classList.toggle("account-toast", transient);
+    node.classList.toggle("error", error);
+    node.textContent = message;
+    if (transient) statusTimer = setTimeout(() => {
+      node.textContent = "";
+      node.classList.remove("account-toast");
+    }, 2000);
   }
   function dialogStatus(message, error = false) {
     el("account-dialog-status").textContent = message;
@@ -88,7 +96,7 @@
     const action = mode;
     submitForm(event, "/" + action, { email: el("account-email").value, password: el("account-password").value },
       action === "register" ? "Creating account…" : "Signing in…", async () => {
-        setSession(true); status("Signed in. All positions are available."); await loadData();
+        setSession(true); status("Signed in. All positions are available.", false, true); await loadData();
       });
   });
   el("forgot-form").addEventListener("submit", event =>
@@ -109,7 +117,7 @@
   call("/session").then(result => {
     setSession(result.authenticated, result.admin === true);
     if (!authenticated) status("Guest preview · Sign in or register to view all positions.");
-    else status(result.fullAccess ? "Signed in. Full access is available." : "Your access has expired. Contact the administrator to renew.");
+    else status(result.fullAccess ? "Signed in. Full access is available." : "Your access has expired. Contact the administrator to renew.", false, !!result.fullAccess);
   }).catch(() => { setSession(false); status("Account service temporarily unavailable. Showing the guest preview.", true); });
   const match = location.hash.match(/^#reset=([A-Za-z0-9_-]{43})$/);
   if (match) {

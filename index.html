@@ -6,7 +6,7 @@
     <meta name="description" content="A focused tracker for PhD positions in agricultural irrigation, water management, and crop stress." />
     <title>Irrig8 · PhD Finder</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg?v=4" />
-    <link rel="stylesheet" href="styles.css?v=11" />
+    <link rel="stylesheet" href="styles.css?v=12" />
   </head>
   <body>
     <header class="topbar">
@@ -115,7 +115,10 @@
           <label class="search-box">
             <span class="sr-only">Search positions</span>
             <span class="search-icon" aria-hidden="true">⌕</span>
-            <input id="search-input" type="search" placeholder="Search topics, universities, or countries" autocomplete="off" />
+            <input id="search-input" type="search" placeholder="Search titles, professors, universities, countries…" aria-label="Search all position details" autocomplete="off" />
+          </label>
+          <label class="filter-control">Country
+            <select id="country-filter"><option value="">All countries</option></select>
           </label>
           <label class="filter-control">Topic
             <select id="topic-filter">
@@ -246,9 +249,9 @@
       <span>Irrig8 · PhD Finder</span>
       <span>Listings are collected automatically. Visit the original posting and verify details before contacting professors. The site is currently free; report issues through Contact.</span>
     </footer>
-    <script src="scan-config.js?v=11" defer></script>
-    <script src="app.js?v=11" defer></script>
-    <script src="account.js?v=11" defer></script>
-    <script src="admin.js?v=11" defer></script>
+    <script src="scan-config.js?v=12" defer></script>
+    <script src="app.js?v=12" defer></script>
+    <script src="account.js?v=12" defer></script>
+    <script src="admin.js?v=12" defer></script>
   </body>
 </html>

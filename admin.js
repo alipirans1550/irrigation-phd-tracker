@@ -190,14 +190,16 @@
       const res = await fetch("sources.json", { cache: "no-store" });
       if (!res.ok) throw new Error("Could not load default sources.");
       const defaults = await res.json();
-      if (!config) config = { sources: defaults, keywords: defaultKeywords, sourcePackVersion: 1 };
-      if (!config.sourcePackVersion) {
+      if (!config) config = { sources: defaults, keywords: defaultKeywords, sourcePackVersion: 2 };
+      const version = Number(config.sourcePackVersion || 0);
+      if (version < 2) {
         const existing = new Set(config.sources.map(s => s.url));
-        config.sources.push(...defaults.filter(s => s.pack_version === 1 && !existing.has(s.url)));
+        config.sources.push(...defaults.filter(s => s.pack_version > version && s.pack_version <= 2 && !existing.has(s.url)));
+        config.sourcePackVersion = 2;
       }
       sources = []; profiles = config.professors || []; renderProfiles(); el("scanner-sources").replaceChildren();
       for (const source of config.sources) sourceRow(source);
-      keywords = [...(config.sourcePackVersion ? config.keywords || [] : config.keywords?.length ? config.keywords : defaultKeywords)]; renderKeywords();
+      keywords = [...(version ? config.keywords || [] : config.keywords?.length ? config.keywords : defaultKeywords)]; renderKeywords();
       configLoaded = true;
     } catch (e) { status("scanner-status", e.message, true); }
   }
@@ -231,7 +233,7 @@
     const config = {
       sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
       professors: profiles,
-      keywords, sourcePackVersion: 1,
+      keywords, sourcePackVersion: 2,
     };
     try {
       const result = await request("/admin/config", { config });
@@ -269,7 +271,7 @@
     try {
       await request("/admin/config", { config: {
         sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
-        keywords, sourcePackVersion: 1,
+        keywords, sourcePackVersion: 2,
         professors: profiles,
       } });
       event.target.reset(); renderProfiles(); status("professor-status", "Profile saved.");

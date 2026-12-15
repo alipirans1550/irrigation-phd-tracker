@@ -428,5 +428,205 @@
     "country": "India",
     "details": 20,
     "pack_version": 1
+  },
+  {
+    "name": "University of Galway — Geo-Environmental Engineering vacancies",
+    "url": "https://universityofgalway.ie/gene/vacancies/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Ireland",
+    "organization": "University of Galway",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "Trinity College Dublin — Engineering vacancies",
+    "url": "https://www.tcd.ie/engineering/about-us/vacancies/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Ireland",
+    "organization": "Trinity College Dublin",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "Teagasc — Walsh Scholars opportunities",
+    "url": "https://teagasc.ie/about/research-innovation/the-walsh-scholars-programme/walsh-scholars-opportunities/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Ireland",
+    "organization": "Teagasc",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "ETH Zurich — Geological Institute positions",
+    "url": "https://www.geology.ethz.ch/institute/jobs.html",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Switzerland",
+    "organization": "ETH Zurich",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "University of Basel — jobs",
+    "url": "https://jobs.unibas.ch/?lang=en",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Switzerland",
+    "organization": "University of Basel",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "INRAE — jobs",
+    "url": "https://jobs.inrae.fr/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "France",
+    "organization": "INRAE",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "INRAE — agricultural systems and water projects",
+    "url": "https://systemes-agricoles-eau.hub.inrae.fr/sujets-de-stages-theses-postdocs",
+    "enabled": true,
+    "mode": "auto",
+    "country": "France",
+    "organization": "INRAE",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "Ghent University — environmental research vacancies",
+    "url": "https://www.ugent.be/bw/environment/en/research/fornalab/phd_positions",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Belgium",
+    "organization": "Ghent University",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "Aalto University — open positions",
+    "url": "https://www.aalto.fi/en/open-positions",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Finland",
+    "organization": "Aalto University",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "University of Helsinki — research vacancies",
+    "url": "https://jobs.helsinki.fi/go/teaching-and-research-positions/8703802?q=&sortColumn=referencedate&sortDirection=desc",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Finland",
+    "organization": "University of Helsinki",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "GFZ — job offers",
+    "url": "https://www.gfz.de/en/career/job-offers",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Germany",
+    "organization": "GFZ",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "UFZ — job offers",
+    "url": "https://www.ufz.de/index.php?en=34276&ske=",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Germany",
+    "organization": "Helmholtz Centre for Environmental Research",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "TU Dresden — job offers",
+    "url": "https://tu-dresden.de/tu-dresden/arbeiten-an-der-tud/stellenangebote/stellenangebote?set_language=en",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Germany",
+    "organization": "TU Dresden",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "UPM — research group predoctoral contracts",
+    "url": "https://www.upm.es/investigacion/convocatorias/ayudas-para-contratos-predoctorales-financiados-por-los-grupos-de-investigacion",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Spain",
+    "organization": "Universidad Politécnica de Madrid",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "University of Queensland — research projects",
+    "url": "https://study.uq.edu.au/study-options/phd-mphil-professional-doctorate/projects",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "University of Queensland",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "QAAFI — PhD projects",
+    "url": "https://qaafi.uq.edu.au/QAAFI-PhD-projects",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "University of Queensland",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "UNSW — Water Research Centre PhD opportunities",
+    "url": "https://www.unsw.edu.au/research/wrc/current-phd-opportunity",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "UNSW Sydney",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "UBC — HydroGeoScience for Watershed Management jobs",
+    "url": "https://hgs4wm.eoas.ubc.ca/jobs",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Canada",
+    "organization": "University of British Columbia",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "Charles Darwin University — postgraduate projects",
+    "url": "https://www.cdu.edu.au/rina/available-postgraduate-projects",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "Charles Darwin University",
+    "details": 8,
+    "pack_version": 2
+  },
+  {
+    "name": "CSIRO — postgraduate programs and scholarships",
+    "url": "https://www.csiro.au/en/careers/scholarships-student-opportunities/postgraduate-programs-and-scholarships",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "CSIRO",
+    "details": 8,
+    "pack_version": 2
   }
 ]

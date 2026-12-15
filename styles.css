@@ -488,3 +488,19 @@ select { padding-top: 8px; padding-bottom: 8px; }
   .view-toolbar { margin: 9px 0; }
   .contact-art { min-height: 110px; }
 }
+
+.account-status.account-toast {
+  position: fixed;
+  z-index: 20;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  margin: 0;
+  max-width: min(340px, calc(100vw - 28px));
+  padding: 9px 14px;
+  border: 1px solid #c3dcca;
+  border-radius: 10px;
+  background: #eff8ef;
+  color: #174b35;
+  box-shadow: 0 4px 16px #18362e24;
+  pointer-events: none;
+}

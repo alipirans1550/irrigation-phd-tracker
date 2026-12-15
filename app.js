@@ -2,7 +2,7 @@ const DATA_URL = "jobs.json";
 const SOURCES_URL = "sources.json";
 const SOURCE_DRAFT_KEY = "irrigation-phd-finder-source-draft-v1";
 const SCAN_CONFIG = window.TRACKER_SCAN_CONFIG || {};
-const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "", topic: "", funding: "", sort: "relevance", scope: "all", minMatch: 20, maxMatch: 100, updatedAt: "", view: "horizontal" };
+const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "", country: "", topic: "", funding: "", sort: "relevance", scope: "all", minMatch: 20, maxMatch: 100, updatedAt: "", view: "horizontal" };
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,6 +30,27 @@ function searchable(text) {
     .replace(/[^\p{L}\d]+/gu, " ").trim();
 }
 
+function countryName(value) {
+  const name = String(value || "").trim();
+  return ({ UK: "United Kingdom", "U.K.": "United Kingdom", USA: "United States",
+    "United States of America": "United States" })[name] || name;
+}
+
+function updateCountryOptions() {
+  const select = $("country-filter");
+  const countries = [...new Set(state.jobs.map(job => countryName(job.country) || "Not specified"))]
+    .sort((a, b) => a.localeCompare(b));
+  if (state.country && !countries.includes(state.country)) state.country = "";
+  const all = document.createElement("option");
+  all.value = ""; all.textContent = "All countries";
+  select.replaceChildren(all);
+  for (const country of countries) {
+    const option = document.createElement("option");
+    option.value = country; option.textContent = country; select.append(option);
+  }
+  select.value = state.country;
+}
+
 function matchPercent(job) {
   return job.match_percent ?? Math.min(100, Math.max(20, 20 + (job.score || 0) * 15 + Math.min(20, (job.topics || []).length * 5)));
 }
@@ -39,8 +60,12 @@ function matchingJobs() {
     if (!isOpen(job) || matchPercent(job) < state.minMatch || matchPercent(job) > state.maxMatch) return false;
     const priority = job.score >= 3;
     if (state.scope === "priority" && !priority || state.scope === "related" && priority) return false;
-    const text = searchable([job.title, job.organization, job.country, job.summary, job.source, job.access,
-      "PhD doctoral", ...(job.topics || []), ...(job.matched || [])].join(" "));
+    if (state.country && (countryName(job.country) || "Not specified") !== state.country) return false;
+    const people = (Array.isArray(job.professors) ? job.professors : [])
+      .flatMap(person => [person.name, person.affiliation]);
+    const text = searchable([job.title, job.organization, job.country, countryName(job.country),
+      job.summary, job.source, job.access, job.funding, job.deadline_date, job.posted_at, job.added_at,
+      "PhD doctoral", ...(job.topics || []), ...(job.matched || []), ...people].join(" "));
     if (!query.every((word) => text.includes(word))) return false;
     if (state.topic && !(job.topics || []).includes(state.topic)) return false;
     const unknown = !job.funding || job.funding === "Not stated";
@@ -287,6 +312,7 @@ async function loadData() {
     $("status-note").hidden = false;
     $("status-note").textContent = "The site is online, but its listing data has not been published yet. Check the repository’s Actions tab after setup.";
   }
+  updateCountryOptions();
   render();
 }
 
@@ -482,7 +508,13 @@ scopeButtons.forEach((button) => button.addEventListener("click", () => {
   render();
 }));
 
-$("search-input").addEventListener("input", (event) => { state.search = event.target.value; render(); });
+let searchTimer;
+$("search-input").addEventListener("input", event => {
+  state.search = event.target.value;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(render, 120);
+});
+$("country-filter").addEventListener("change", event => { state.country = event.target.value; render(); });
 $("topic-filter").addEventListener("change", (event) => { state.topic = event.target.value; render(); });
 $("funding-filter").addEventListener("change", (event) => { state.funding = event.target.value; render(); });
 $("sort-select").addEventListener("change", (event) => { state.sort = event.target.value; render(); });
