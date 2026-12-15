@@ -1493,8 +1493,30 @@ VERIFIED_PROJECTS = [
      [("Milad Asgarimehr", "Aalborg University")]),
 ]
 
+# Research leads for listings without a named supervisor. These are always
+# labelled as related researchers, and their source is provided for review.
+RELATED_PROJECT_LEADS = [
+    ("fully funded phd positions in climate resilient agriculture rural water systems",
+     "amrita", "Raji Pushpalatha", "Amrita Vishwa Vidyapeetham",
+     "https://www.amrita.edu/faculty/raji-p/"),
+    ("phd in climate vegetation modelling", "mpg", "Sönke Zaehle",
+     "Max Planck Institute for Biogeochemistry",
+     "https://www.bgc-jena.mpg.de/en/bsi/groups/tbm/team"),
+    ("phd do trees remember droughts the mechanisms of tree memory", "birmingham",
+     "Estrella Luna-Díez", "University of Birmingham",
+     "https://membra.info/participating-organisations/"),
+    ("phd researcher in biodiversity and earth observation for terrestrial water fluxes",
+     "ufz", "Jian Peng", "Helmholtz Centre for Environmental Research",
+     "https://www.ufz.de/index.php?en=47410"),
+]
+
 def project_people(item, organization=""):
     title = plain(item.title)
+    context = plain(" ".join([item.org or "", organization or "", item.url or "", item.description or ""]))
+    for key, institution, name, affiliation, source in RELATED_PROJECT_LEADS:
+        if key in title and institution in context:
+            return [{"name": name, "confidence": "related", "affiliation": affiliation,
+                     "links": {"Research background": source}}]
     for key, official, names in VERIFIED_PROJECTS:
         if key in title:
             if "satellite monitoring of forest drought stress" in key and not any(
@@ -1508,7 +1530,7 @@ def project_people(item, organization=""):
             if key.startswith("phd scholarship in high resolution soil moisture nowcasting"):
                 confidence = "related"
             return [{"name": name, "confidence": confidence, "affiliation": org,
-                     "links": {"Official project": official or item.url}} for name, org in names]
+                     "links": {("Official project" if official else "Source offer"): official or item.url}} for name, org in names]
     entry = PROJECT_SUPERVISORS.get(title)
     if not entry or entry[0] not in plain(item.org or organization):
         return []
