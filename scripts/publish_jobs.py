@@ -14,16 +14,27 @@ def public_preview(payload):
     return {**payload, "jobs": payload["jobs"][:2]}
 
 
+def migrate_sources(settings, defaults):
+    """Add each new source pack once, preserving existing choices and settings."""
+    sources = settings["sources"]
+    version = int(settings.get("sourcePackVersion") or 0)
+    known = {source["url"] for source in sources}
+    for source in defaults:
+        if version < source.get("pack_version", 0) <= 2 and source["url"] not in known:
+            sources.append(source)
+            known.add(source["url"])
+    settings["sourcePackVersion"] = max(version, 2)
+    return sources
+
+
 def main():
     settings_file = ROOT / "scanner-settings.json"
     if settings_file.exists():
         settings = json.loads(settings_file.read_text(encoding="utf-8"))
-        sources = settings["sources"]
-        if not settings.get("sourcePackVersion"):
-            known = {s["url"] for s in sources}
-            defaults = json.loads(update_jobs.SOURCES_FILE.read_text(encoding="utf-8"))
-            sources.extend(s for s in defaults if s.get("pack_version") == 1 and s["url"] not in known)
-        update_jobs.CUSTOM_KEYWORDS = (settings.get("keywords", []) if settings.get("sourcePackVersion")
+        had_version = bool(settings.get("sourcePackVersion"))
+        defaults = json.loads(update_jobs.SOURCES_FILE.read_text(encoding="utf-8"))
+        sources = migrate_sources(settings, defaults)
+        update_jobs.CUSTOM_KEYWORDS = (settings.get("keywords", []) if had_version
                                        else settings.get("keywords") or update_jobs.DEFAULT_KEYWORDS)
     else:
         sources = json.loads(update_jobs.SOURCES_FILE.read_text(encoding="utf-8"))
