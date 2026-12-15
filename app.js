@@ -161,9 +161,17 @@ function renderUpdateStatus(data) {
 
 async function loadData() {
   try {
-    const response = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
-    if (!response.ok) throw new Error("Listing data is not available yet");
-    const data = await response.json();
+    let data;
+    try {
+      const response = await fetch("https://scan.irrig8.ir/api/jobs", { credentials: "include", cache: "no-store" });
+      if (!response.ok) throw new Error("Private listing service unavailable");
+      data = await response.json();
+    } catch {
+      const response = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("Listing data is not available yet");
+      data = await response.json();
+      data.jobs = Array.isArray(data.jobs) ? data.jobs.slice(0, 2) : [];
+    }
     state.jobs = Array.isArray(data.jobs) ? data.jobs : [];
     state.sources = Array.isArray(data.sources) ? data.sources : [];
     state.updatedAt = data.updated_at || "";
