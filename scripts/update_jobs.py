@@ -614,6 +614,42 @@ def acceptable(item):
     )
 
 
+def terra_supervisors(url):
+    """Read explicitly labelled supervisors from the programme's offer PDF."""
+    try:
+        from io import BytesIO
+        from pypdf import PdfReader
+        body, _ = fetch(url)
+        if not body.startswith(b"%PDF"):
+            return []
+        pdf = PdfReader(BytesIO(body))
+        text = "\n".join(page.extract_text() or "" for page in pdf.pages[:5])
+    except Exception:
+        return []
+    people = []
+    pattern = r"Name of the (?:first|second|principal|primary|co)[^\n]{0,28}supervisor\s*\n([^\n]+)"
+    for match in re.finditer(pattern, text, re.IGNORECASE):
+        line = match.group(1).strip()
+        email = re.search(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", line, re.IGNORECASE)
+        name = (line[:email.start()] if email else line).strip(" ,;–-")
+        if not email:
+            after = text[match.end():match.end()+120]
+            email = re.match(r"\s*([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})", after, re.IGNORECASE)
+            if email:
+                address = email.group(1)
+            else:
+                address = ""
+        else:
+            address = email.group(0)
+        if len(name.split()) < 2 or len(name) > 100 or not re.fullmatch(r"[\w\s.'’À-ž-]+", name):
+            continue
+        links = {"Source offer": url}
+        if address:
+            links["Email"] = "mailto:" + address
+        people.append({"name": name, "links": links})
+    return people[:4]
+
+
 def finalize(item, source):
     if not acceptable(item):
         return None
@@ -1411,6 +1447,11 @@ def read_source(source, previous=None, fetch_page=fetch):
                     status["detail_errors"] += 1
         job = finalize(item, source)
         if job:
+            if source.get("parser") == "terra" and urlsplit(item.url).path.lower().endswith(".pdf"):
+                previous_people = (previous.get(item.url) or {}).get("professors", [])
+                people = previous_people or terra_supervisors(item.url)
+                if people:
+                    job["professors"] = people
             jobs.append(job)
     if status["detail_errors"]:
         status["warning"] = "Some detail pages could not be read. Titles and listing cards were used."
@@ -1461,6 +1502,8 @@ def deduplicate(jobs):
         if old is not None:
             if not old.get("access"):
                 old["access"] = job.get("access", "")
+            if not old.get("professors") and job.get("professors"):
+                old["professors"] = job["professors"]
             if not old.get("posted_at"):
                 old["posted_at"] = job.get("posted_at")
             if not old.get("deadline_date"):
