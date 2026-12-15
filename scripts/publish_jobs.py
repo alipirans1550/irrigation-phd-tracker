@@ -37,13 +37,22 @@ def diagnose_empty_sources(sources, statuses):
             body, base = update_jobs.fetch(source["url"])
             root = update_jobs.tree(body)
             main = next(update_jobs.nodes(root, "main"), root)
+            import re
             links = []
-            for a in update_jobs.nodes(main, "a"):
-                title = update_jobs.node_text(a)[:120]
+            for a in update_jobs.nodes(root, "a"):
+                title = update_jobs.title_from_anchor(a)[:100]
                 href = a.attrs.get("href", "")
-                if title and href and not update_jobs.is_navigation_context(a):
-                    links.append((title, urljoin(base, href)[:200]))
-            return (source["name"], update_jobs.node_text(main)[:650], links[:12])
+                if not href or href.startswith(("#", "mailto:", "javascript:")):
+                    continue
+                if re.search(r"ph\.?d|doctoral|studentship|/jobs?/|vacanc|/positions?/|scholarship", title + " " + href, re.I):
+                    if not re.search(r"^(find|view all|search|open positions|phd positions|phd vacancies|jobs and vacancies)$", title, re.I):
+                        links.append([title, urljoin(base, href)[:160], update_jobs.is_navigation_context(a)])
+                if len(links) >= 5:
+                    break
+            heads = [update_jobs.node_text(n)[:110] for n in update_jobs.walk_nodes(root)
+                     if n.tag in ("h2", "h3", "h4", "button")
+                     and re.search(r"ph\.?d|doctoral|studentship|irrigation|drought|water management", update_jobs.node_text(n), re.I)][:5]
+            return (source["name"], links, heads)
         except Exception as exc:
             return (source["name"], str(exc)[:150])
     selected = [s for s, status in zip(sources, statuses)
@@ -51,7 +60,7 @@ def diagnose_empty_sources(sources, statuses):
                 and not status.get("entries_checked") and not status.get("closed")]
     with ThreadPoolExecutor(max_workers=5) as pool:
         for result in pool.map(inspect, selected):
-            print("PARSER-DIAGNOSTIC", json.dumps(result, ensure_ascii=True), flush=True)
+            print("PARSER-HINTS", json.dumps(result, ensure_ascii=True), flush=True)
 
 
 def main():
