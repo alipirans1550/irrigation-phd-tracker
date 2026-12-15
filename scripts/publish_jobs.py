@@ -20,8 +20,18 @@ def request_json(url, *, token, payload=None):
         headers["Content-Type"] = "application/json"
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(url, data=data, headers=headers)
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        body = error.read(8192).decode("utf-8", errors="replace").lower()
+        print("Worker HTTP status:", error.code,
+              "server:", error.headers.get("server", "unknown"),
+              "challenge:", error.headers.get("cf-mitigated", "none"),
+              "error1010:", "1010" in body,
+              "error1020:", "1020" in body,
+              "html:", "<html" in body, flush=True)
+        raise
 
 
 def workflow_token():
