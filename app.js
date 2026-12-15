@@ -140,12 +140,14 @@ function renderJob(job) {
     row.append(name);
     const confidence = document.createElement("span");
     confidence.className = "researcher-confidence";
-    confidence.textContent = person.confidence === "related" ? " · Related researcher, supervision unconfirmed" : " · Listed in source";
+    confidence.textContent = person.confidence === "related" || (!person.confidence && (person.links?.Publication || person.links?.["Related publication"]))
+      ? " · Related researcher, supervision unconfirmed" : person.confidence === "contact"
+      ? " · Advertised contact, supervision unconfirmed" : " · Listed in source";
     row.append(confidence);
     if (person.affiliation) row.append(document.createTextNode(" · " + person.affiliation));
     const links = { ...person.links };
     // Search links are explicitly labelled when no verified profile is available.
-    const query = [person.name, job.organization].filter(Boolean).join(" ");
+    const query = [person.name, person.affiliation || job.organization].filter(Boolean).join(" ");
     if (!links.LinkedIn) links["Search LinkedIn"] = "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(query);
     if (!links.Scholar) links["Search Scholar"] = "https://scholar.google.com/scholar?q=" + encodeURIComponent(query);
     for (const [label, url] of Object.entries(links)) {
@@ -166,11 +168,11 @@ function renderJob(job) {
     search.target = "_blank"; search.rel = "noopener noreferrer"; search.textContent = "Search for project supervisors";
     note.append(search); results.append(note);
   }
-  if (entries.some(person => person.links?.["Source offer"] || person.confidence === "related")) {
+  {
     const profileButton = document.createElement("button");
     profileButton.type = "button";
     profileButton.className = "secondary-button";
-    profileButton.textContent = "Find profile links";
+    profileButton.textContent = entries.length ? "Find profile links" : "Find supervisors and profiles";
     profileButton.addEventListener("click", async () => {
       if (!setButtonBusy(profileButton, true, "Finding profiles…")) return;
       try {
@@ -178,11 +180,15 @@ function renderJob(job) {
           { credentials: "include", cache: "no-store" });
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || "Profile search unavailable.");
-        results.replaceChildren();
-        data.researchers.forEach(addPerson);
+        if (data.researchers.length) {
+          results.replaceChildren();
+          data.researchers.forEach(addPerson);
+        }
         if (!data.researchers.some(person => person.links?.ORCID)) {
           const note = document.createElement("p");
-          note.textContent = "No matching ORCID profile was verified. See the source offer for contact details.";
+          note.textContent = data.researchers.length
+            ? "No matching ORCID profile was verified. Check the source for contact details."
+            : "No supervisor could be verified from the available listing pages.";
           results.append(note);
         }
         profileButton.hidden = true;

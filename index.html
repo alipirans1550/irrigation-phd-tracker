@@ -6,7 +6,7 @@
     <meta name="description" content="A focused tracker for PhD positions in agricultural irrigation, water management, and crop stress." />
     <title>Irrig8 · PhD Finder</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg?v=4" />
-    <link rel="stylesheet" href="styles.css?v=7" />
+    <link rel="stylesheet" href="styles.css?v=8" />
   </head>
   <body>
     <header class="topbar">
@@ -180,13 +180,16 @@
         <h2>Sources and keywords</h2>
         <p>Changes apply to the next scan.</p>
         <form id="scanner-form">
-          <div id="scanner-sources"></div>
-          <button id="add-scanner-source" class="secondary-button" type="button">Add source</button>
           <details class="keyword-settings"><summary>Search keywords</summary>
             <p>Keywords used when scanning for positions.</p>
             <div id="keyword-list" class="keyword-list"></div>
             <label>Add keyword <input id="keyword-input" maxlength="80" type="text" /></label>
             <button id="add-keyword" class="secondary-button" type="button">Add keyword</button>
+          </details>
+          <details class="keyword-settings"><summary>Search sources</summary>
+          <div id="scanner-sources"></div>
+          <button id="add-scanner-source" class="secondary-button" type="button">Add source</button>
+
           </details>
           <button class="primary-button" type="submit">Save scanner settings</button>
         </form>
@@ -228,7 +231,7 @@
       <span>Listings are collected automatically. Visit the original posting and verify details before contacting professors. The site is currently free; report issues through Contact.</span>
     </footer>
     <script src="scan-config.js" defer></script>
-    <script src="app.js?v=7" defer></script>
+    <script src="app.js?v=8" defer></script>
     <script src="account.js?v=7" defer></script>
     <script src="admin.js?v=7" defer></script>
   </body>
