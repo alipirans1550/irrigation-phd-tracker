@@ -250,3 +250,33 @@ footer span:first-child { color: var(--green); font-weight: 700; }
  .hero-art { min-height: 200px; }
  .scanner-row { grid-template-columns: 1fr; }
 }
+
+.brand-name { color: #0879a8; font-family: Arial, sans-serif; font-weight: 800; }
+.brand-name span { color: #38852f; }
+.brand-logo { object-fit: contain; width: 39px; height: 46px; }
+.button-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: .55em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -.12em;
+  animation: button-spin .7s linear infinite;
+}
+@keyframes button-spin { to { transform: rotate(360deg); } }
+button[aria-busy="true"] { cursor: wait; opacity: .8; }
+.researcher-results { flex-basis: 100%; color: var(--muted); font-size: 13px; }
+.researcher-results:empty { display: none; }
+.researcher-results p { margin: 0 0 6px; }
+.researcher-person { margin: 5px 0; overflow-wrap: anywhere; }
+.source-visible-count { font-size: 12px; font-weight: 700; color: var(--green); white-space: nowrap; }
+.scanner-row { grid-template-columns: 1fr 1.5fr auto auto auto; }
+@media (max-width: 760px) {
+  .brand-logo { width: 30px; height: 36px; }
+  .scanner-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button-spinner { animation-duration: 1.8s; }
+}

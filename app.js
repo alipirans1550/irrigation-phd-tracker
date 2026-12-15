@@ -124,29 +124,55 @@ function renderJob(job) {
   bottom.append(source, link);
   const supervisors = document.createElement("div");
   supervisors.className = "supervisor-links";
-  const entries = Array.isArray(job.professors) ? job.professors : [];
-  for (const person of entries) {
-    if (!person || !person.name) continue;
-    const name = document.createElement("span");
+  const results = document.createElement("div");
+  results.className = "researcher-results";
+  results.setAttribute("aria-live", "polite");
+  function addPerson(person) {
+    const row = document.createElement("div");
+    row.className = "researcher-person";
+    const name = document.createElement("strong");
     name.textContent = person.name;
-    supervisors.append(name);
+    row.append(name);
+    if (person.affiliation) row.append(document.createTextNode(" · " + person.affiliation));
     for (const [label, url] of Object.entries(person.links || {})) {
       if (!/^(https:\/\/|mailto:)/i.test(url)) continue;
       const a = document.createElement("a");
       a.href = url; a.textContent = label; a.target = "_blank"; a.rel = "noopener noreferrer";
-      supervisors.append(a);
+      row.append(document.createTextNode(" · "), a);
     }
+    results.append(row);
   }
+  const entries = Array.isArray(job.professors) ? job.professors : [];
+  for (const person of entries) if (person?.name) addPerson(person);
   if (!entries.length) {
-    const a = document.createElement("a");
-    a.href = "https://scholar.google.com/scholar?q=" + encodeURIComponent([job.organization, job.title].filter(Boolean).join(" "));
-    a.textContent = "Find related researchers ↗"; a.target = "_blank"; a.rel = "noopener noreferrer";
-    supervisors.append(a);
-    const site = document.createElement("a");
-    site.href = "https://www.google.com/search?q=" + encodeURIComponent([job.organization, "faculty irrigation water research"].filter(Boolean).join(" "));
-    site.textContent = "Find faculty profiles ↗"; site.target = "_blank"; site.rel = "noopener noreferrer";
-    supervisors.append(site);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary-button";
+    button.textContent = "Find related researchers";
+    button.addEventListener("click", async () => {
+      if (!setButtonBusy(button, true, "Finding researchers…")) return;
+      results.textContent = "";
+      try {
+        const response = await fetch("https://scan.irrig8.ir/api/researchers?url=" + encodeURIComponent(job.url),
+          { credentials: "include", cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Researcher search unavailable.");
+        if (!data.researchers?.length) {
+          results.textContent = "No sufficiently matched researchers found. Check the original posting for the supervisor.";
+        } else {
+          const note = document.createElement("p");
+          note.textContent = "Related authors at this institution. Confirm supervision on the original posting.";
+          results.append(note);
+          data.researchers.forEach(addPerson);
+        }
+        button.hidden = true;
+      } catch (error) {
+        results.textContent = error.message || "Researcher search unavailable. Please try again.";
+      } finally { setButtonBusy(button, false); }
+    });
+    supervisors.append(button);
   }
+  supervisors.append(results);
   card.append(top, summary, tags, supervisors, bottom);
   return card;
 }
@@ -198,6 +224,8 @@ async function loadData() {
       data = await response.json();
       data.jobs = Array.isArray(data.jobs) ? data.jobs.slice(0, 2) : [];
     }
+    window.irrig8SourceCounts = data.sourceCounts || null;
+    window.dispatchEvent(new CustomEvent("irrig8-source-counts", { detail: window.irrig8SourceCounts }));
     state.jobs = Array.isArray(data.jobs) ? data.jobs : [];
     state.sources = Array.isArray(data.sources) ? data.sources : [];
     state.updatedAt = data.updated_at || "";
@@ -300,6 +328,67 @@ function loadTurnstile() {
     document.head.append(script);
   });
   return turnstileScriptPromise;
+}
+
+// Run a fresh, single-use challenge when an action is submitted.
+function createSecurityChallenge(container, action) {
+  let widget = null;
+  function reset() {
+    if (widget !== null && window.turnstile) {
+      try { window.turnstile.remove(widget); } catch {}
+    }
+    widget = null;
+    $(container).replaceChildren();
+  }
+  return {
+    warm: loadTurnstile,
+    reset,
+    async token() {
+      await loadTurnstile();
+      reset();
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = (error, value) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (error) { reset(); reject(new Error(error)); }
+          else resolve(value);
+        };
+        const timer = setTimeout(() => finish("Security check timed out. Please try again."), 45000);
+        try {
+          widget = window.turnstile.render($(container), {
+            sitekey: SCAN_CONFIG.siteKey, action, execution: "execute", appearance: "interaction-only",
+            retry: "never",
+            callback: value => finish(null, value),
+            "error-callback": () => { finish("Security check failed. Please try again."); return true; },
+            "expired-callback": () => finish("Security check expired. Please try again."),
+            "unsupported-callback": () => finish("This browser cannot complete the security check."),
+          });
+          window.turnstile.execute(widget);
+        } catch { finish("Security check could not start. Please try again."); }
+      });
+    },
+  };
+}
+
+function setButtonBusy(button, busy, label) {
+  if (busy) {
+    if (button.disabled) return false;
+    button.dataset.idleLabel = button.textContent;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    const spinner = document.createElement("span");
+    spinner.className = "button-spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    button.replaceChildren(spinner, document.createTextNode(label));
+  } else {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+    if (button.dataset.idleLabel) button.textContent = button.dataset.idleLabel;
+    delete button.dataset.idleLabel;
+  }
+  return true;
 }
 
 async function startManualScan(event) {

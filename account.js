@@ -2,8 +2,7 @@
   const api = "https://scan.irrig8.ir/api";
   const el = id => document.getElementById(id);
   let mode = "login";
-  let widget = null;
-  let challenge = "";
+  const security = createSecurityChallenge("account-challenge", "account_auth");
   let busy = false;
   let authenticated = false;
 
@@ -39,36 +38,20 @@
     el("account-switch").textContent = register ? "Already registered? Sign in" : "Create an account";
     el("account-password").autocomplete = register ? "new-password" : "current-password";
     el("account-password").value = "";
-    if (widget !== null && window.turnstile) window.turnstile.reset(widget);
-    challenge = "";
+    security.reset();
   }
   function closePanel() {
     el("account-panel").hidden = true;
     el("account-toggle").setAttribute("aria-expanded", "false");
     el("account-password").value = "";
-    challenge = "";
-    if (widget !== null && window.turnstile) {
-      window.turnstile.remove(widget);
-      widget = null;
-    }
+    security.reset();
   }
   async function openPanel() {
     el("account-panel").hidden = false;
     el("account-toggle").setAttribute("aria-expanded", "true");
     setMode("login");
     status("");
-    try {
-      await loadTurnstile();
-      if (el("account-panel").hidden || widget !== null) return;
-      widget = window.turnstile.render(el("account-challenge"), {
-        sitekey: window.TRACKER_SCAN_CONFIG.siteKey,
-        action: "account_auth",
-        appearance: "interaction-only",
-        callback: token => { challenge = token; },
-        "expired-callback": () => { challenge = ""; },
-        "error-callback": () => { challenge = ""; status("Security check unavailable. Please try again.", true); },
-      });
-    } catch { status("Security check could not load. Please try again.", true); }
+    security.warm().catch(() => status("Security check could not load. Please try again.", true));
   }
   el("account-toggle").addEventListener("click", () => {
     if (el("account-panel").hidden) openPanel();
@@ -79,21 +62,22 @@
   el("account-form").addEventListener("submit", async event => {
     event.preventDefault();
     if (busy) return;
-    if (!challenge) { status("Please complete the security check.", true); return; }
     busy = true;
-    el("account-submit").disabled = true;
+    const submit = el("account-submit");
+    setButtonBusy(submit, true, mode === "register" ? "Registering…" : "Signing in…");
+    status(mode === "register" ? "Creating your account…" : "Signing in…");
     try {
-      await call("/" + mode, { email: el("account-email").value, password: el("account-password").value, turnstileToken: challenge });
+      const token = await security.token();
+      await call("/" + mode, { email: el("account-email").value, password: el("account-password").value, turnstileToken: token });
       setSession(true);
       status("Signed in. All positions are available.");
       await loadData();
     } catch (error) {
       status(error.message || "Account service unavailable.", true);
-      challenge = "";
-      if (widget !== null && window.turnstile) window.turnstile.reset(widget);
     } finally {
       busy = false;
-      el("account-submit").disabled = false;
+      setButtonBusy(submit, false);
+      security.reset();
     }
   });
   el("account-logout").addEventListener("click", async () => {

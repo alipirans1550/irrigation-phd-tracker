@@ -15,28 +15,8 @@
     el(id).textContent = text;
     el(id).classList.toggle("error", error);
   }
-  function challenge(container, action) {
-    let widget = null, token = "", pending = false;
-    return {
-      async start() {
-        if (widget !== null || pending) return;
-        pending = true;
-        try {
-          await loadTurnstile();
-          widget = window.turnstile.render(el(container), {
-            sitekey: window.TRACKER_SCAN_CONFIG.siteKey, action, appearance: "interaction-only",
-            callback: value => { token = value; },
-            "expired-callback": () => { token = ""; },
-            "error-callback": () => { token = ""; },
-          });
-        } finally { pending = false; }
-      },
-      get: () => token,
-      reset() { token = ""; if (widget !== null && window.turnstile) window.turnstile.reset(widget); },
-    };
-  }
-  const adminChallenge = challenge("admin-challenge", "account_auth");
-  const contactChallenge = challenge("contact-challenge", "contact");
+  const adminChallenge = createSecurityChallenge("admin-challenge", "account_auth");
+  const contactChallenge = createSecurityChallenge("contact-challenge", "contact");
   function syncSession(detail) {
     admin = detail?.admin === true;
     el("admin-toggle").hidden = admin;
@@ -63,7 +43,7 @@
   el("admin-toggle").addEventListener("click", async () => {
     el("admin-login-panel").hidden = false;
     el("admin-toggle").setAttribute("aria-expanded", "true");
-    try { await adminChallenge.start(); }
+    try { await adminChallenge.warm(); }
     catch { status("admin-login-status", "Security check unavailable.", true); }
   });
   el("admin-close").addEventListener("click", () => {
@@ -74,17 +54,20 @@
   });
   el("admin-login-form").addEventListener("submit", async event => {
     event.preventDefault();
-    if (!adminChallenge.get()) return status("admin-login-status", "Complete the security check.", true);
+    const submit = event.target.querySelector("button[type=submit]");
+    if (!setButtonBusy(submit, true, "Signing in…")) return;
+    status("admin-login-status", "Checking sign-in…");
     try {
+      const token = await adminChallenge.token();
       await request("/admin/login", { username: el("admin-username").value, password: el("admin-password").value,
-        turnstileToken: adminChallenge.get() });
+        turnstileToken: token });
       el("admin-password").value = "";
-      adminChallenge.reset();
       window.irrig8SetSession(true, true);
       status("admin-login-status", "");
       await loadData();
       el("admin-panel").scrollIntoView({ behavior: "smooth" });
-    } catch (e) { status("admin-login-status", e.message, true); adminChallenge.reset(); }
+    } catch (e) { status("admin-login-status", e.message, true); }
+    finally { adminChallenge.reset(); setButtonBusy(submit, false); }
   });
   el("admin-password-form").addEventListener("submit", async event => {
     event.preventDefault();
@@ -148,6 +131,15 @@
     const field = document.createElement("input"); field.type = type; field.value = value || "";
     field.placeholder = placeholder; field.required = true; return field;
   }
+  function sourceCountText(name) {
+    const counts = window.irrig8SourceCounts;
+    return counts ? (counts[name] || 0) + " visible" : "Count unavailable";
+  }
+  window.addEventListener("irrig8-source-counts", () => {
+    document.querySelectorAll(".source-visible-count").forEach(node => {
+      node.textContent = sourceCountText(node.dataset.sourceName);
+    });
+  });
   function sourceRow(source) {
     const row = document.createElement("div"); row.className = "scanner-row";
     const name = input(source.name, "text", "Source name");
@@ -156,7 +148,11 @@
     url.setAttribute("aria-label", "Source URL");
     const label = document.createElement("label"), enabled = document.createElement("input");
     enabled.type = "checkbox"; enabled.checked = source.enabled !== false; label.append(enabled, " Active");
-    row.append(name, url, label, button("Remove", () => { row.remove(); sources = sources.filter(s => s.row !== row); }));
+    const count = document.createElement("span");
+    count.className = "source-visible-count";
+    count.dataset.sourceName = source.name;
+    count.textContent = sourceCountText(source.name);
+    row.append(name, url, label, count, button("Remove", () => { row.remove(); sources = sources.filter(s => s.row !== row); }));
     el("scanner-sources").append(row);
     sources.push({ original: source, row, name, url, enabled });
   }
@@ -222,17 +218,19 @@
     } catch (e) { profiles.pop(); status("professor-status", e.message, true); }
   });
   el("contact-form").addEventListener("focusin", () => {
-    contactChallenge.start().catch(() => status("contact-status", "Security check unavailable.", true));
+    contactChallenge.warm().catch(() => status("contact-status", "Security check unavailable.", true));
   }, { once: true });
   el("contact-form").addEventListener("submit", async event => {
     event.preventDefault();
-    if (!contactChallenge.get()) return status("contact-status", "Complete the security check.", true);
-    const submit = event.target.querySelector("button[type=submit]"); submit.disabled = true;
+    const submit = event.target.querySelector("button[type=submit]");
+    if (!setButtonBusy(submit, true, "Sending…")) return;
+    status("contact-status", "Sending your message…");
     try {
+      const token = await contactChallenge.token();
       await request("/contact", { email: el("contact-email").value, message: el("contact-message").value,
-        turnstileToken: contactChallenge.get() });
+        turnstileToken: token });
       event.target.reset(); status("contact-status", "Your message was sent.");
     } catch (e) { status("contact-status", e.message, true); }
-    finally { submit.disabled = false; contactChallenge.reset(); }
+    finally { setButtonBusy(submit, false); contactChallenge.reset(); }
   });
 })();
