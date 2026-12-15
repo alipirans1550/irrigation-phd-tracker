@@ -27,6 +27,33 @@ def migrate_sources(settings, defaults):
     return sources
 
 
+def diagnose_empty_sources(sources, statuses):
+    """Report public default-page markup hints for parser maintenance."""
+    from concurrent.futures import ThreadPoolExecutor
+    from urllib.parse import urljoin
+    defaults = {s["url"] for s in json.loads(update_jobs.SOURCES_FILE.read_text(encoding="utf-8"))}
+    def inspect(source):
+        try:
+            body, base = update_jobs.fetch(source["url"])
+            root = update_jobs.tree(body)
+            main = next(update_jobs.nodes(root, "main"), root)
+            links = []
+            for a in update_jobs.nodes(main, "a"):
+                title = update_jobs.node_text(a)[:120]
+                href = a.attrs.get("href", "")
+                if title and href and not update_jobs.is_navigation_context(a):
+                    links.append((title, urljoin(base, href)[:200]))
+            return (source["name"], update_jobs.node_text(main)[:650], links[:12])
+        except Exception as exc:
+            return (source["name"], str(exc)[:150])
+    selected = [s for s, status in zip(sources, statuses)
+                if s["url"] in defaults and status.get("enabled") and not status.get("error")
+                and not status.get("entries_checked") and not status.get("closed")]
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        for result in pool.map(inspect, selected):
+            print("PARSER-DIAGNOSTIC", json.dumps(result, ensure_ascii=True), flush=True)
+
+
 def main():
     settings_file = ROOT / "scanner-settings.json"
     if settings_file.exists():
@@ -41,6 +68,7 @@ def main():
     # The Worker carries forward added dates and recently seen entries from
     # temporarily unavailable sources when it decrypts the new publication.
     payload = update_jobs.collect(sources, [])
+    diagnose_empty_sources(sources, payload["sources"])
     for source in payload["sources"]:
         print(source["name"], source.get("entries_checked", 0), "entries",
               source.get("items_found", 0), "matches", source.get("error") or source.get("warning", ""))
