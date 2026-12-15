@@ -73,7 +73,9 @@
       status("Signed in. All positions are available.");
       await loadData();
     } catch (error) {
-      status(error.message || "Account service unavailable.", true);
+      if (mode === "login" && /incorrect|signing in|valid email/i.test(error.message || ""))
+        showLoginHelp("account-status", error.message);
+      else status(error.message || "Account service unavailable.", true);
     } finally {
       busy = false;
       setButtonBusy(submit, false);

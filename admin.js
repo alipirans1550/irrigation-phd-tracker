@@ -66,7 +66,10 @@
       status("admin-login-status", "");
       await loadData();
       el("admin-panel").scrollIntoView({ behavior: "smooth" });
-    } catch (e) { status("admin-login-status", e.message, true); }
+    } catch (e) {
+      if (/incorrect|credentials/i.test(e.message || "")) showLoginHelp("admin-login-status", e.message);
+      else status("admin-login-status", e.message, true);
+    }
     finally { adminChallenge.reset(); setButtonBusy(submit, false); }
   });
   el("admin-password-form").addEventListener("submit", async event => {

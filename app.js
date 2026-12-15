@@ -134,7 +134,12 @@ function renderJob(job) {
     name.textContent = person.name;
     row.append(name);
     if (person.affiliation) row.append(document.createTextNode(" · " + person.affiliation));
-    for (const [label, url] of Object.entries(person.links || {})) {
+    const links = { ...person.links };
+    // Search links are explicitly labelled when no verified profile is available.
+    const query = [person.name, job.organization].filter(Boolean).join(" ");
+    if (!links.LinkedIn) links["Search LinkedIn"] = "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(query);
+    if (!links.Scholar) links["Search Scholar"] = "https://scholar.google.com/scholar?q=" + encodeURIComponent(query);
+    for (const [label, url] of Object.entries(links)) {
       if (!/^(https:\/\/|mailto:)/i.test(url)) continue;
       const a = document.createElement("a");
       a.href = url; a.textContent = label; a.target = "_blank"; a.rel = "noopener noreferrer";
@@ -172,34 +177,7 @@ function renderJob(job) {
     });
     supervisors.append(profileButton);
   }
-  if (!entries.length) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "secondary-button";
-    button.textContent = "Find related researchers";
-    button.addEventListener("click", async () => {
-      if (!setButtonBusy(button, true, "Finding researchers…")) return;
-      results.textContent = "";
-      try {
-        const response = await fetch("https://scan.irrig8.ir/api/researchers?url=" + encodeURIComponent(job.url),
-          { credentials: "include", cache: "no-store" });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.message || "Researcher search unavailable.");
-        if (!data.researchers?.length) {
-          results.textContent = "No sufficiently matched researchers found. Check the original posting for the supervisor.";
-        } else {
-          const note = document.createElement("p");
-          note.textContent = "Related authors at this institution. Confirm supervision on the original posting.";
-          results.append(note);
-          data.researchers.forEach(addPerson);
-        }
-        button.hidden = true;
-      } catch (error) {
-        results.textContent = error.message || "Researcher search unavailable. Please try again.";
-      } finally { setButtonBusy(button, false); }
-    });
-    supervisors.append(button);
-  }
+  // No researcher suggestions are shown unless the source names supervisors.
   supervisors.append(results);
   card.append(top, summary, tags, supervisors, bottom);
   return card;
@@ -469,3 +447,13 @@ $("topic-filter").addEventListener("change", (event) => { state.topic = event.ta
 $("funding-filter").addEventListener("change", (event) => { state.funding = event.target.value; render(); });
 $("sort-select").addEventListener("change", (event) => { state.sort = event.target.value; render(); });
 loadData();
+
+function showLoginHelp(id, message) {
+  const node = $(id);
+  node.classList.add("error");
+  const link = document.createElement("a");
+  link.href = "#contact";
+  link.textContent = "Message the administrator";
+  node.replaceChildren(document.createTextNode(message + " Forgot your sign-in details? "), link,
+    document.createTextNode(" using the form below. Never include your password."));
+}
