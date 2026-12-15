@@ -13,10 +13,30 @@
         <span class="brand-mark" aria-hidden="true">I</span>
         <span>Irrigation PhD Finder</span>
       </a>
-      <span class="update-pill"><span class="pulse" aria-hidden="true"></span> Hourly scan</span>
+      <div class="header-actions">
+        <span class="update-pill"><span class="pulse" aria-hidden="true"></span> Hourly scan</span>
+        <button id="account-toggle" class="secondary-button" type="button" aria-expanded="false">Sign in / Register</button>
+        <button id="account-logout" class="secondary-button" type="button" hidden>Sign out</button>
+      </div>
     </header>
 
     <main>
+      <section id="account-panel" class="account-panel" aria-labelledby="account-title" hidden>
+        <h2 id="account-title">Sign in</h2>
+        <p>Create an account to view all positions. Guests can view two positions.</p>
+        <form id="account-form">
+          <label>Email <input id="account-email" type="email" autocomplete="email" maxlength="254" required /></label>
+          <label>Password <input id="account-password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required /></label>
+          <div id="account-challenge"></div>
+          <div class="account-actions">
+            <button id="account-submit" class="primary-button" type="submit">Sign in</button>
+            <button id="account-switch" class="text-button" type="button">Create an account</button>
+            <button id="account-close" class="text-button" type="button">Close</button>
+          </div>
+        </form>
+        <p class="account-help">Your email and a password hash are stored to manage your account. Email verification and password recovery are not available.</p>
+      </section>
+      <p id="account-status" class="account-status" role="status" aria-live="polite"></p>
       <section class="hero">
         <div class="hero-copy">
           <p class="eyebrow">A focused academic opportunity tracker</p>
@@ -154,5 +174,6 @@
     </footer>
     <script src="scan-config.js" defer></script>
     <script src="app.js" defer></script>
+    <script src="account.js" defer></script>
   </body>
 </html>

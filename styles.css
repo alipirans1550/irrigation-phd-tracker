@@ -171,3 +171,38 @@ footer span:first-child { color: var(--green); font-weight: 700; }
   .job-topline { align-items: flex-start; }
   .job-bottomline { flex-wrap: wrap; }
 }
+
+.header-actions, .account-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.account-panel {
+  max-width: 36rem;
+  margin: 1.25rem auto;
+  padding: 1.5rem;
+  border: 1px solid var(--border, #d3ded9);
+  border-radius: 1rem;
+  background: var(--surface, #fff);
+  color: var(--ink, #20342d);
+}
+.account-panel form, .account-panel label {
+  display: grid;
+  gap: .6rem;
+}
+.account-panel form { gap: 1rem; }
+.account-panel input {
+  width: 100%;
+  padding: .7rem;
+  border: 1px solid #b8c8c0;
+  border-radius: .5rem;
+  font: inherit;
+}
+.account-help, .account-status { font-size: .9rem; }
+.account-status { margin: .75rem 0; }
+.account-status.error { color: #a12626; }
+[hidden] { display: none !important; }
+@media (max-width: 600px) {
+  .header-actions .update-pill { display: none; }
+}
