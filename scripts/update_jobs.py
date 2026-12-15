@@ -1444,6 +1444,13 @@ VERIFIED_PROJECTS = [
     ("fully funded ms phd research assistantships in ai and remote sensing for water resources",
      "https://www.egu.eu/jobs/8881/fully-funded-msphd-research-assistantships-in-ai-and-remote-sensing-for-water-resources/",
      [("Walter McDonald", "Marquette University")]),
+    ("response of amazonian freshwaters to drought tipping points and ecosystem resilience", "",
+     [("M de Novaes Nascimento", "University of Southampton"), ("Z Thomas", "University of Southampton"),
+      ("PG Langdon", "University of Southampton"), ("G Inglis", "University of Southampton")]),
+    ("assessment and physical understanding of multi year droughts in a changing climate", "",
+     [("Emanuele Bevacqua", "Helmholtz Centre for Environmental Research")]),
+    ("phd scholarship in high resolution soil moisture nowcasting", "",
+     [("Thomas Bishop", "University of Sydney")]),
     ("microbial engineering of vineyard soils", "",
      [("Mayreli Ortiz", "Universitat Rovira i Virgili"), ("Antoni Sánchez-Ortiz", "Universitat Rovira i Virgili"),
       ("Olivier Geffroy", "Universitat Rovira i Virgili")]),
@@ -1495,7 +1502,11 @@ def project_people(item, organization=""):
                 for marker in ("aalborg", "aau")
             ):
                 continue
-            confidence = "contact" if key.startswith("doctoral researcher in tree ecophysiology") else "listed"
+            confidence = "listed"
+            if key.startswith(("doctoral researcher in tree ecophysiology", "assessment and physical understanding of multi year droughts")):
+                confidence = "contact"
+            if key.startswith("phd scholarship in high resolution soil moisture nowcasting"):
+                confidence = "related"
             return [{"name": name, "confidence": confidence, "affiliation": org,
                      "links": {"Official project": official or item.url}} for name, org in names]
     entry = PROJECT_SUPERVISORS.get(title)
