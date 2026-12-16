@@ -1,5 +1,7 @@
 const API_VERSION = "2022-11-28";
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const SITE_COLOR_IDS = new Set(["mist", "linen", "sky", "meadow", "lilac", "blush", "sand", "mint", "lagoon", "pearl", "butter", "apricot", "glacier", "pistachio", "petal", "aqua", "stone", "citrus", "bluebell", "clay"]);
+const SITE_PATTERN_IDS = new Set(["grid", "dots", "diagonal", "crosshatch", "rings", "waves", "vertical", "horizontal", "woven", "confetti", "contours", "diamonds", "checker", "sunburst", "hex", "arches", "speckle", "triangles", "cross", "leaf"]);
 
 function responseJson(payload, status, origin) {
   const headers = {
@@ -565,7 +567,9 @@ async function handleAccess(request, env) {
     }
     if (!fullAccess) data.jobs = data.jobs.slice(0, 2);
     const settings = await env.DB.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
-    const profiles = settings ? (JSON.parse(settings.config).professors || []) : [];
+    const savedConfig = settings ? JSON.parse(settings.config) : null;
+    const profiles = savedConfig?.professors || [];
+    const siteAppearance = savedConfig?.siteAppearance || null;
     for (const job of data.jobs) {
       const people = profiles.filter(p => p.jobUrl === job.url).map(p => {
         const links = {};
@@ -576,7 +580,7 @@ async function handleAccess(request, env) {
       });
       if (people.length) job.professors = people;
     }
-    return reply({ ...data, ...(sourceCounts ? { sourceCounts } : {}), authenticated: !!session, fullAccess, expiresAt: session?.email === ADMIN_ID ? null : expires }, 200, origin);
+    return reply({ ...data, ...(sourceCounts ? { sourceCounts } : {}), siteAppearance, authenticated: !!session, fullAccess, expiresAt: session?.email === ADMIN_ID ? null : expires }, 200, origin);
   }
   if (path.startsWith("/api/admin/") || path === "/api/contact")
     return handleAdminOrContact(request, env, origin);
@@ -683,7 +687,7 @@ async function handleAdminOrContact(request, env, origin) {
   if (request.method !== "POST" || !request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json"))
     return reply({ message: "JSON POST required." }, 405, origin);
   let body;
-  try { body = await readJson(request, path === "/api/admin/config" ? 65536 : 8192); } catch { return reply({ message: "Invalid request." }, 400, origin); }
+  try { body = await readJson(request, ["/api/admin/config", "/api/admin/appearance"].includes(path) ? 65536 : 8192); } catch { return reply({ message: "Invalid request." }, 400, origin); }
   if (path === "/api/contact") {
     if (!env.CONTACT_EMAIL || !env.CONTACT_TO) return reply({ message: "Message delivery is not configured yet." }, 503, origin);
     if (!await allowAuthAttempt(request, db, env, "contact", 5)) return reply({ message: "Too many attempts. Try again later." }, 429, origin);
@@ -722,6 +726,21 @@ async function handleAdminOrContact(request, env, origin) {
     return reply({ ok: true, admin: true }, 200, origin, await newSession(db, ADMIN_ID, ADMIN_SESSION_SECONDS));
   }
   if (!isAdmin) return reply({ message: "Administrator sign-in required." }, 401, origin);
+  if (path === "/api/admin/appearance") {
+    const appearance = body.siteAppearance;
+    if (!appearance || !(appearance.color === "default" || SITE_COLOR_IDS.has(appearance.color)) ||
+        !(appearance.pattern === "default" || SITE_PATTERN_IDS.has(appearance.pattern)))
+      return reply({ message: "Choose a valid background color and pattern." }, 400, origin);
+    const row = await db.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
+    let config = row ? JSON.parse(row.config) : body.initialConfig;
+    if (!config || !Array.isArray(config.sources) || config.sources.length > 150 ||
+        !Array.isArray(config.keywords) || config.keywords.length > 100)
+      config = { sources: [], keywords: [], sourcePackVersion: 4 };
+    config.siteAppearance = appearance;
+    await db.prepare("INSERT INTO scanner_settings (id, config) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET config = excluded.config")
+      .bind(JSON.stringify(config)).run();
+    return reply({ ok: true, siteAppearance: appearance }, 200, origin);
+  }
   if (path === "/api/admin/config") {
     const config = body.config;
     if (!config || !Array.isArray(config.sources) || config.sources.length > 150 ||

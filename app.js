@@ -6,6 +6,82 @@ const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "
 
 const $ = (id) => document.getElementById(id);
 
+const SITE_COLORS = [
+  { id: "mist", label: "Misty sage", value: "#f1f5f0" },
+  { id: "linen", label: "Warm linen", value: "#faf5eb" },
+  { id: "sky", label: "Morning sky", value: "#eff6fb" },
+  { id: "meadow", label: "Meadow", value: "#edf5e9" },
+  { id: "lilac", label: "Soft lilac", value: "#f4f1fa" },
+  { id: "blush", label: "Rose blush", value: "#fbf1f1" },
+  { id: "sand", label: "Pale sand", value: "#f7f1e7" },
+  { id: "mint", label: "Fresh mint", value: "#eaf5ef" },
+  { id: "lagoon", label: "Lagoon mist", value: "#eaf5f6" },
+  { id: "pearl", label: "Warm pearl", value: "#f4f3ef" },
+  { id: "butter", label: "Buttercream", value: "#fbf8e9" },
+  { id: "apricot", label: "Apricot haze", value: "#fbf2e9" },
+  { id: "glacier", label: "Glacier", value: "#eef4f7" },
+  { id: "pistachio", label: "Pistachio", value: "#f1f5e6" },
+  { id: "petal", label: "Petal", value: "#f8f0f5" },
+  { id: "aqua", label: "Aqua glass", value: "#eaf4f3" },
+  { id: "stone", label: "Quiet stone", value: "#f1f2f0" },
+  { id: "citrus", label: "Citrus cream", value: "#f7f7e9" },
+  { id: "bluebell", label: "Bluebell", value: "#f0f2f9" },
+  { id: "clay", label: "Pale clay", value: "#f7f0ec" },
+];
+const SITE_PATTERNS = [
+  { id: "grid", label: "Fine grid", image: "linear-gradient(rgba(24,60,45,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(24,60,45,.045) 1px, transparent 1px)", size: "28px 28px, 28px 28px" },
+  { id: "dots", label: "Soft dots", image: "radial-gradient(rgba(24,60,45,.09) 1.2px, transparent 1.4px)", size: "22px 22px" },
+  { id: "diagonal", label: "Diagonal", image: "repeating-linear-gradient(135deg, rgba(24,60,45,.035) 0 1px, transparent 1px 12px)", size: "auto" },
+  { id: "crosshatch", label: "Crosshatch", image: "repeating-linear-gradient(45deg, rgba(24,60,45,.025) 0 1px, transparent 1px 13px), repeating-linear-gradient(-45deg, rgba(24,60,45,.025) 0 1px, transparent 1px 13px)", size: "auto, auto" },
+  { id: "rings", label: "Soft rings", image: "repeating-radial-gradient(circle at 50% 50%, rgba(24,60,45,.04) 0 1px, transparent 1px 18px)", size: "64px 64px" },
+  { id: "waves", label: "Water waves", image: "radial-gradient(ellipse at 50% 100%, transparent 58%, rgba(24,60,45,.055) 59% 60%, transparent 61%)", size: "44px 24px" },
+  { id: "vertical", label: "Vertical lines", image: "repeating-linear-gradient(90deg, rgba(24,60,45,.035) 0 1px, transparent 1px 16px)", size: "auto" },
+  { id: "horizontal", label: "Horizontal lines", image: "repeating-linear-gradient(0deg, rgba(24,60,45,.035) 0 1px, transparent 1px 16px)", size: "auto" },
+  { id: "woven", label: "Woven", image: "linear-gradient(90deg, rgba(24,60,45,.035) 1px, transparent 1px), linear-gradient(rgba(24,60,45,.035) 1px, transparent 1px)", size: "8px 8px, 8px 8px" },
+  { id: "confetti", label: "Tiny confetti", image: "radial-gradient(circle, rgba(36,92,69,.055) 1px, transparent 1.5px), radial-gradient(circle, rgba(36,92,69,.04) 1px, transparent 1.5px)", size: "29px 29px, 41px 41px" },
+  { id: "contours", label: "Contours", image: "repeating-radial-gradient(ellipse at 20% 30%, transparent 0 13px, rgba(24,60,45,.04) 14px 15px, transparent 16px 27px)", size: "110px 82px" },
+  { id: "diamonds", label: "Diamonds", image: "linear-gradient(45deg, rgba(24,60,45,.035) 25%, transparent 25%, transparent 75%, rgba(24,60,45,.035) 75%), linear-gradient(-45deg, rgba(24,60,45,.035) 25%, transparent 25%, transparent 75%, rgba(24,60,45,.035) 75%)", size: "24px 24px, 24px 24px" },
+  { id: "checker", label: "Soft checker", image: "linear-gradient(45deg, rgba(24,60,45,.025) 25%, transparent 25%, transparent 75%, rgba(24,60,45,.025) 75%), linear-gradient(45deg, rgba(24,60,45,.025) 25%, transparent 25%, transparent 75%, rgba(24,60,45,.025) 75%)", size: "28px 28px, 28px 28px", position: "0 0, 14px 14px" },
+  { id: "sunburst", label: "Sunburst", image: "conic-gradient(from 10deg at 50% 50%, rgba(24,60,45,.035) 0 2deg, transparent 2deg 30deg)", size: "72px 72px" },
+  { id: "hex", label: "Hexagon", image: "linear-gradient(30deg, rgba(24,60,45,.035) 12%, transparent 12.5%, transparent 87%, rgba(24,60,45,.035) 87.5%, rgba(24,60,45,.035)), linear-gradient(150deg, rgba(24,60,45,.035) 12%, transparent 12.5%, transparent 87%, rgba(24,60,45,.035) 87.5%, rgba(24,60,45,.035))", size: "34px 58px, 34px 58px" },
+  { id: "arches", label: "Arches", image: "radial-gradient(ellipse at 50% 100%, transparent 54%, rgba(24,60,45,.045) 55% 56%, transparent 57% 100%)", size: "42px 25px" },
+  { id: "speckle", label: "Open dots", image: "radial-gradient(circle, transparent 0 3px, rgba(24,60,45,.045) 3.5px 4px, transparent 4.5px)", size: "27px 27px" },
+  { id: "triangles", label: "Triangles", image: "linear-gradient(135deg, rgba(24,60,45,.035) 25%, transparent 25%), linear-gradient(225deg, rgba(24,60,45,.035) 25%, transparent 25%)", size: "30px 30px, 30px 30px" },
+  { id: "cross", label: "Cross dots", image: "radial-gradient(circle, rgba(24,60,45,.07) 1px, transparent 1.5px), radial-gradient(circle, rgba(24,60,45,.07) 1px, transparent 1.5px)", size: "24px 24px, 24px 24px", position: "0 0, 12px 12px" },
+  { id: "leaf", label: "Leaf motifs", image: "radial-gradient(ellipse at 50% 50%, rgba(24,60,45,.04) 0 2px, transparent 3px), radial-gradient(ellipse at 0 0, transparent 57%, rgba(24,60,45,.035) 58% 59%, transparent 60%)", size: "34px 34px, 34px 34px" },
+];
+const APPEARANCE_IDS = {
+  colors: new Set(SITE_COLORS.map(item => item.id)),
+  patterns: new Set(SITE_PATTERNS.map(item => item.id)),
+};
+function normalizeSiteAppearance(value) {
+  return {
+    color: value?.color === "default" || APPEARANCE_IDS.colors.has(value?.color) ? value.color : "default",
+    pattern: value?.pattern === "default" || APPEARANCE_IDS.patterns.has(value?.pattern) ? value.pattern : "default",
+  };
+}
+function applySiteAppearance(value) {
+  const appearance = normalizeSiteAppearance(value);
+  const color = SITE_COLORS.find(item => item.id === appearance.color);
+  const pattern = SITE_PATTERNS.find(item => item.id === appearance.pattern);
+  if (color) document.body.style.backgroundColor = color.value;
+  else document.body.style.removeProperty("background-color");
+  if (pattern) {
+    document.body.style.backgroundImage = pattern.image;
+    document.body.style.backgroundSize = pattern.size;
+    document.body.style.backgroundRepeat = "repeat";
+    document.body.style.backgroundPosition = pattern.position || "0 0";
+  } else {
+    document.body.style.removeProperty("background-image");
+    document.body.style.removeProperty("background-size");
+    document.body.style.removeProperty("background-repeat");
+    document.body.style.removeProperty("background-position");
+  }
+  window.irrig8SiteAppearance = appearance;
+  return appearance;
+}
+window.irrig8Appearance = { colors: SITE_COLORS, patterns: SITE_PATTERNS, normalize: normalizeSiteAppearance, apply: applySiteAppearance };
+
 const COUNTRY_CODE_BY_NAME = new Map(Object.entries({"aruba":"AW","afghanistan":"AF","islamic republic of afghanistan":"AF","angola":"AO","republic of angola":"AO","anguilla":"AI","aland islands":"AX","albania":"AL","republic of albania":"AL","andorra":"AD","principality of andorra":"AD","united arab emirates":"AE","argentina":"AR","argentine republic":"AR","armenia":"AM","republic of armenia":"AM","american samoa":"AS","antarctica":"AQ","french southern territories":"TF","antigua and barbuda":"AG","australia":"AU","austria":"AT","republic of austria":"AT","azerbaijan":"AZ","republic of azerbaijan":"AZ","burundi":"BI","republic of burundi":"BI","belgium":"BE","kingdom of belgium":"BE","benin":"BJ","republic of benin":"BJ","bonaire sint eustatius and saba":"BQ","burkina faso":"BF","bangladesh":"BD","people s republic of bangladesh":"BD","bulgaria":"BG","republic of bulgaria":"BG","bahrain":"BH","kingdom of bahrain":"BH","bahamas":"BS","commonwealth of the bahamas":"BS","bosnia and herzegovina":"BA","republic of bosnia and herzegovina":"BA","saint barthelemy":"BL","belarus":"BY","republic of belarus":"BY","belize":"BZ","bermuda":"BM","bolivia plurinational state of":"BO","bolivia":"BO","plurinational state of bolivia":"BO","brazil":"BR","federative republic of brazil":"BR","barbados":"BB","brunei darussalam":"BN","bhutan":"BT","kingdom of bhutan":"BT","bouvet island":"BV","botswana":"BW","republic of botswana":"BW","central african republic":"CF","canada":"CA","cocos keeling islands":"CC","switzerland":"CH","swiss confederation":"CH","chile":"CL","republic of chile":"CL","china":"CN","people s republic of china":"CN","cote d ivoire":"CI","republic of cote d ivoire":"CI","cameroon":"CM","republic of cameroon":"CM","congo the democratic republic of the":"CD","congo":"CG","republic of the congo":"CG","cook islands":"CK","colombia":"CO","republic of colombia":"CO","comoros":"KM","union of the comoros":"KM","cabo verde":"CV","republic of cabo verde":"CV","costa rica":"CR","republic of costa rica":"CR","cuba":"CU","republic of cuba":"CU","curacao":"CW","christmas island":"CX","cayman islands":"KY","cyprus":"CY","republic of cyprus":"CY","czechia":"CZ","czech republic":"CZ","germany":"DE","federal republic of germany":"DE","djibouti":"DJ","republic of djibouti":"DJ","dominica":"DM","commonwealth of dominica":"DM","denmark":"DK","kingdom of denmark":"DK","dominican republic":"DO","algeria":"DZ","people s democratic republic of algeria":"DZ","ecuador":"EC","republic of ecuador":"EC","egypt":"EG","arab republic of egypt":"EG","eritrea":"ER","the state of eritrea":"ER","western sahara":"EH","spain":"ES","kingdom of spain":"ES","estonia":"EE","republic of estonia":"EE","ethiopia":"ET","federal democratic republic of ethiopia":"ET","finland":"FI","republic of finland":"FI","fiji":"FJ","republic of fiji":"FJ","falkland islands malvinas":"FK","france":"FR","french republic":"FR","faroe islands":"FO","micronesia federated states of":"FM","federated states of micronesia":"FM","gabon":"GA","gabonese republic":"GA","united kingdom":"GB","united kingdom of great britain and northern ireland":"GB","georgia":"GE","guernsey":"GG","ghana":"GH","republic of ghana":"GH","gibraltar":"GI","guinea":"GN","republic of guinea":"GN","guadeloupe":"GP","gambia":"GM","republic of the gambia":"GM","guinea bissau":"GW","republic of guinea bissau":"GW","equatorial guinea":"GQ","republic of equatorial guinea":"GQ","greece":"GR","hellenic republic":"GR","grenada":"GD","greenland":"GL","guatemala":"GT","republic of guatemala":"GT","french guiana":"GF","guam":"GU","guyana":"GY","republic of guyana":"GY","hong kong":"HK","hong kong special administrative region of china":"HK","heard island and mcdonald islands":"HM","honduras":"HN","republic of honduras":"HN","croatia":"HR","republic of croatia":"HR","haiti":"HT","republic of haiti":"HT","hungary":"HU","indonesia":"ID","republic of indonesia":"ID","isle of man":"IM","india":"IN","republic of india":"IN","british indian ocean territory":"IO","ireland":"IE","iran islamic republic of":"IR","iran":"IR","islamic republic of iran":"IR","iraq":"IQ","republic of iraq":"IQ","iceland":"IS","republic of iceland":"IS","israel":"IL","state of israel":"IL","italy":"IT","italian republic":"IT","jamaica":"JM","jersey":"JE","jordan":"JO","hashemite kingdom of jordan":"JO","japan":"JP","kazakhstan":"KZ","republic of kazakhstan":"KZ","kenya":"KE","republic of kenya":"KE","kyrgyzstan":"KG","kyrgyz republic":"KG","cambodia":"KH","kingdom of cambodia":"KH","kiribati":"KI","republic of kiribati":"KI","saint kitts and nevis":"KN","korea republic of":"KR","south korea":"KR","kuwait":"KW","state of kuwait":"KW","lao people s democratic republic":"LA","laos":"LA","lebanon":"LB","lebanese republic":"LB","liberia":"LR","republic of liberia":"LR","libya":"LY","saint lucia":"LC","liechtenstein":"LI","principality of liechtenstein":"LI","sri lanka":"LK","democratic socialist republic of sri lanka":"LK","lesotho":"LS","kingdom of lesotho":"LS","lithuania":"LT","republic of lithuania":"LT","luxembourg":"LU","grand duchy of luxembourg":"LU","latvia":"LV","republic of latvia":"LV","macao":"MO","macao special administrative region of china":"MO","saint martin french part":"MF","morocco":"MA","kingdom of morocco":"MA","monaco":"MC","principality of monaco":"MC","moldova republic of":"MD","moldova":"MD","republic of moldova":"MD","madagascar":"MG","republic of madagascar":"MG","maldives":"MV","republic of maldives":"MV","mexico":"MX","united mexican states":"MX","marshall islands":"MH","republic of the marshall islands":"MH","north macedonia":"MK","republic of north macedonia":"MK","mali":"ML","republic of mali":"ML","malta":"MT","republic of malta":"MT","myanmar":"MM","republic of myanmar":"MM","montenegro":"ME","mongolia":"MN","northern mariana islands":"MP","commonwealth of the northern mariana islands":"MP","mozambique":"MZ","republic of mozambique":"MZ","mauritania":"MR","islamic republic of mauritania":"MR","montserrat":"MS","martinique":"MQ","mauritius":"MU","republic of mauritius":"MU","malawi":"MW","republic of malawi":"MW","malaysia":"MY","mayotte":"YT","namibia":"NA","republic of namibia":"NA","new caledonia":"NC","niger":"NE","republic of the niger":"NE","norfolk island":"NF","nigeria":"NG","federal republic of nigeria":"NG","nicaragua":"NI","republic of nicaragua":"NI","niue":"NU","netherlands":"NL","kingdom of the netherlands":"NL","norway":"NO","kingdom of norway":"NO","nepal":"NP","federal democratic republic of nepal":"NP","nauru":"NR","republic of nauru":"NR","new zealand":"NZ","oman":"OM","sultanate of oman":"OM","pakistan":"PK","islamic republic of pakistan":"PK","panama":"PA","republic of panama":"PA","pitcairn":"PN","peru":"PE","republic of peru":"PE","philippines":"PH","republic of the philippines":"PH","palau":"PW","republic of palau":"PW","papua new guinea":"PG","independent state of papua new guinea":"PG","poland":"PL","republic of poland":"PL","puerto rico":"PR","korea democratic people s republic of":"KP","north korea":"KP","democratic people s republic of korea":"KP","portugal":"PT","portuguese republic":"PT","paraguay":"PY","republic of paraguay":"PY","palestine state of":"PS","the state of palestine":"PS","french polynesia":"PF","qatar":"QA","state of qatar":"QA","reunion":"RE","romania":"RO","russian federation":"RU","rwanda":"RW","rwandese republic":"RW","saudi arabia":"SA","kingdom of saudi arabia":"SA","sudan":"SD","republic of the sudan":"SD","senegal":"SN","republic of senegal":"SN","singapore":"SG","republic of singapore":"SG","south georgia and the south sandwich islands":"GS","saint helena ascension and tristan da cunha":"SH","svalbard and jan mayen":"SJ","solomon islands":"SB","sierra leone":"SL","republic of sierra leone":"SL","el salvador":"SV","republic of el salvador":"SV","san marino":"SM","republic of san marino":"SM","somalia":"SO","federal republic of somalia":"SO","saint pierre and miquelon":"PM","serbia":"RS","republic of serbia":"RS","south sudan":"SS","republic of south sudan":"SS","sao tome and principe":"ST","democratic republic of sao tome and principe":"ST","suriname":"SR","republic of suriname":"SR","slovakia":"SK","slovak republic":"SK","slovenia":"SI","republic of slovenia":"SI","sweden":"SE","kingdom of sweden":"SE","eswatini":"SZ","kingdom of eswatini":"SZ","sint maarten dutch part":"SX","seychelles":"SC","republic of seychelles":"SC","syrian arab republic":"SY","syria":"SY","turks and caicos islands":"TC","chad":"TD","republic of chad":"TD","togo":"TG","togolese republic":"TG","thailand":"TH","kingdom of thailand":"TH","tajikistan":"TJ","republic of tajikistan":"TJ","tokelau":"TK","turkmenistan":"TM","timor leste":"TL","democratic republic of timor leste":"TL","tonga":"TO","kingdom of tonga":"TO","trinidad and tobago":"TT","republic of trinidad and tobago":"TT","tunisia":"TN","republic of tunisia":"TN","turkiye":"TR","republic of turkiye":"TR","tuvalu":"TV","taiwan province of china":"TW","taiwan":"TW","tanzania united republic of":"TZ","tanzania":"TZ","united republic of tanzania":"TZ","uganda":"UG","republic of uganda":"UG","ukraine":"UA","united states minor outlying islands":"UM","uruguay":"UY","eastern republic of uruguay":"UY","united states":"US","united states of america":"US","uzbekistan":"UZ","republic of uzbekistan":"UZ","holy see vatican city state":"VA","saint vincent and the grenadines":"VC","venezuela bolivarian republic of":"VE","venezuela":"VE","bolivarian republic of venezuela":"VE","virgin islands british":"VG","british virgin islands":"VG","virgin islands u s":"VI","virgin islands of the united states":"VI","viet nam":"VN","vietnam":"VN","socialist republic of viet nam":"VN","vanuatu":"VU","republic of vanuatu":"VU","wallis and futuna":"WF","samoa":"WS","independent state of samoa":"WS","yemen":"YE","republic of yemen":"YE","south africa":"ZA","republic of south africa":"ZA","zambia":"ZM","republic of zambia":"ZM","zimbabwe":"ZW","republic of zimbabwe":"ZW","uk":"GB","u k":"GB","great britain":"GB","britain":"GB","u k of great britain":"GB","usa":"US","u s a":"US","us":"US","u s":"US","republic of korea":"KR","dpr korea":"KP","russia":"RU","brunei":"BN","cape verde":"CV","ivory coast":"CI","swaziland":"SZ","macedonia":"MK","micronesia":"FM","palestine":"PS","turkey":"TR","vatican city":"VA","kosovo":"XK"}));
 function countryFlag(value) {
   const code = COUNTRY_CODE_BY_NAME.get(searchable(countryName(value)));
@@ -317,6 +393,7 @@ async function loadData() {
       const response = await fetch("https://scan.irrig8.ir/api/jobs", { credentials: "include", cache: "no-store" });
       if (!response.ok) throw new Error("Private listing service unavailable");
       data = await response.json();
+      applySiteAppearance(data.siteAppearance);
       privateServiceAvailable = true;
     } catch {
       const response = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
@@ -565,6 +642,23 @@ function updateMatchRange(changed) {
 $("match-min").addEventListener("input", () => updateMatchRange("min"));
 $("match-max").addEventListener("input", () => updateMatchRange("max"));
 loadData();
+
+function setupWelcomePanel() {
+  const dialog = $("welcome-dialog");
+  const close = () => { if (dialog.open) dialog.close(); };
+  $("welcome-close").addEventListener("click", close);
+  $("welcome-explore").addEventListener("click", () => {
+    close();
+    $("positions").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  dialog.addEventListener("click", event => { if (event.target === dialog) close(); });
+  try {
+    if (sessionStorage.getItem("irrig8-welcome-shown-v1")) return;
+    sessionStorage.setItem("irrig8-welcome-shown-v1", "1");
+    window.setTimeout(() => { if (!dialog.open) dialog.showModal(); }, 320);
+  } catch { window.setTimeout(() => { if (!dialog.open) dialog.showModal(); }, 320); }
+}
+setupWelcomePanel();
 
 function showLoginHelp(id, message) {
   const node = $(id);

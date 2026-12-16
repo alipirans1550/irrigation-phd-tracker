@@ -5,6 +5,7 @@
     "drought", "heat stress", "crop water", "soil moisture", "water productivity",
     "agrohydrology", "rainfed agriculture", "water use efficiency"];
   let admin = false, selectedEmail = "", sources = [], keywords = [], configLoaded = false;
+  let configExtras = {}, siteAppearance = { color: "default", pattern: "default" };
   async function request(path, data) {
     const res = await fetch(api + path, {
       method: data === undefined ? "GET" : "POST", credentials: "include", cache: "no-store",
@@ -26,6 +27,7 @@
     el("settings-toggle").hidden = !admin;
     el("admin-panel").hidden = !admin;
     el("source-manager").hidden = !admin;
+    el("site-appearance-section").hidden = !admin;
     if (!admin && el("admin-settings-panel").open) el("admin-settings-panel").close();
     el("manual-scan").hidden = !admin;
     el("manual-scan-status").hidden = !admin;
@@ -35,6 +37,10 @@
       if (!configLoaded) loadConfig();
     } else {
       configLoaded = false;
+      configExtras = {};
+      siteAppearance = window.irrig8Appearance.normalize(window.irrig8SiteAppearance);
+      window.irrig8Appearance.apply(siteAppearance);
+      renderAppearanceOptions();
       sources = [];
       el("admin-users").replaceChildren();
       el("scanner-sources").replaceChildren();
@@ -260,6 +266,11 @@
         config.sources.push(...defaults.filter(source => source.pack_version === 4 && !existing.has(source.url)));
         config.sourcePackVersion = 4;
       }
+      siteAppearance = window.irrig8Appearance.normalize(config.siteAppearance);
+      configExtras = { ...config, siteAppearance };
+      window.irrig8SiteAppearance = siteAppearance;
+      window.irrig8Appearance.apply(siteAppearance);
+      renderAppearanceOptions();
       sources = []; el("scanner-sources").replaceChildren();
       for (const source of config.sources) sourceRow(source);
       keywords = [...(version ? config.keywords || [] : config.keywords?.length ? config.keywords : defaultKeywords)]; renderKeywords();
@@ -293,16 +304,82 @@
     if (!setButtonBusy(submit, true, "Saving…")) return;
     try {
     if (!configLoaded) return;
-    const config = {
-      sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
-      keywords, sourcePackVersion: 4,
-    };
+    const config = buildScannerConfig();
     try {
       const result = await request("/admin/config", { config });
       status("scanner-status", result.queued ? "Saved and scan queued." : "Saved, but the scan could not be queued. Try Manual scan.", !result.queued);
     }
     catch (e) { status("scanner-status", e.message, true); }
     } finally { setButtonBusy(submit, false); }
+  });
+  function buildScannerConfig() {
+    return {
+      ...configExtras,
+      sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
+      keywords, sourcePackVersion: 4, siteAppearance,
+    };
+  }
+  function renderAppearanceOptions() {
+    const colorOptions = el("site-color-options"), patternOptions = el("site-pattern-options");
+    if (!colorOptions || !patternOptions || !window.irrig8Appearance) return;
+    colorOptions.replaceChildren();
+    const defaultColor = document.createElement("button");
+    defaultColor.type = "button"; defaultColor.className = "appearance-choice default-choice";
+    defaultColor.setAttribute("aria-pressed", String(siteAppearance.color === "default"));
+    defaultColor.innerHTML = '<span class="appearance-swatch default-swatch" aria-hidden="true"></span><span>Default</span>';
+    defaultColor.addEventListener("click", () => setAppearance({ ...siteAppearance, color: "default" }));
+    colorOptions.append(defaultColor);
+    for (const color of window.irrig8Appearance.colors) {
+      const option = document.createElement("button");
+      option.type = "button"; option.className = "appearance-choice";
+      option.setAttribute("aria-label", color.label); option.setAttribute("aria-pressed", String(siteAppearance.color === color.id));
+      const swatch = document.createElement("span"); swatch.className = "appearance-swatch"; swatch.style.backgroundColor = color.value;
+      const label = document.createElement("span"); label.textContent = color.label;
+      option.append(swatch, label);
+      option.addEventListener("click", () => setAppearance({ ...siteAppearance, color: color.id }));
+      colorOptions.append(option);
+    }
+    patternOptions.replaceChildren();
+    const defaultPattern = document.createElement("button");
+    defaultPattern.type = "button"; defaultPattern.className = "appearance-pattern-choice";
+    defaultPattern.setAttribute("aria-pressed", String(siteAppearance.pattern === "default"));
+    defaultPattern.innerHTML = '<span class="appearance-pattern-preview" aria-hidden="true"></span><span>Default</span>';
+    defaultPattern.addEventListener("click", () => setAppearance({ ...siteAppearance, pattern: "default" }));
+    patternOptions.append(defaultPattern);
+    for (const pattern of window.irrig8Appearance.patterns) {
+      const option = document.createElement("button");
+      option.type = "button"; option.className = "appearance-pattern-choice";
+      option.setAttribute("aria-label", pattern.label); option.setAttribute("aria-pressed", String(siteAppearance.pattern === pattern.id));
+      const preview = document.createElement("span"); preview.className = "appearance-pattern-preview";
+      preview.style.backgroundImage = pattern.image; preview.style.backgroundSize = pattern.size;
+      preview.style.backgroundPosition = pattern.position || "center";
+      const label = document.createElement("span"); label.textContent = pattern.label;
+      option.append(preview, label);
+      option.addEventListener("click", () => setAppearance({ ...siteAppearance, pattern: pattern.id }));
+      patternOptions.append(option);
+    }
+  }
+  function setAppearance(value) {
+    siteAppearance = window.irrig8Appearance.normalize(value);
+    window.irrig8Appearance.apply(siteAppearance);
+    renderAppearanceOptions();
+    status("site-appearance-status", "Preview updated. Save background to apply it for everyone.");
+  }
+  el("site-appearance-default").addEventListener("click", () => setAppearance({ color: "default", pattern: "default" }));
+  el("site-appearance-save").addEventListener("click", async event => {
+    if (!configLoaded) { status("site-appearance-status", "Settings are still loading. Try again in a moment.", true); return; }
+    const button = event.currentTarget;
+    if (!setButtonBusy(button, true, "Saving…")) return;
+    try {
+      const result = await request("/admin/appearance", { siteAppearance, initialConfig: buildScannerConfig() });
+      siteAppearance = window.irrig8Appearance.normalize(result.siteAppearance);
+      configExtras.siteAppearance = siteAppearance;
+      window.irrig8SiteAppearance = siteAppearance;
+      window.irrig8Appearance.apply(siteAppearance);
+      renderAppearanceOptions();
+      status("site-appearance-status", "Background saved for all visitors.");
+    } catch (e) { status("site-appearance-status", e.message, true); }
+    finally { setButtonBusy(button, false); }
   });
   el("contact-form").addEventListener("focusin", () => {
     contactChallenge.warm().catch(() => status("contact-status", "Security check unavailable.", true));

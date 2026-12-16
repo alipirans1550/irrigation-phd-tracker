@@ -6,7 +6,7 @@
     <meta name="description" content="A focused tracker for PhD positions in agricultural irrigation, water management, and crop stress." />
     <title>Irrig8 · PhD Finder</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg?v=4" />
-    <link rel="stylesheet" href="styles.css?v=16" />
+    <link rel="stylesheet" href="styles.css?v=17" />
   </head>
   <body>
     <header class="topbar">
@@ -72,7 +72,25 @@
         <p class="eyebrow">Administrator</p>
         <h2 id="settings-title">Settings</h2>
         <p class="settings-intro">Manage accounts, scanning, and the sources used for new listings.</p>
-  <section id="admin-panel" class="admin-settings-section" aria-labelledby="admin-panel-title" hidden>
+        <section id="site-appearance-section" class="admin-settings-section" aria-labelledby="site-appearance-title" hidden>
+          <p class="eyebrow">Site appearance</p>
+          <h3 id="site-appearance-title">Background</h3>
+          <p>Choose a light color and a subtle pattern. The dark text on the page stays easy to read.</p>
+          <div class="appearance-field">
+            <h4>Background color</h4>
+            <div id="site-color-options" class="appearance-color-options" role="group" aria-label="Background color"></div>
+          </div>
+          <div class="appearance-field">
+            <h4>Background pattern</h4>
+            <div id="site-pattern-options" class="appearance-pattern-options" role="group" aria-label="Background pattern"></div>
+          </div>
+          <div class="appearance-actions">
+            <button id="site-appearance-default" class="secondary-button" type="button">Default appearance</button>
+            <button id="site-appearance-save" class="primary-button" type="button">Save background</button>
+          </div>
+          <p id="site-appearance-status" role="status" aria-live="polite"></p>
+        </section>
+        <section id="admin-panel" class="admin-settings-section" aria-labelledby="admin-panel-title" hidden>
           <p class="eyebrow">Administrator</p>
           <h2 id="admin-panel-title">Users and password</h2>
           <h3>Change admin password</h3>
@@ -95,7 +113,7 @@
           </form>
           <p id="admin-status" role="status" aria-live="polite"></p>
         </section>
-  <section id="source-manager" class="admin-settings-section" hidden>
+        <section id="source-manager" class="admin-settings-section" hidden>
           <p class="eyebrow">Scanner settings</p>
           <h2>Sources and keywords</h2>
           <p>Changes apply to the next scan.</p>
@@ -115,6 +133,21 @@
           </form>
           <p id="scanner-status" role="status" aria-live="polite"></p>
         </section>
+      </dialog>
+      <dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="welcome-title">
+        <button id="welcome-close" class="dialog-close welcome-close" type="button" aria-label="Close welcome panel">×</button>
+        <div class="welcome-art" aria-hidden="true">
+          <span class="welcome-orbit welcome-orbit-one"></span>
+          <span class="welcome-orbit welcome-orbit-two"></span>
+          <img class="welcome-logo" src="logo.svg?v=4" alt="" />
+          <span class="welcome-wordmark">Irrig8</span>
+        </div>
+        <div class="welcome-copy">
+          <p class="eyebrow">Welcome to Irrig8</p>
+          <h2 id="welcome-title">Your next research opportunity starts here.</h2>
+          <p>Explore PhD openings in irrigation, agricultural water, and crop responses to drought and heat.</p>
+          <button id="welcome-explore" class="primary-button" type="button">Explore positions <span aria-hidden="true">↗</span></button>
+        </div>
       </dialog>
       <p id="account-status" class="account-status" role="status" aria-live="polite"></p>
       <section class="hero">
@@ -243,8 +276,8 @@
       <span>Listings are collected automatically. Visit the original posting and verify details before contacting professors. The site is currently free; report issues through Contact.</span>
     </footer>
     <script src="scan-config.js?v=14" defer></script>
-    <script src="app.js?v=14" defer></script>
+    <script src="app.js?v=15" defer></script>
     <script src="account.js?v=14" defer></script>
-    <script src="admin.js?v=14" defer></script>
+    <script src="admin.js?v=15" defer></script>
   </body>
 </html>
