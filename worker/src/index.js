@@ -336,6 +336,20 @@ async function syncPublication(db) {
   }
 }
 
+function attachSavedResearchers(jobs, profiles) {
+  if (!Array.isArray(profiles) || !profiles.length) return jobs;
+  return jobs.map(job => {
+    const additions = profiles.filter(person => person?.jobUrl === job.url && person.name).map(person => {
+      const links = {};
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(person.email || "")) links.Email = "mailto:" + person.email;
+      for (const [field, label] of [["website", "Website"], ["university", "University"], ["linkedin", "LinkedIn"], ["scholar", "Scholar"]])
+        if (/^https:\/\//i.test(person[field] || "")) links[label] = person[field];
+      return { name: person.name, affiliation: job.organization || "", confidence: "listed", links };
+    });
+    return additions.length ? { ...job, professors: [...(Array.isArray(job.professors) ? job.professors : []), ...additions] } : job;
+  });
+}
+
 const FREE_SECONDS = 30 * 24 * 60 * 60;
 async function accessExpiry(db, session) {
   if (!session) return 0;
@@ -380,7 +394,7 @@ function researchMatches(items, job) {
         found.set(key, { name, affiliation: affiliation.slice(0, 200), links, score });
     }
   }
-  return [...found.values()].sort((a,b) => b.score - a.score).slice(0, 5)
+  return [...found.values()].sort((a,b) => b.score - a.score)
     .map(({ score, ...person }) => person);
 }
 function publicProfileLink(value) {
@@ -396,7 +410,7 @@ function publicProfileLink(value) {
   return null;
 }
 async function resolveSupervisorProfiles(job) {
-  const people = (job.professors || []).slice(0, 8);
+  const people = job.professors || [];
   const institution = [...new Set(researchWords(job.organization).filter(w => w.length >= 4 && !institutionStop.has(w)))];
   let complete = true;
   const resolved = await Promise.all(people.map(async person => {
@@ -469,7 +483,7 @@ function listedNames(line, url) {
     if (!/^(?:[A-ZÀ-Ž][\p{L}’'’-]*\s+){1,4}[A-ZÀ-Ž][\p{L}’'’-]*$/u.test(part)) continue;
     names.push({ name: part, confidence: "listed", links: { "Source offer": url } });
   }
-  return names.slice(0, 8);
+  return names;
 }
 async function discoverListedSupervisors(job) {
   const urls = [...new Set([job.original_url, job.url].map(publicListingUrl).filter(Boolean))];
@@ -528,6 +542,137 @@ async function findResearchers(request, env, origin) {
   return reply({ researchers: [] }, 200, origin);
 }
 
+async function findProfessors(request, env, origin) {
+  if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json"))
+    return reply({ message: "JSON required." }, 415, origin);
+  let body;
+  try { body = await readJson(request, 4096); }
+  catch { return reply({ message: "Invalid search request." }, 400, origin); }
+  if (!env.TURNSTILE_SECRET || !await allowAuthAttempt(request, env.DB, env, "professor_search", 20))
+    return reply({ message: "Research search is temporarily limited. Try again later." }, 429, origin);
+  if (!await verifyAccountChallenge(body.turnstileToken, request, env, "professor_search"))
+    return reply({ message: "The security check failed. Please try again." }, 403, origin);
+
+  const session = await currentSession(request, env.DB);
+  const full = await accessExpiry(env.DB, session) > Math.floor(Date.now() / 1000);
+  const data = await syncPublication(env.DB);
+  const settings = await env.DB.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
+  const savedProfiles = settings ? JSON.parse(settings.config).professors || [] : [];
+  const jobs = attachSavedResearchers(full ? data.jobs : data.jobs.slice(0, 2), savedProfiles);
+  const found = new Map();
+  const acceptedLinks = new Set(["University", "Institution", "Website", "ORCID", "LinkedIn", "Scholar", "Publication", "Related publication", "Source offer", "Official project", "Official call"]);
+  for (const job of jobs) {
+    for (const person of Array.isArray(job.professors) ? job.professors : []) {
+      const name = String(person?.name || "").trim().slice(0, 150);
+      if (!name) continue;
+      const affiliation = String(person.affiliation || job.organization || "").trim().slice(0, 240);
+      const key = [researchWords(name).join(" "), researchWords(affiliation).join(" ")].join("|");
+      if (!key || key === "|") continue;
+      let record = found.get(key);
+      if (!record) {
+        record = { name, affiliation, role: String(person.title || person.role || "").trim().slice(0, 100),
+          confidence: person.confidence || "listed", links: {}, topics: [], opportunities: [], matchPercent: 20,
+          photoUrl: publicListingUrl(person.photo_url || person.image_url || "") || "" };
+        found.set(key, record);
+      }
+      if (record.confidence !== "listed" && person.confidence === "listed") record.confidence = "listed";
+      if (!record.role && (person.title || person.role)) record.role = String(person.title || person.role).slice(0, 100);
+      for (const [label, value] of Object.entries(person.links || {})) {
+        if (!acceptedLinks.has(label) || typeof value !== "string" || !/^https:\/\//i.test(value)) continue;
+        if (!record.links[label]) record.links[label] = value.slice(0, 1000);
+      }
+      for (const topic of [...(job.topics || []), ...(job.matched || [])]) {
+        const value = String(topic || "").trim().slice(0, 80);
+        if (value && !record.topics.includes(value)) record.topics.push(value);
+      }
+      const score = Number(job.score || 0);
+      const match = Number(job.match_percent) || Math.min(100, Math.max(20, 20 + score * 15 + Math.min(20, (job.topics || []).length * 5)));
+      record.matchPercent = Math.max(record.matchPercent, match);
+      if (!record.opportunities.some(item => item.url === job.url)) record.opportunities.push({
+        title: String(job.title || "PhD project").slice(0, 300),
+        organization: String(job.organization || "").slice(0, 200),
+        country: String(job.country || "").slice(0, 100),
+        url: String(job.url || ""),
+        source: String(job.source || "University listing").slice(0, 120),
+        confidence: person.confidence || "listed",
+      });
+    }
+  }
+  const researchers = [...found.values()].map(person => ({
+    ...person,
+    topics: person.topics,
+    opportunities: person.opportunities.sort((a,b) => a.title.localeCompare(b.title)),
+  })).sort((a,b) => b.matchPercent - a.matchPercent || a.name.localeCompare(b.name));
+  const sourcesSearched = (data.sources || []).filter(source => source.enabled !== false).length;
+  return reply({ researchers, searchedPositions: jobs.length, sourcesSearched, listingUpdatedAt: data.updated_at || "" }, 200, origin);
+}
+
+async function professorProfilePreview(request, env, origin) {
+  const session = await currentSession(request, env.DB);
+  const full = await accessExpiry(env.DB, session) > Math.floor(Date.now() / 1000);
+  const data = await syncPublication(env.DB);
+  const settings = await env.DB.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
+  const savedProfiles = settings ? JSON.parse(settings.config).professors || [] : [];
+  const jobs = attachSavedResearchers(full ? data.jobs : data.jobs.slice(0, 2), savedProfiles);
+  const requested = new URL(request.url).searchParams.get("url") || "";
+  const officialLinks = jobs.flatMap(job => (job.professors || []).map(person =>
+    ["University", "Institution", "Website"].map(label => person?.links?.[label]).filter(Boolean)).flat());
+  const profileUrl = publicListingUrl(requested);
+  if (!profileUrl || !officialLinks.includes(profileUrl)) return reply({ message: "Official profile is not available." }, 404, origin);
+  if (!await allowAuthAttempt(request, env.DB, env, "professor_image", 120))
+    return reply({ message: "Profile lookups are temporarily limited." }, 429, origin);
+  const cacheKey = "profile-page:" + await digest(profileUrl);
+  const now = Math.floor(Date.now() / 1000);
+  const cached = await env.DB.prepare("SELECT payload FROM researcher_cache WHERE cache_key = ? AND expires_at > ?").bind(cacheKey, now).first();
+  if (cached) return reply(JSON.parse(cached.payload), 200, origin);
+  try {
+    const response = await fetch(profileUrl, { redirect: "error", signal: AbortSignal.timeout(8000), headers: { Accept: "text/html" } });
+    if (!response.ok || !response.headers.get("Content-Type")?.toLowerCase().includes("text/html"))
+      return reply({ profileUrl }, 200, origin);
+    const reader = response.body?.getReader();
+    if (!reader) return reply({ profileUrl }, 200, origin);
+    let html = "", size = 0;
+    const chunks = [];
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 1000000) { await reader.cancel(); return reply({ profileUrl }, 200, origin); }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size); let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    html = new TextDecoder().decode(bytes);
+    const meta = {};
+    for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
+      const key = tag.match(/\b(?:property|name|itemprop)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
+      const value = tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
+      if (key && value && !meta[key]) meta[key] = value;
+    }
+    const rawImage = meta["og:image"] || meta["twitter:image"] || meta.image || "";
+    let image = "";
+    try { image = publicListingUrl(new URL(rawImage, profileUrl).href) || ""; } catch {}
+    const profileLinks = {};
+    for (const anchor of html.matchAll(/<a\b[^>]*href\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a>/gi)) {
+      const raw = (anchor[1] || anchor[2] || anchor[3] || "").replace(/&amp;/gi, "&");
+      try {
+        const link = publicProfileLink(new URL(raw, profileUrl).href);
+        if (link && !profileLinks[link[0]]) profileLinks[link[0]] = link[1];
+      } catch {}
+    }
+    const clean = value => listingText(String(value || "").replace(/&quot;/gi, '"').replace(/&#x27;/gi, "'")).join(" ").slice(0, 500);
+    const pageTitle = clean(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, " "));
+    const description = clean(meta.description || meta["og:description"] || "");
+    const role = (pageTitle + " " + description).match(/\b(?:full|associate|assistant|adjunct|emeritus|distinguished)?\s*(?:professor|lecturer|reader|researcher|scientist|chair)\b/i)?.[0] || "";
+    const result = { profileUrl, image, pageTitle, description, role, links: profileLinks };
+    await env.DB.prepare("INSERT OR REPLACE INTO researcher_cache (cache_key, payload, expires_at) VALUES (?, ?, ?)")
+      .bind(cacheKey, JSON.stringify(result), now + 604800).run();
+    return reply(result, 200, origin);
+  } catch {
+    return reply({ profileUrl }, 200, origin);
+  }
+}
+
 async function handleAccess(request, env) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
@@ -544,6 +689,8 @@ async function handleAccess(request, env) {
   await ensureSchema(env.DB);
   const path = url.pathname;
   if (request.method === "GET" && path === "/api/researchers") return findResearchers(request, env, origin);
+  if (request.method === "GET" && path === "/api/professor-profile") return professorProfilePreview(request, env, origin);
+  if (request.method === "POST" && path === "/api/professors/search") return findProfessors(request, env, origin);
   if (request.method === "GET" && path === "/api/session") {
     const session = await currentSession(request, env.DB);
     const expires = await accessExpiry(env.DB, session);

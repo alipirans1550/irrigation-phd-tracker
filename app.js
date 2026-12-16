@@ -575,6 +575,255 @@ function setButtonBusy(button, busy, label) {
   return true;
 }
 
+const professorState = { researchers: [], query: "", country: "", topic: "", sort: "relevance", scope: "all", minMatch: 20, maxMatch: 100, view: "horizontal", shown: 40 };
+const professorProfileCache = new Map();
+
+function setAppView(app, updateUrl = true) {
+  const active = app === "professors" ? "professors" : "phd";
+  document.body.dataset.app = active;
+  document.querySelectorAll("[data-app-view]").forEach(view => { view.hidden = view.dataset.appView !== active; });
+  document.querySelectorAll("[data-phd-nav]").forEach(link => { link.hidden = active === "professors"; });
+  document.querySelectorAll("[data-professor-nav]").forEach(link => { link.hidden = active !== "professors"; });
+  const footer = document.querySelector("footer span");
+  if (footer) footer.textContent = active === "professors" ? "Irrig8 · Professor Finder" : "Irrig8 · PhD Finder";
+  const footerNote = document.querySelector("footer span:last-child");
+  if (footerNote) footerNote.textContent = active === "professors"
+    ? "Search runs when you request it and uses the researchers named in Irrig8’s current university opportunity listings. Verify each profile on the institution’s site."
+    : "Listings are collected automatically. Visit the original posting and verify details, funding, eligibility, and deadlines. The site is currently free; report issues through Contact.";
+  document.title = active === "professors" ? "Irrig8 · Professor Finder" : "Irrig8 · PhD Finder";
+  if (updateUrl) {
+    const url = new URL(location.href);
+    if (active === "professors") url.searchParams.set("app", "professors");
+    else url.searchParams.delete("app");
+    history.replaceState(null, "", url.pathname + url.search + (active === "professors" ? "#professors" : "#positions"));
+  }
+}
+
+function setupAppChooser() {
+  const dialog = $("app-chooser");
+  const close = () => { if (dialog.open) dialog.close(); };
+  const initial = new URL(location.href).searchParams.get("app");
+  setAppView(initial === "professors" ? "professors" : "phd", false);
+  $("app-chooser-toggle").addEventListener("click", () => { if (!dialog.open) dialog.showModal(); });
+  $("app-chooser-close").addEventListener("click", close);
+  dialog.addEventListener("click", event => { if (event.target === dialog) close(); });
+  dialog.querySelectorAll("[data-app-choice]").forEach(button => button.addEventListener("click", () => {
+    const choice = button.dataset.appChoice;
+    if (choice === "profile") {
+      location.href = "https://aliakbarzadeh.faculty.bio";
+      return;
+    }
+    setAppView(choice);
+    close();
+    if (choice === "professors") renderProfessors();
+  }));
+  window.setTimeout(() => { if (!dialog.open) dialog.showModal(); }, 320);
+}
+
+function matchingProfessors() {
+  const terms = searchable(professorState.query).split(/\s+/).filter(Boolean);
+  const list = professorState.researchers.filter(person => {
+    if (person.matchPercent < professorState.minMatch || person.matchPercent > professorState.maxMatch) return false;
+    if (professorState.country && !person.opportunities.some(item => (countryName(item.country) || "Not specified") === professorState.country)) return false;
+    const confidence = person.confidence || "listed";
+    if (professorState.scope === "listed" && confidence !== "listed") return false;
+    if (professorState.scope === "related" && confidence === "listed") return false;
+    if (professorState.topic && !person.topics.includes(professorState.topic)) return false;
+    const text = searchable([person.name, person.role, person.affiliation, person.confidence, person.topics.join(" "),
+      person.summary, person.opportunities.map(x => [x.title, x.organization, x.country, x.source].join(" ")).join(" "),
+      Object.keys(person.links).join(" ")].join(" "));
+    return terms.every(term => text.includes(term));
+  });
+  if (professorState.sort === "name") list.sort((a,b) => a.name.localeCompare(b.name));
+  else if (professorState.sort === "institution") list.sort((a,b) => a.affiliation.localeCompare(b.affiliation) || a.name.localeCompare(b.name));
+  else list.sort((a,b) => b.matchPercent - a.matchPercent || a.name.localeCompare(b.name));
+  return list;
+}
+
+function initials(name) {
+  return String(name || "?").trim().split(/\s+/).slice(0,2).map(part => part[0] || "").join("").toUpperCase();
+}
+
+function officialProfileUrl(person) {
+  for (const label of ["University", "Institution", "Website"])
+    if (/^https:\/\//i.test(person.links?.[label] || "")) return person.links[label];
+  return "";
+}
+
+function loadOfficialProfile(person, card) {
+  const url = officialProfileUrl(person);
+  if (!url || professorProfileCache.has(url)) {
+    if (url && professorProfileCache.has(url)) professorProfileCache.get(url).then(result => applyProfilePreview(person, card, result));
+    return;
+  }
+  const request = fetch("https://scan.irrig8.ir/api/professor-profile?url=" + encodeURIComponent(url), { credentials: "include", cache: "force-cache" })
+    .then(response => response.ok ? response.json() : null).catch(() => null);
+  professorProfileCache.set(url, request);
+  request.then(result => applyProfilePreview(person, card, result));
+}
+
+function applyProfilePreview(person, card, profile) {
+  if (!profile || !card.isConnected) return;
+  const photo = card.querySelector(".professor-photo");
+  const source = profile.image || person.photoUrl;
+  if (source && photo && !photo.querySelector("img")) {
+    const image = document.createElement("img");
+    image.src = source; image.alt = person.name; image.loading = "lazy";
+    image.onerror = () => { photo.textContent = initials(person.name); };
+    photo.replaceChildren(image);
+  }
+  const role = card.querySelector(".professor-role");
+  if (role && profile.role && (!person.role || !person.role.trim())) role.textContent = profile.role;
+  for (const [label, url] of Object.entries(profile.links || {})) {
+    if (person.links[label]) continue;
+    person.links[label] = url;
+    const links = card.querySelector(".professor-links");
+    if (!links) continue;
+    const fallback = [...links.querySelectorAll("a")].find(anchor => anchor.textContent === `Search ${label}` || (label === "Scholar" && anchor.textContent === "Search Google Scholar"));
+    if (fallback) { fallback.href = url; fallback.textContent = label === "Scholar" ? "Google Scholar" : label; }
+    else {
+      const anchor = document.createElement("a"); anchor.href = url; anchor.target = "_blank"; anchor.rel = "noopener noreferrer";
+      anchor.textContent = label === "Scholar" ? "Google Scholar" : label; links.append(anchor);
+    }
+  }
+  const description = profile.description;
+  if (description && !card.querySelector(".professor-bio")) {
+    const shouldRefreshSearch = !person.summary;
+    person.summary = description;
+    const bio = document.createElement("p");
+    bio.className = "professor-bio"; bio.textContent = "Official profile: " + description;
+    card.querySelector(".professor-card-main")?.append(bio);
+    if (shouldRefreshSearch && professorState.query) renderProfessors();
+  }
+}
+
+function renderProfessorCard(person) {
+  const card = document.createElement("article"); card.className = "professor-card";
+  const photo = document.createElement("div"); photo.className = "professor-photo"; photo.setAttribute("aria-label", "Profile photo of " + person.name);
+  photo.textContent = initials(person.name);
+  if (person.photoUrl) {
+    const image = document.createElement("img"); image.src = person.photoUrl; image.alt = person.name; image.loading = "lazy";
+    image.onerror = () => { photo.textContent = initials(person.name); }; photo.replaceChildren(image);
+  }
+  const main = document.createElement("div"); main.className = "professor-card-main";
+  const name = document.createElement("h3"); name.textContent = person.name;
+  const role = document.createElement("p"); role.className = "professor-role"; role.textContent = person.role || "Academic role not stated in the source";
+  const institution = document.createElement("p"); institution.className = "professor-institution";
+  const country = person.opportunities.map(item => countryName(item.country)).find(Boolean) || "";
+  const countryFlagText = country ? countryFlag(country) : "";
+  institution.textContent = [countryFlagText, person.affiliation, country].filter(Boolean).join(" · ") || "Institution not stated";
+  const tags = document.createElement("div"); tags.className = "professor-tags";
+  const confidence = document.createElement("span"); confidence.className = "tag confidence";
+  confidence.textContent = person.confidence === "related" ? "Related researcher · supervision unconfirmed"
+    : person.confidence === "contact" ? "Advertised contact · supervision unconfirmed" : "Named in project listing";
+  tags.append(confidence);
+  const matchTag = document.createElement("span"); matchTag.className = "tag confidence"; matchTag.textContent = `${person.matchPercent}% topic match`; tags.append(matchTag);
+  if (person.topics.length) {
+    const contextLabel = document.createElement("span"); contextLabel.className = "professor-context-label"; contextLabel.textContent = "Topics in linked projects"; tags.append(contextLabel);
+    person.topics.forEach(topic => { const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = topic; tags.append(tag); });
+  }
+  main.append(name, role, institution, tags);
+  const links = document.createElement("div"); links.className = "professor-links";
+  const existing = { ...person.links };
+  const query = [person.name, person.affiliation].filter(Boolean).join(" ");
+  if (!existing.LinkedIn) existing["Search LinkedIn"] = "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(query);
+  if (!existing.Scholar) existing["Search Google Scholar"] = "https://scholar.google.com/scholar?q=" + encodeURIComponent(query);
+  for (const [label, url] of Object.entries(existing)) {
+    if (!/^https:\/\//i.test(url)) continue;
+    const link = document.createElement("a"); link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+    link.textContent = label === "Scholar" ? "Google Scholar" : label; links.append(link);
+  }
+  main.append(links);
+  const associated = document.createElement("div"); associated.className = "professor-associated";
+  const associatedCount = document.createElement("span"); associatedCount.textContent = person.opportunities.length + (person.opportunities.length === 1 ? " related opportunity" : " related opportunities");
+  associated.append(associatedCount);
+  if (person.opportunities.length) {
+    const details = document.createElement("details"); details.className = "professor-opportunities";
+    const summary = document.createElement("summary"); summary.textContent = "View linked opportunities";
+    const entries = document.createElement("div"); entries.className = "professor-opportunity-links";
+    for (const opportunity of person.opportunities) {
+      if (!/^https:\/\//i.test(opportunity.url)) continue;
+      const link = document.createElement("a"); link.href = opportunity.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+      link.textContent = opportunity.title; entries.append(link);
+    }
+    details.append(summary, entries); associated.append(document.createElement("br"), details);
+  }
+  card.append(photo, main, associated);
+  loadOfficialProfile(person, card);
+  return card;
+}
+
+function renderProfessors() {
+  const all = matchingProfessors();
+  const visible = all.slice(0, professorState.shown);
+  const list = $("professor-list"); list.replaceChildren(...visible.map(renderProfessorCard));
+  list.dataset.view = professorState.view;
+  $("professor-count").textContent = String(professorState.researchers.length);
+  $("professor-empty").hidden = all.length > 0;
+  let loadMore = $("professor-load-more");
+  if (!loadMore) {
+    loadMore = document.createElement("button"); loadMore.id = "professor-load-more"; loadMore.className = "secondary-button professor-load-more"; loadMore.type = "button";
+    loadMore.addEventListener("click", () => { professorState.shown += 40; renderProfessors(); });
+    list.after(loadMore);
+  }
+  loadMore.hidden = all.length <= visible.length;
+  loadMore.textContent = `Load more researchers (${Math.min(40, all.length - visible.length)} more)`;
+  if (all.length !== professorState.researchers.length) $("professor-count").textContent = `${all.length} shown · ${professorState.researchers.length} total`;
+}
+
+function setProfessorCountryOptions() {
+  const select = $("professor-country");
+  const countries = [...new Set(professorState.researchers.flatMap(person => person.opportunities.map(item => countryName(item.country))).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+  select.replaceChildren(new Option("🌍 All countries", ""));
+  countries.forEach(country => select.append(new Option([countryFlag(country), country].filter(Boolean).join(" "), country)));
+  if (countries.includes(professorState.country)) select.value = professorState.country; else professorState.country = "";
+}
+
+function setupProfessorFinder() {
+  const challenge = createSecurityChallenge("professor-search-challenge", "professor_search");
+  const button = $("professor-search-button");
+  button.addEventListener("click", async () => {
+    if (!setButtonBusy(button, true, "Searching university listings…")) return;
+    const status = $("professor-search-status"); status.classList.remove("error"); status.textContent = "Checking security and searching the current university listings…";
+    try {
+      const token = await challenge.token();
+      const response = await fetch("https://scan.irrig8.ir/api/professors/search", { method: "POST", credentials: "include", cache: "no-store",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ turnstileToken: token }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "The researcher search could not finish.");
+      professorState.researchers = Array.isArray(data.researchers) ? data.researchers : [];
+      professorState.shown = 40; $("professor-source-count").textContent = String(data.sourcesSearched || 0);
+      setProfessorCountryOptions(); renderProfessors();
+      status.textContent = `${professorState.researchers.length} researchers found across ${data.searchedPositions || 0} available positions and ${data.sourcesSearched || 0} configured sources. Results are drawn from current university and PhD listing sources.`;
+      if (!professorState.researchers.length) status.textContent += " No supervisor or related researcher was listed in those records.";
+    } catch (error) {
+      status.classList.add("error"); status.textContent = error.message || "The researcher search could not finish. Please try again.";
+    } finally { challenge.reset(); setButtonBusy(button, false); }
+  });
+  $("professor-search-input").addEventListener("input", event => { professorState.query = event.target.value; professorState.shown = 40; renderProfessors(); });
+  $("professor-country").addEventListener("change", event => { professorState.country = event.target.value; professorState.shown = 40; renderProfessors(); });
+  $("professor-topic").addEventListener("change", event => { professorState.topic = event.target.value; professorState.shown = 40; renderProfessors(); });
+  $("professor-sort").addEventListener("change", event => { professorState.sort = event.target.value; renderProfessors(); });
+  document.querySelectorAll("[data-professor-scope]").forEach(button => button.addEventListener("click", () => {
+    professorState.scope = button.dataset.professorScope;
+    document.querySelectorAll("[data-professor-scope]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    professorState.shown = 40; renderProfessors();
+  }));
+  document.querySelectorAll("[data-professor-view]").forEach(button => button.addEventListener("click", () => {
+    professorState.view = button.dataset.professorView;
+    document.querySelectorAll("[data-professor-view]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    $("professor-list").dataset.view = professorState.view;
+  }));
+  const changeRange = changed => {
+    let min = Number($("professor-match-min").value), max = Number($("professor-match-max").value);
+    if (min > max) { if (changed === "min") $("professor-match-max").value = max = min; else $("professor-match-min").value = min = max; }
+    professorState.minMatch = min; professorState.maxMatch = max;
+    $("professor-match-value").textContent = min + "–" + max + "%"; professorState.shown = 40; renderProfessors();
+  };
+  $("professor-match-min").addEventListener("input", () => changeRange("min"));
+  $("professor-match-max").addEventListener("input", () => changeRange("max"));
+}
+
 const scanChallenge = createSecurityChallenge("turnstile-container", "manual_scan");
 
 async function startManualScan(event) {
@@ -643,22 +892,8 @@ $("match-min").addEventListener("input", () => updateMatchRange("min"));
 $("match-max").addEventListener("input", () => updateMatchRange("max"));
 loadData();
 
-function setupWelcomePanel() {
-  const dialog = $("welcome-dialog");
-  const close = () => { if (dialog.open) dialog.close(); };
-  $("welcome-close").addEventListener("click", close);
-  $("welcome-explore").addEventListener("click", () => {
-    close();
-    $("positions").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  dialog.addEventListener("click", event => { if (event.target === dialog) close(); });
-  try {
-    if (sessionStorage.getItem("irrig8-welcome-shown-v1")) return;
-    sessionStorage.setItem("irrig8-welcome-shown-v1", "1");
-    window.setTimeout(() => { if (!dialog.open) dialog.showModal(); }, 320);
-  } catch { window.setTimeout(() => { if (!dialog.open) dialog.showModal(); }, 320); }
-}
-setupWelcomePanel();
+setupAppChooser();
+setupProfessorFinder();
 
 function showLoginHelp(id, message) {
   const node = $(id);
