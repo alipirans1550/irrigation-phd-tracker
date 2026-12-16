@@ -6,7 +6,7 @@
     <meta name="description" content="A focused tracker for PhD positions in agricultural irrigation, water management, and crop stress." />
     <title>Irrig8 · PhD Finder</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg?v=4" />
-    <link rel="stylesheet" href="styles.css?v=17" />
+    <link rel="stylesheet" href="styles.css?v=18" />
   </head>
   <body>
     <header class="topbar">
@@ -15,7 +15,8 @@
         <span class="brand-name">Irrig<span>8</span></span>
       </a>
       <div class="header-actions">
-        <nav class="site-nav" aria-label="Main navigation"><a href="#positions">Positions</a><a href="#contact">Contact</a></nav>
+        <nav class="site-nav" aria-label="Main navigation"><a href="#positions" data-phd-nav>Positions</a><a href="#professors" data-professor-nav hidden>Professors</a><a href="#contact">Contact</a></nav>
+        <button id="app-chooser-toggle" class="secondary-button" type="button">Choose site</button>
         <span class="update-pill"><span class="pulse" aria-hidden="true"></span> Hourly scan</span>
         <button id="account-toggle" class="secondary-button" type="button" aria-expanded="false">Sign in / Register</button>
         <button id="admin-toggle" class="secondary-button" type="button" aria-expanded="false">Admin sign in</button>
@@ -134,22 +135,29 @@
           <p id="scanner-status" role="status" aria-live="polite"></p>
         </section>
       </dialog>
-      <dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="welcome-title">
-        <button id="welcome-close" class="dialog-close welcome-close" type="button" aria-label="Close welcome panel">×</button>
-        <div class="welcome-art" aria-hidden="true">
-          <span class="welcome-orbit welcome-orbit-one"></span>
-          <span class="welcome-orbit welcome-orbit-two"></span>
-          <img class="welcome-logo" src="logo.svg?v=4" alt="" />
-          <span class="welcome-wordmark">Irrig8</span>
-        </div>
-        <div class="welcome-copy">
-          <p class="eyebrow">Welcome to Irrig8</p>
-          <h2 id="welcome-title">Your next research opportunity starts here.</h2>
-          <p>Explore PhD openings in irrigation, agricultural water, and crop responses to drought and heat.</p>
-          <button id="welcome-explore" class="primary-button" type="button">Explore positions <span aria-hidden="true">↗</span></button>
+      <dialog id="app-chooser" class="app-chooser" aria-labelledby="app-chooser-title">
+        <button id="app-chooser-close" class="dialog-close app-chooser-close" type="button" aria-label="Close site chooser">×</button>
+        <header class="app-chooser-heading">
+          <img src="logo.svg?v=4" alt="Irrig8" />
+          <div><p class="eyebrow">Welcome to Irrig8</p><h2 id="app-chooser-title">Where would you like to go?</h2><p>Choose a research tool to get started.</p></div>
+        </header>
+        <div class="app-choice-grid">
+          <button class="app-choice" type="button" data-app-choice="phd">
+            <img src="irrigated-valley.webp" alt="Agricultural fields and irrigation water" />
+            <span class="app-choice-copy"><strong>PhD Finder</strong><span>Find doctoral opportunities in agricultural water, irrigation, drought, and crop research.</span><em>Explore positions <b aria-hidden="true">↗</b></em></span>
+          </button>
+          <button class="app-choice app-choice-professors" type="button" data-app-choice="professors">
+            <img src="field-water.webp" alt="Research landscape with flowing water" />
+            <span class="app-choice-copy"><strong>Professor Finder</strong><span>Find researchers named on relevant university PhD projects, with profile links and research context.</span><em>Find researchers <b aria-hidden="true">↗</b></em></span>
+          </button>
+          <button class="app-choice app-choice-profile" type="button" data-app-choice="profile">
+            <img src="faculty-profile.svg" alt="Academic profile illustration" />
+            <span class="app-choice-copy"><strong>Ali Akbarzadeh</strong><span>Visit the personal academic profile site.</span><em>Open profile site <b aria-hidden="true">↗</b></em></span>
+          </button>
         </div>
       </dialog>
       <p id="account-status" class="account-status" role="status" aria-live="polite"></p>
+      <div id="phd-app-view" data-app-view="phd">
       <section class="hero">
         <div class="hero-copy">
           <p class="eyebrow">A focused academic opportunity tracker</p>
@@ -252,7 +260,64 @@
         </div>
         <p class="source-note">Always confirm the details, funding, eligibility, and deadline on the institution’s original listing.</p>
       </section>
+      </div>
 
+      <div id="professor-app-view" data-app-view="professors" hidden>
+        <section class="professor-hero">
+          <div class="professor-hero-copy">
+            <p class="eyebrow">Irrig8 · Research network</p>
+            <h1>Meet the people behind <span>water research.</span></h1>
+            <p>Browse researchers named on relevant university PhD opportunities across Irrig8’s sources. Profiles are built from linked listings and official pages when available.</p>
+            <button id="professor-search-button" class="professor-search-button" type="button">Search university listings</button>
+            <p id="professor-search-status" class="professor-search-status" role="status" aria-live="polite">Run a manual search to refresh researcher results from the current Irrig8 listings.</p>
+            <div id="professor-search-challenge" class="challenge-slot"></div>
+          </div>
+          <div class="professor-hero-art"><img src="field-water.webp" alt="Water research landscape" loading="lazy" /></div>
+        </section>
+        <section class="professor-summary" aria-label="Researcher summary">
+          <span>Researchers found</span><strong id="professor-count">0</strong>
+          <span>University sources in catalogue</span><strong id="professor-source-count">0</strong>
+        </section>
+        <section id="professors" class="listing-section professor-listing">
+          <div class="section-heading">
+            <div><p class="eyebrow">Research directory</p><h2>Related professors and researchers</h2></div>
+            <div class="sort-tools">
+              <label class="sort-control">Sort by
+                <select id="professor-sort"><option value="relevance">Most relevant</option><option value="name">Name A–Z</option><option value="institution">Institution A–Z</option></select>
+              </label>
+              <fieldset class="match-range"><legend>Match range</legend>
+                <label>Min <input id="professor-match-min" type="range" min="20" max="100" step="5" value="20" /></label>
+                <label>Max <input id="professor-match-max" type="range" min="20" max="100" step="5" value="100" /></label>
+                <output id="professor-match-value">20–100%</output>
+              </fieldset>
+            </div>
+          </div>
+          <div class="professor-filters" role="search">
+            <label class="search-box"><span class="sr-only">Search researchers</span><span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="professor-search-input" type="search" placeholder="Search names, research interests, institutions, countries…" aria-label="Search all researcher details" autocomplete="off" />
+            </label>
+            <label class="filter-control">Country<select id="professor-country"><option value="">🌍 All countries</option></select></label>
+            <label class="filter-control">Topic<select id="professor-topic"><option value="">All topics</option><option>Irrigation</option><option>Water resources</option><option>Drainage</option><option>Drought and heat</option><option>Crop water relations</option></select></label>
+          </div>
+          <div class="scope-row">
+            <div class="scope" role="group" aria-label="Filter researcher relevance">
+              <button type="button" data-professor-scope="all" aria-pressed="true">All researchers</button>
+              <button type="button" data-professor-scope="listed" aria-pressed="false">Named supervisors</button>
+              <button type="button" data-professor-scope="related" aria-pressed="false">Related researchers</button>
+            </div>
+            <div class="view-toolbar"><span id="professor-view-label">Card layout</span>
+              <div class="view-options" role="group" aria-labelledby="professor-view-label">
+                <button type="button" data-professor-view="horizontal" aria-pressed="true">▤ Horizontal</button>
+                <button type="button" data-professor-view="grid" aria-pressed="false">▦ Grid</button>
+                <button type="button" data-professor-view="compact" aria-pressed="false">☰ Compact</button>
+              </div>
+            </div>
+          </div>
+          <div id="professor-list" class="professor-list" aria-live="polite"></div>
+          <div id="professor-empty" class="empty-state"><div class="empty-icon" aria-hidden="true">⌕</div><h3>No researcher results yet</h3><p>Use Search university listings to search the available PhD advertisements and their linked supervisor information.</p></div>
+          <p class="source-note">A named supervisor is shown as listed only when an opportunity identifies them. Related researchers are not confirmed as supervisors. Review the university’s official profile before contacting anyone.</p>
+        </section>
+      </div>
 
       <section id="contact" class="account-panel contact-panel" aria-labelledby="contact-title">
         <div class="contact-art" aria-hidden="true"><img src="field-water.webp" alt="" loading="lazy" /></div>
@@ -276,7 +341,7 @@
       <span>Listings are collected automatically. Visit the original posting and verify details before contacting professors. The site is currently free; report issues through Contact.</span>
     </footer>
     <script src="scan-config.js?v=14" defer></script>
-    <script src="app.js?v=15" defer></script>
+    <script src="app.js?v=16" defer></script>
     <script src="account.js?v=14" defer></script>
     <script src="admin.js?v=15" defer></script>
   </body>

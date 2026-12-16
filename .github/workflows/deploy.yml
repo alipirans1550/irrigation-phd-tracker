@@ -61,7 +61,7 @@ jobs:
       - name: Prepare public website
         run: |
           mkdir -p dist
-          cp index.html app.js account.js admin.js styles.css logo.svg landscape.svg scan-config.js sources.json jobs.json sealed.json dist/
+          cp index.html app.js account.js admin.js styles.css logo.svg landscape.svg faculty-profile.svg scan-config.js sources.json jobs.json sealed.json dist/
           find . -maxdepth 1 -name '*.webp' -exec cp {} dist/ \;
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3

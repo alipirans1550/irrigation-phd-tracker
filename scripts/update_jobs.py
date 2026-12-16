@@ -651,7 +651,7 @@ def supervisors_from_text(text, source_url=""):
     """Read explicitly labelled supervisor fields from a single project page."""
     match = re.search(
         r"\b(?:(?:PhD|Project|Academic|Research|Primary|Lead|Co|Secondary)\s+)?Supervisors?\s*[:–-]?\s+"
-        r"(.{3,400}?)(?=\s+(?:For (?:all )?enquiries|For (?:further|information|specific)|Contact|Apply|Application|"
+        r"(.{3,3000}?)(?=\s+(?:For (?:all )?enquiries|For (?:further|information|specific)|Contact|Apply|Application|"
         r"Overview|Project Summary|Summary|Eligibility|Funding|Research (?:area|field)|"
         r"Institution|Academic Supervisors?|Research Themes|Project Partners|Relevant Degree)\b|$)", text, re.I)
     if not match:
@@ -667,7 +667,15 @@ def named_people(block, source_url, confidence="listed"):
     block = re.sub(r"\s+", " ", block).strip(" .:–-")
     result = []
     for part in re.split(r"\s*[,;]\s*|\s+(?:and|&|y|et)\s+", block):
-        part = re.sub(r"^(?:Professor|Prof\.?|Doctor|Dr\.?|Associate Professor|Professors)\s+", "", part.strip(), flags=re.I)
+        part = part.strip()
+        titles = []
+        title_pattern = re.compile(
+            r"^(Associate Professor|Assistant Professor|Senior Lecturer|Professor|Prof\.?|Lecturer|Reader|Doctor|Dr\.?)\s+",
+            re.I,
+        )
+        while title_match := title_pattern.match(part):
+            titles.append(title_match.group(1).rstrip("."))
+            part = part[title_match.end():]
         words = part.strip(" .:").split()
         if not 2 <= len(words) <= 5:
             continue
@@ -676,16 +684,19 @@ def named_people(block, source_url, confidence="listed"):
         name = " ".join(words)
         if any(plain(p["name"]) == plain(name) for p in result):
             continue
-        result.append({"name": name, "confidence": confidence,
-                       "links": {"Source offer": source_url} if source_url.startswith("https://") else {}})
-    return result[:8]
+        person = {"name": name, "confidence": confidence,
+                  "links": {"Source offer": source_url} if source_url.startswith("https://") else {}}
+        if titles:
+            person["title"] = " · ".join(titles)
+        result.append(person)
+    return result
 
 
 def supervisors_from_intro(root, source_url):
     # Some boards put a bare list of titled names above the project background.
     lines = [node_text(n) for n in walk_nodes(root)
              if n.tag in {"p", "h2", "h3", "h4", "h5", "strong", "b"} and node_text(n)]
-    for line in lines[:12]:
+    for line in lines:
         if re.match(r"^(?:Professor|Prof\.?|Dr\.?|Doctor)\s+", line, re.I):
             people = named_people(line, source_url)
             if people:
@@ -710,8 +721,6 @@ def supervisors_from_tree(root, source_url):
                 if re.match(r"(?:For (?:all )?enquiries|Contact|Apply|Application|Overview|Summary|Eligibility)", text, re.I):
                     break
                 block.append(following)
-                if len(block) >= 8:
-                    break
         found = supervisors_from_text("Supervisors " + " ".join(node_text(n) for n in block), source_url)
         for person in found:
             for paragraph in block:
@@ -724,7 +733,7 @@ def supervisors_from_tree(root, source_url):
                             person["links"]["Institution"] = link
             if plain(person["name"]) not in seen:
                 people.append(person); seen.add(plain(person["name"]))
-    return people[:8]
+    return people
 
 
 def terra_supervisors(url):
@@ -736,7 +745,7 @@ def terra_supervisors(url):
         if not body.startswith(b"%PDF"):
             return []
         pdf = PdfReader(BytesIO(body))
-        text = "\n".join(page.extract_text() or "" for page in pdf.pages[:5])
+        text = "\n".join(page.extract_text() or "" for page in pdf.pages)
     except Exception:
         return []
     people = []
@@ -760,7 +769,7 @@ def terra_supervisors(url):
         if address:
             links["Email"] = "mailto:" + address
         people.append({"name": name, "confidence": "listed", "links": links})
-    return people[:4]
+    return people
 
 
 def finalize(item, source):
@@ -1652,7 +1661,7 @@ def related_researchers(item):
         return []
     url = "https://api.crossref.org/works?" + urlencode({
         "query.bibliographic": item.title, "query.affiliation": org,
-        "rows": 8, "select": "title,author,DOI"
+        "rows": 25, "select": "title,author,DOI"
     })
     try:
         body, _ = fetch(url)
@@ -1677,8 +1686,6 @@ def related_researchers(item):
             if re.fullmatch(r"https?://orcid.org/\d{4}-\d{4}-\d{4}-[\dX]{4}", author.get("ORCID", ""), re.I):
                 links["ORCID"] = author["ORCID"].replace("http://", "https://")
             people.append({"name": name, "confidence": "related", "affiliation": org, "links": links})
-            if len(people) >= 3:
-                return people
     return people
 
 
