@@ -1,9 +1,6 @@
 name: Update listings and publish site
 
 on:
-  schedule:
-    - cron: "37 * * * *"
-      timezone: "Asia/Tehran"
   workflow_dispatch:
     inputs:
       scanner_config:
