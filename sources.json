@@ -236,7 +236,8 @@
     "enabled": true,
     "mode": "auto",
     "organization": "Lund University",
-    "country": "Sweden"
+    "country": "Sweden",
+    "pack_version": 4
   },
   {
     "name": "EveryPhD — latest positions",
@@ -651,5 +652,312 @@
     "organization": "CSIRO",
     "details": 8,
     "pack_version": 2
+  },
+  {
+    "name": "University of Oslo — academic vacancies",
+    "url": "https://www.uio.no/english/about/vacancies/academic/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Norway",
+    "organization": "University of Oslo",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "NTNU — open positions",
+    "url": "https://www.ntnu.no/ledige-stillinger",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Norway",
+    "organization": "Norwegian University of Science and Technology",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "KTH — vacant doctoral positions",
+    "url": "https://www.kth.se/en/utbildning/become-a-phd-student/vacant-doctoral-positions-1.1411624",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Sweden",
+    "organization": "KTH Royal Institute of Technology",
+    "details": 4,
+    "pack_version": 4,
+    "phd_only": true
+  },
+  {
+    "name": "Umeå University — open positions",
+    "url": "https://www.umu.se/en/work-with-us/open-positions/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Sweden",
+    "organization": "Umeå University",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "University of Turku — open vacancies",
+    "url": "https://www.utu.fi/en/university/come-work-with-us/open-vacancies",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Finland",
+    "organization": "University of Turku",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "University of Vienna — jobs",
+    "url": "https://jobs.univie.ac.at/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Austria",
+    "organization": "University of Vienna",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "BOKU University — jobs",
+    "url": "https://boku.ac.at/en/pers/themen/jobboerse/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Austria",
+    "organization": "BOKU University",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "University of Zurich — jobs",
+    "url": "https://www.jobs.uzh.ch/en/jobs.html",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Switzerland",
+    "organization": "University of Zurich",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "EPFL — careers",
+    "url": "https://careers.epfl.ch/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Switzerland",
+    "organization": "EPFL",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "KU Leuven — academic vacancies",
+    "url": "https://www.kuleuven.be/personeel/jobsite/en/academic",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Belgium",
+    "organization": "KU Leuven",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "University of Groningen — job opportunities",
+    "url": "https://www.rug.nl/about-ug/work-with-us/job-opportunities/?lang=en",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Netherlands",
+    "organization": "University of Groningen",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "Heriot-Watt University — PhD opportunities",
+    "url": "https://hw.ac.uk/about/our-schools/engineering-and-physical-sciences/research/postgraduate-research/phd-opportunities",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United Kingdom",
+    "organization": "Heriot-Watt University",
+    "details": 4,
+    "pack_version": 4,
+    "phd_only": true
+  },
+  {
+    "name": "Imperial College London — doctoral study vacancies",
+    "url": "https://www.imperial.ac.uk/study/apply/postgraduate-doctoral/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United Kingdom",
+    "organization": "Imperial College London",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "UBC — advertised PhD research projects",
+    "url": "https://www.grad.ubc.ca/prospective-students/research-projects?field_ad_job_type_value=phd",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Canada",
+    "organization": "University of British Columbia",
+    "details": 4,
+    "pack_version": 4,
+    "phd_only": true
+  },
+  {
+    "name": "University of Alberta — graduate research positions",
+    "url": "https://www.ualberta.ca/en/agriculture-life-environment-sciences/programs/graduate-programs/graduate-positions.html",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Canada",
+    "organization": "University of Alberta",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "Virginia Tech — graduate research positions in plant and environmental sciences",
+    "url": "https://www.arec.vaes.vt.edu/arec/eastern-shore/grad-postdoc-research-opportunities-spes/grad-postdoc-positions-SPES.html",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "Virginia Tech",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "University of Maryland — water and land research openings",
+    "url": "https://wildgroup.umd.edu/open-positions/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "University of Maryland",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "National University of Singapore — research positions",
+    "url": "https://careers.nus.edu.sg/NUS/viewalljobs/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Singapore",
+    "organization": "National University of Singapore",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "University of Tokyo — jobs",
+    "url": "https://www.u-tokyo.ac.jp/focus/en/jobs/index.php",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Japan",
+    "organization": "The University of Tokyo",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "Kyoto University — open jobs",
+    "url": "https://www.kyoto-u.ac.jp/en/jobs/open",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Japan",
+    "organization": "Kyoto University",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "Hiroshima University — PhD opportunities",
+    "url": "https://idec.hiroshima-u.ac.jp/news/2026/08/expert-j-program-postdoctoral-and-phd-opportunities-at-hiroshima-university/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Japan",
+    "organization": "Hiroshima University",
+    "details": 4,
+    "pack_version": 4,
+    "phd_only": true
+  },
+  {
+    "name": "Arba Minch University — PhD research call",
+    "url": "https://www.amu.edu.et/en/call-for-phd-application",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Ethiopia",
+    "organization": "Arba Minch University",
+    "details": 4,
+    "pack_version": 4,
+    "phd_only": true
+  },
+  {
+    "name": "Bahir Dar University — PhD opportunities",
+    "url": "https://bdu.edu.et/node/261",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Ethiopia",
+    "organization": "Bahir Dar University",
+    "details": 4,
+    "pack_version": 4,
+    "phd_only": true
+  },
+  {
+    "name": "University of Pretoria — research opportunities",
+    "url": "https://fabinet.up.ac.za/opportunities",
+    "enabled": true,
+    "mode": "auto",
+    "country": "South Africa",
+    "organization": "University of Pretoria",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "Federal University of Tocantins — doctoral admissions",
+    "url": "https://www.uft.edu.br/campus/gurupi/cursos/pos-graduacao/mestrados-e-doutorados/ppgpv/english-version/admissions",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Brazil",
+    "organization": "Federal University of Tocantins",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "Pontifical Catholic University of Chile — research opportunities",
+    "url": "https://gestionipre.investigacion.ing.puc.cl/oportunity-research/public",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Chile",
+    "organization": "Pontificia Universidad Católica de Chile",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "Griffith University — Australian Rivers Institute research opportunities",
+    "url": "https://www.griffith.edu.au/research/sciences/australian-rivers-institute/study",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "Griffith University",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "Murdoch University — 2027 research projects",
+    "url": "https://community.murdoch.edu.au/study/study-levels/research/your-research-project/research-projects",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "Murdoch University",
+    "details": 4,
+    "pack_version": 4
+  },
+  {
+    "name": "University of Newcastle — soil moisture PhD scholarship",
+    "url": "https://www.newcastle.edu.au/study/research/phd-scholarships/phd-scholarships/gnss-ir-and-multi-source-data-integration-for-high-resolution-soil-moisture-monitoring",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "University of Newcastle",
+    "details": 4,
+    "pack_version": 4,
+    "phd_only": true
+  },
+  {
+    "name": "Universiti Teknologi Malaysia — research vacancies",
+    "url": "https://research.utm.my/gra-vacancy/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Malaysia",
+    "organization": "Universiti Teknologi Malaysia",
+    "details": 4,
+    "pack_version": 4
   }
 ]

@@ -506,3 +506,107 @@ select { padding-top: 8px; padding-bottom: 8px; }
 }
 
 .source-visible-count { white-space: normal; overflow-wrap: anywhere; }
+
+
+/* Admin settings are opened from the header, so they never take space on the listing page. */
+#account-status:not(.account-toast) { display: none; }
+.settings-dialog {
+  width: min(96vw, 1020px);
+  max-width: 1020px;
+  max-height: min(92vh, 900px);
+  overflow: auto;
+  margin: auto;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 18px 70px #102b2180;
+}
+.settings-dialog::backdrop { background: #162b24a0; }
+.settings-dialog > h2 { margin: 0; }
+.settings-intro { margin: 6px 0 18px; color: var(--muted); }
+.admin-settings-section {
+  margin: 14px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fbfcf8;
+}
+.admin-settings-section h3 { margin: 14px 0 8px; }
+.admin-settings-section h3:first-of-type { margin-top: 0; }
+#scanner-form { display: grid; gap: 12px; }
+#scanner-sources { display: grid; gap: 6px; }
+.scanner-row {
+  display: grid;
+  grid-template-columns: minmax(135px, .7fr) minmax(260px, 1.65fr) auto max-content;
+  grid-template-areas: "name url active remove" "status status status status";
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #d3ded9;
+}
+.scanner-source-name { grid-area: name; }
+.scanner-source-url { grid-area: url; }
+.scanner-source-active { grid-area: active; white-space: nowrap; }
+.scanner-source-remove { grid-area: remove; }
+.source-visible-count {
+  grid-area: status;
+  display: block;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.scanner-source-active input[type=checkbox] { width: auto; }
+.country-flag-badge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  width: 34px;
+  height: 27px;
+  margin-inline-end: 8px;
+  border: 1px solid #ffffffc9;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #fff, #e7eee6);
+  box-shadow: 0 3px 9px #18362e2e, inset 0 1px 2px #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  vertical-align: -5px;
+  filter: drop-shadow(0 1px 3px #214b3430);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.country-flag-badge img {
+  position: absolute;
+  inset: 2px;
+  z-index: 1;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  border-radius: 5px;
+  object-fit: cover;
+}
+.country-flag-badge::after {
+  position: absolute;
+  inset: 1px;
+  z-index: 2;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #ffffff50, transparent 48%, #102b2117);
+  content: "";
+  pointer-events: none;
+}
+.job-card:hover .country-flag-badge {
+  transform: translateY(-2px) rotate(-3deg) scale(1.04);
+  box-shadow: 0 6px 14px #18362e35, inset 0 1px 2px #ffffff;
+}
+@media (max-width: 760px) {
+  .settings-dialog { padding: 18px 14px; }
+  .admin-settings-section { padding: 13px; }
+  .scanner-row {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas: "name active" "url url" "status status" "remove remove";
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .country-flag-badge { transition: none; }
+}

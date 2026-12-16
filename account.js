@@ -5,7 +5,7 @@
   const security = createSecurityChallenge("account-challenge", "account_auth");
   let mode = "login", busy = false, authenticated = false, resetToken = "";
   let statusTimer;
-  function status(message, error = false, transient = false) {
+  function status(message, error = false, transient = true) {
     const node = el("account-status");
     clearTimeout(statusTimer);
     node.classList.toggle("account-toast", transient);
@@ -13,7 +13,7 @@
     node.textContent = message;
     if (transient) statusTimer = setTimeout(() => {
       node.textContent = "";
-      node.classList.remove("account-toast");
+      node.classList.remove("account-toast", "error");
     }, 2000);
   }
   function dialogStatus(message, error = false) {
@@ -110,14 +110,13 @@
   el("account-logout").addEventListener("click", async () => {
     const button = el("account-logout");
     if (!setButtonBusy(button, true, "Signing out…")) return;
-    try { await call("/logout", {}); setSession(false); status("Signed out. Showing two preview positions."); await loadData(); }
+    try { await call("/logout", {}); setSession(false); status("Signed out."); await loadData(); }
     catch (error) { status(error.message || "Could not sign out.", true); }
     finally { setButtonBusy(button, false); }
   });
   call("/session").then(result => {
     setSession(result.authenticated, result.admin === true);
-    if (!authenticated) status("Guest preview · Sign in or register to view all positions.");
-    else status(result.fullAccess ? "Signed in. Full access is available." : "Your access has expired. Contact the administrator to renew.", false, !!result.fullAccess);
+    if (authenticated) status(result.fullAccess ? "Signed in. Full access is available." : "Your access has expired. Contact the administrator to renew.");
   }).catch(() => { setSession(false); status("Account service temporarily unavailable. Showing the guest preview.", true); });
   const match = location.hash.match(/^#reset=([A-Za-z0-9_-]{43})$/);
   if (match) {

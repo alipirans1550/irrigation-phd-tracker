@@ -4,10 +4,10 @@ A free, static website that displays matching PhD opportunities from public job 
 
 ## First-time setup
 
-1. Keep this repository public so GitHub Pages and the scheduled public workflow remain free.
+1. Keep this repository public so GitHub Pages builds remain free.
 2. Open **Settings → Pages** and set the build and deployment source to **GitHub Actions**.
 3. Open **Actions** and enable workflows if GitHub asks.
-4. Run **Update listings and publish site → Run workflow** once. The hourly run is scheduled for minute 37 of each hour in Asia/Tehran time.
+4. Run **Update listings and publish site → Run workflow** once. A Cloudflare Worker dispatches the workflow hourly at minute 17 in Asia/Tehran time; GitHub Actions also rebuilds after a push.
 5. The site URL is `https://alipirans1550.github.io/irrigation-phd-tracker/`.
 
 ## Add or change sources
@@ -45,4 +45,4 @@ Until the Worker and Turnstile site key are configured, the button keeps its exi
 
 ## Change the update interval
 
-Edit the `cron` value in `.github/workflows/deploy.yml`. It is currently set to run once per hour at minute 37 in `Asia/Tehran` time. Scheduled runs can occasionally start late due to GitHub Actions load.
+The Cloudflare Worker uses a UTC cron trigger at minute 47, which is minute 17 in `Asia/Tehran`. Scheduled runs can start a little late while GitHub Actions queues the build.

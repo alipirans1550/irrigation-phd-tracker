@@ -4,7 +4,7 @@
   const defaultKeywords = ["irrigat", "drainage", "water resources", "water management", "agricultural water",
     "drought", "heat stress", "crop water", "soil moisture", "water productivity",
     "agrohydrology", "rainfed agriculture", "water use efficiency"];
-  let admin = false, selectedEmail = "", sources = [], profiles = [], keywords = [], configLoaded = false;
+  let admin = false, selectedEmail = "", sources = [], keywords = [], configLoaded = false;
   async function request(path, data) {
     const res = await fetch(api + path, {
       method: data === undefined ? "GET" : "POST", credentials: "include", cache: "no-store",
@@ -23,9 +23,10 @@
   function syncSession(detail) {
     admin = detail?.admin === true;
     el("admin-toggle").hidden = admin;
+    el("settings-toggle").hidden = !admin;
     el("admin-panel").hidden = !admin;
     el("source-manager").hidden = !admin;
-    el("professor-manager").hidden = !admin;
+    if (!admin && el("admin-settings-panel").open) el("admin-settings-panel").close();
     el("manual-scan").hidden = !admin;
     el("manual-scan-status").hidden = !admin;
     if (admin) {
@@ -43,6 +44,13 @@
   }
   window.addEventListener("irrig8-session", event => syncSession(event.detail));
   if (window.irrig8Session) syncSession(window.irrig8Session);
+  el("settings-toggle").addEventListener("click", () => {
+    if (!admin) return;
+    el("admin-settings-panel").showModal();
+    el("settings-toggle").setAttribute("aria-expanded", "true");
+  });
+  el("admin-settings-close").addEventListener("click", () => el("admin-settings-panel").close());
+  el("admin-settings-panel").addEventListener("close", () => el("settings-toggle").setAttribute("aria-expanded", "false"));
   el("admin-toggle").addEventListener("click", async () => {
     el("admin-login-panel").showModal();
     el("admin-toggle").setAttribute("aria-expanded", "true");
@@ -61,7 +69,8 @@
   });
   el("admin-forgot").addEventListener("click", () => {
     el("admin-login-panel").close();
-    status("account-status", "Use the contact form to request administrator recovery. Never include your password.");
+    el("contact").scrollIntoView({ behavior: "smooth" });
+    el("contact-email").focus({ preventScroll: true });
   });
   el("admin-login-form").addEventListener("submit", async event => {
     event.preventDefault();
@@ -76,7 +85,8 @@
       window.irrig8SetSession(true, true);
       status("admin-login-status", "");
       await loadData();
-      el("admin-panel").scrollIntoView({ behavior: "smooth" });
+      el("admin-settings-panel").showModal();
+      el("settings-toggle").setAttribute("aria-expanded", "true");
     } catch (e) {
       if (/incorrect|credentials/i.test(e.message || "")) showLoginHelp("admin-login-status", e.message);
       else status("admin-login-status", e.message, true);
@@ -162,13 +172,19 @@
   function sourceCountText(name) {
     const counts = window.irrig8SourceCounts;
     const scan = window.irrig8SourceStatuses?.[name];
-    const visible = counts ? (counts[name] || 0) + " visible" : "Count unavailable";
-    if (!scan) return visible + " · No scan report";
+    const visible = counts ? (counts[name] || 0) + " visible" : "0 visible";
+    if (!scan) return visible + " · Waiting for its first scan";
     if (!scan.enabled) return visible + " · Disabled";
-    if (scan.error) return visible + " · " + scan.error;
+    if (scan.error) {
+      const issue = /403|forbidden/i.test(scan.error) ? "Page denied access (403)"
+        : /404|not found/i.test(scan.error) ? "Page not found (404)"
+        : /timeout/i.test(scan.error) ? "Page timed out" : "Page could not be reached";
+      return visible + " · " + issue;
+    }
     if (scan.closed) return visible + " · Programme closed";
-    if (!scan.entries_checked) return visible + " · Page reached; no listings detected";
-    return visible + " · " + scan.entries_checked + " listings parsed" +
+    if (!scan.pages) return visible + " · No page read in the last scan";
+    if (!scan.entries_checked) return visible + " · Page read; no vacancy entries found";
+    return visible + " · " + scan.entries_checked + " listings checked" +
       (scan.warning ? " · " + scan.warning : "");
   }
   window.addEventListener("irrig8-source-counts", () => {
@@ -179,16 +195,21 @@
   function sourceRow(source) {
     const row = document.createElement("div"); row.className = "scanner-row";
     const name = input(source.name, "text", "Source name");
+    name.className = "scanner-source-name";
     name.maxLength = 100; name.setAttribute("aria-label", "Source name");
     const url = input(source.url, "url", "https://example.org/jobs");
+    url.className = "scanner-source-url";
     url.setAttribute("aria-label", "Source URL");
     const label = document.createElement("label"), enabled = document.createElement("input");
+    label.className = "scanner-source-active";
     enabled.type = "checkbox"; enabled.checked = source.enabled !== false; label.append(enabled, " Active");
     const count = document.createElement("span");
     count.className = "source-visible-count";
     count.dataset.sourceName = source.name;
     count.textContent = sourceCountText(source.name);
-    row.append(name, url, label, count, button("Remove", () => { row.remove(); sources = sources.filter(s => s.row !== row); }));
+    const remove = button("Remove", () => { row.remove(); sources = sources.filter(s => s.row !== row); });
+    remove.classList.add("scanner-source-remove");
+    row.append(name, url, label, count, remove);
     el("scanner-sources").append(row);
     sources.push({ original: source, row, name, url, enabled });
   }
@@ -198,7 +219,7 @@
       const res = await fetch("sources.json", { cache: "no-store" });
       if (!res.ok) throw new Error("Could not load default sources.");
       const defaults = await res.json();
-      if (!config) config = { sources: defaults, keywords: defaultKeywords, sourcePackVersion: 3 };
+      if (!config) config = { sources: defaults, keywords: defaultKeywords, sourcePackVersion: 4 };
       const version = Number(config.sourcePackVersion || 0);
       if (version < 2) {
         const existing = new Set(config.sources.map(s => s.url));
@@ -218,7 +239,28 @@
         });
         config.sourcePackVersion = 3;
       }
-      sources = []; profiles = config.professors || []; renderProfiles(); el("scanner-sources").replaceChildren();
+      if (version < 4) {
+        const lundUrl = "https://www.lunduniversity.lu.se/vacancies";
+        const aliases = new Set(["https://lu.se/vacancies", "https://www.lu.se/vacancies"]);
+        const aliasSource = config.sources.find(source => aliases.has(String(source.url || "").replace(/\/$/, "")));
+        if (aliasSource) {
+          aliasSource.url = lundUrl;
+          aliasSource.organization = aliasSource.organization || "Lund University";
+          aliasSource.country = aliasSource.country || "Sweden";
+        }
+        const unique = new Map();
+        for (const source of config.sources) {
+          const existingSource = unique.get(source.url);
+          if (existingSource) {
+            existingSource.enabled = existingSource.enabled !== false && source.enabled !== false;
+          } else unique.set(source.url, source);
+        }
+        config.sources = [...unique.values()];
+        const existing = new Set(config.sources.map(source => source.url));
+        config.sources.push(...defaults.filter(source => source.pack_version === 4 && !existing.has(source.url)));
+        config.sourcePackVersion = 4;
+      }
+      sources = []; el("scanner-sources").replaceChildren();
       for (const source of config.sources) sourceRow(source);
       keywords = [...(version ? config.keywords || [] : config.keywords?.length ? config.keywords : defaultKeywords)]; renderKeywords();
       configLoaded = true;
@@ -253,50 +295,13 @@
     if (!configLoaded) return;
     const config = {
       sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
-      professors: profiles,
-      keywords, sourcePackVersion: 3,
+      keywords, sourcePackVersion: 4,
     };
     try {
       const result = await request("/admin/config", { config });
       status("scanner-status", result.queued ? "Saved and scan queued." : "Saved, but the scan could not be queued. Try Manual scan.", !result.queued);
     }
     catch (e) { status("scanner-status", e.message, true); }
-    } finally { setButtonBusy(submit, false); }
-  });
-  function renderProfiles() {
-    const list = el("professor-list"); list.replaceChildren();
-    profiles.forEach((profile, index) => {
-      const row = document.createElement("div"); row.className = "admin-user-row";
-      const label = document.createElement("span"); label.textContent = profile.name + " · " + profile.jobUrl;
-      row.append(label, button("Remove", () => {
-        profiles.splice(index, 1); renderProfiles();
-        status("professor-status", "Removed from draft. Save scanner settings to apply.");
-      }));
-      list.append(row);
-    });
-  }
-  el("professor-form").addEventListener("submit", async event => {
-    event.preventDefault();
-    const submit = event.target.querySelector('button[type="submit"]');
-    if (!setButtonBusy(submit, true, "Saving…")) return;
-    try {
-    if (!configLoaded) return status("professor-status", "Load scanner settings first.", true);
-    const profile = {};
-    for (const key of ["job", "name", "email", "website", "university", "linkedin", "scholar"]) {
-      const value = el("prof-" + key).value.trim();
-      if (key === "job") profile.jobUrl = value; else profile[key] = value;
-    }
-    if (![profile.jobUrl, profile.website, profile.university, profile.linkedin, profile.scholar].every(v => !v || /^https:\/\//i.test(v)))
-      return status("professor-status", "Use HTTPS links.", true);
-    profiles.push(profile);
-    try {
-      await request("/admin/config", { config: {
-        sources: sources.map(s => ({ ...s.original, name: s.name.value.trim(), url: s.url.value.trim(), enabled: s.enabled.checked })),
-        keywords, sourcePackVersion: 3,
-        professors: profiles,
-      } });
-      event.target.reset(); renderProfiles(); status("professor-status", "Profile saved.");
-    } catch (e) { profiles.pop(); status("professor-status", e.message, true); }
     } finally { setButtonBusy(submit, false); }
   });
   el("contact-form").addEventListener("focusin", () => {

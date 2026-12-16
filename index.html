@@ -6,7 +6,7 @@
     <meta name="description" content="A focused tracker for PhD positions in agricultural irrigation, water management, and crop stress." />
     <title>Irrig8 · PhD Finder</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg?v=4" />
-    <link rel="stylesheet" href="styles.css?v=13" />
+    <link rel="stylesheet" href="styles.css?v=14" />
   </head>
   <body>
     <header class="topbar">
@@ -19,6 +19,7 @@
         <span class="update-pill"><span class="pulse" aria-hidden="true"></span> Hourly scan</span>
         <button id="account-toggle" class="secondary-button" type="button" aria-expanded="false">Sign in / Register</button>
         <button id="admin-toggle" class="secondary-button" type="button" aria-expanded="false">Admin sign in</button>
+        <button id="settings-toggle" class="secondary-button" type="button" aria-expanded="false" hidden>Settings</button>
         <button id="account-logout" class="secondary-button" type="button" hidden>Sign out</button>
       </div>
     </header>
@@ -66,6 +67,55 @@
         </form>
         <p id="admin-login-status" role="status" aria-live="polite"></p>
       </dialog>
+      <dialog id="admin-settings-panel" class="account-panel settings-dialog" aria-labelledby="settings-title">
+        <button id="admin-settings-close" class="dialog-close" type="button" aria-label="Close settings">×</button>
+        <p class="eyebrow">Administrator</p>
+        <h2 id="settings-title">Settings</h2>
+        <p class="settings-intro">Manage accounts, scanning, and the sources used for new listings.</p>
+  <section id="admin-panel" class="admin-settings-section" aria-labelledby="admin-panel-title" hidden>
+          <p class="eyebrow">Administrator</p>
+          <h2 id="admin-panel-title">Users and password</h2>
+          <h3>Change admin password</h3>
+          <form id="admin-password-form">
+            <label>Current password <input id="admin-current" type="password" autocomplete="current-password" maxlength="128" required /></label>
+            <label>New password <input id="admin-new" type="password" autocomplete="new-password" minlength="12" maxlength="128" required /></label>
+            <button class="primary-button" type="submit">Change password</button>
+          </form>
+          <h3>Manage users</h3>
+          <button id="admin-refresh" class="secondary-button" type="button">Refresh users</button>
+          <div id="admin-users"></div>
+          <form id="user-password-form" hidden>
+            <label>New password for <span id="selected-user"></span>
+              <input id="user-new-password" type="password" autocomplete="new-password" maxlength="128" required />
+            </label>
+            <div class="account-actions">
+              <button class="primary-button" type="submit">Reset user password</button>
+              <button id="cancel-user-reset" class="text-button" type="button">Cancel</button>
+            </div>
+          </form>
+          <p id="admin-status" role="status" aria-live="polite"></p>
+        </section>
+  <section id="source-manager" class="admin-settings-section" hidden>
+          <p class="eyebrow">Scanner settings</p>
+          <h2>Sources and keywords</h2>
+          <p>Changes apply to the next scan.</p>
+          <form id="scanner-form">
+            <details class="keyword-settings"><summary>Search keywords</summary>
+              <p>Keywords used when scanning for positions.</p>
+              <div id="keyword-list" class="keyword-list"></div>
+              <label>Add keyword <input id="keyword-input" maxlength="80" type="text" /></label>
+              <button id="add-keyword" class="secondary-button" type="button">Add keyword</button>
+            </details>
+            <details class="keyword-settings"><summary>Search sources</summary>
+            <div id="scanner-sources"></div>
+            <button id="add-scanner-source" class="secondary-button" type="button">Add source</button>
+
+            </details>
+            <button class="primary-button" type="submit">Save scanner settings</button>
+          </form>
+          <p id="scanner-status" role="status" aria-live="polite"></p>
+        </section>
+      </dialog>
       <p id="account-status" class="account-status" role="status" aria-live="polite"></p>
       <section class="hero">
         <div class="hero-copy">
@@ -86,7 +136,7 @@
       <section class="stats" aria-label="Listing summary">
         <div class="stat-card"><span class="stat-icon" aria-hidden="true">▤</span><span class="stat-label">Matching positions</span><strong id="result-count">—</strong></div>
         <div class="stat-card"><span class="stat-icon" aria-hidden="true">◷</span><span class="stat-label">Known deadlines</span><strong id="open-count">—</strong></div>
-        <div class="stat-card"><span class="stat-icon" aria-hidden="true">◎</span><span class="stat-label">Sources read</span><strong id="source-count">—</strong></div>
+        <div class="stat-card"><span class="stat-icon" aria-hidden="true">◎</span><span class="stat-label">Sources checked</span><strong id="source-count">—</strong></div>
       </section>
 
       <section id="positions" class="listing-section">
@@ -168,66 +218,7 @@
         <p class="source-note">Always confirm the details, funding, eligibility, and deadline on the institution’s original listing.</p>
       </section>
 
-      <section id="admin-panel" class="account-panel admin-panel" aria-labelledby="admin-panel-title" hidden>
-        <p class="eyebrow">Administrator</p>
-        <h2 id="admin-panel-title">Admin dashboard</h2>
-        <h3>Change admin password</h3>
-        <form id="admin-password-form">
-          <label>Current password <input id="admin-current" type="password" autocomplete="current-password" maxlength="128" required /></label>
-          <label>New password <input id="admin-new" type="password" autocomplete="new-password" minlength="12" maxlength="128" required /></label>
-          <button class="primary-button" type="submit">Change password</button>
-        </form>
-        <h3>Manage users</h3>
-        <button id="admin-refresh" class="secondary-button" type="button">Refresh users</button>
-        <div id="admin-users"></div>
-        <form id="user-password-form" hidden>
-          <label>New password for <span id="selected-user"></span>
-            <input id="user-new-password" type="password" autocomplete="new-password" maxlength="128" required />
-          </label>
-          <div class="account-actions">
-            <button class="primary-button" type="submit">Reset user password</button>
-            <button id="cancel-user-reset" class="text-button" type="button">Cancel</button>
-          </div>
-        </form>
-        <p id="admin-status" role="status" aria-live="polite"></p>
-      </section>
-      <section id="source-manager" class="account-panel admin-panel" hidden>
-        <p class="eyebrow">Scanner settings</p>
-        <h2>Sources and keywords</h2>
-        <p>Changes apply to the next scan.</p>
-        <form id="scanner-form">
-          <details class="keyword-settings"><summary>Search keywords</summary>
-            <p>Keywords used when scanning for positions.</p>
-            <div id="keyword-list" class="keyword-list"></div>
-            <label>Add keyword <input id="keyword-input" maxlength="80" type="text" /></label>
-            <button id="add-keyword" class="secondary-button" type="button">Add keyword</button>
-          </details>
-          <details class="keyword-settings"><summary>Search sources</summary>
-          <div id="scanner-sources"></div>
-          <button id="add-scanner-source" class="secondary-button" type="button">Add source</button>
 
-          </details>
-          <button class="primary-button" type="submit">Save scanner settings</button>
-        </form>
-        <p id="scanner-status" role="status" aria-live="polite"></p>
-      </section>
-      <section id="professor-manager" class="account-panel admin-panel" hidden>
-        <p class="eyebrow">Administrator</p>
-        <h2>Related professors</h2>
-        <p>Add verified public profiles for a position. Use its exact listing URL.</p>
-        <form id="professor-form">
-          <label>Position URL <input id="prof-job" type="url" required /></label>
-          <label>Professor name <input id="prof-name" maxlength="120" required /></label>
-          <label>Public email <input id="prof-email" type="email" /></label>
-          <label>Website <input id="prof-website" type="url" /></label>
-          <label>University profile <input id="prof-university" type="url" /></label>
-          <label>LinkedIn <input id="prof-linkedin" type="url" /></label>
-          <label>Google Scholar <input id="prof-scholar" type="url" /></label>
-          <button class="primary-button" type="submit">Save profile</button>
-        </form>
-        <div id="professor-list"></div>
-        <p id="professor-status" role="status" aria-live="polite"></p>
-      </section>
       <section id="contact" class="account-panel contact-panel" aria-labelledby="contact-title">
         <div class="contact-art" aria-hidden="true"><img src="field-water.webp" alt="" loading="lazy" /></div>
         <div class="contact-copy">
@@ -249,9 +240,9 @@
       <span>Irrig8 · PhD Finder</span>
       <span>Listings are collected automatically. Visit the original posting and verify details before contacting professors. The site is currently free; report issues through Contact.</span>
     </footer>
-    <script src="scan-config.js?v=13" defer></script>
-    <script src="app.js?v=13" defer></script>
-    <script src="account.js?v=13" defer></script>
-    <script src="admin.js?v=13" defer></script>
+    <script src="scan-config.js?v=14" defer></script>
+    <script src="app.js?v=14" defer></script>
+    <script src="account.js?v=14" defer></script>
+    <script src="admin.js?v=14" defer></script>
   </body>
 </html>
