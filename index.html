@@ -189,23 +189,25 @@
           </label>
         </div>
 
-        <div class="scope" role="group" aria-label="Filter by relevance">
-          <button type="button" value="all" aria-pressed="true">All positions</button>
-          <button type="button" value="priority" aria-pressed="false">Closest matches</button>
-          <button type="button" value="related" aria-pressed="false">Related fields</button>
-        </div>
-        <div class="view-toolbar">
-          <span id="view-label">Card layout</span>
-          <div class="view-options" role="group" aria-labelledby="view-label">
-            <button type="button" data-view="horizontal" aria-pressed="true">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="6" rx="1.5"/><rect x="2" y="11" width="16" height="6" rx="1.5"/></svg> Horizontal
-            </button>
-            <button type="button" data-view="grid" aria-pressed="false">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="7" height="6" rx="1"/><rect x="11" y="3" width="7" height="6" rx="1"/><rect x="2" y="11" width="7" height="6" rx="1"/><rect x="11" y="11" width="7" height="6" rx="1"/></svg> Grid
-            </button>
-            <button type="button" data-view="compact" aria-pressed="false">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg> Compact
-            </button>
+        <div class="scope-row">
+          <div class="scope" role="group" aria-label="Filter by relevance">
+            <button type="button" value="all" aria-pressed="true">All positions</button>
+            <button type="button" value="priority" aria-pressed="false">Closest matches</button>
+            <button type="button" value="related" aria-pressed="false">Related fields</button>
+          </div>
+          <div class="view-toolbar">
+            <span id="view-label">Card layout</span>
+            <div class="view-options" role="group" aria-labelledby="view-label">
+              <button type="button" data-view="horizontal" aria-pressed="true">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="6" rx="1.5"/><rect x="2" y="11" width="16" height="6" rx="1.5"/></svg> Horizontal
+              </button>
+              <button type="button" data-view="grid" aria-pressed="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="7" height="6" rx="1"/><rect x="11" y="3" width="7" height="6" rx="1"/><rect x="2" y="11" width="7" height="6" rx="1"/><rect x="11" y="11" width="7" height="6" rx="1"/></svg> Grid
+              </button>
+              <button type="button" data-view="compact" aria-pressed="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg> Compact
+              </button>
+            </div>
           </div>
         </div>
         <div id="status-note" class="status-note" hidden></div>

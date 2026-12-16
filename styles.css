@@ -610,3 +610,42 @@ select { padding-top: 8px; padding-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .country-flag-badge { transition: none; }
 }
+
+/* Keep the position filters and card layout controls on one shared row. */
+.scope-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+.scope-row .scope { flex: 0 1 auto; margin: 0; }
+.scope-row .view-toolbar { flex: 0 0 auto; margin: 0; }
+
+/* Carry the green top accent into a soft fade along the card's left edge. */
+.job-card {
+  transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.job-card::before {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: auto;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, #288362 0%, #b4d784 48%, transparent 100%) top left / 100% 2px no-repeat,
+    linear-gradient(180deg, rgba(40,131,98,.86) 0%, rgba(40,131,98,0) 100%) top left / 2px 100% no-repeat;
+  pointer-events: none;
+}
+.job-card > * { position: relative; z-index: 1; }
+.job-card:hover { background-color: #f8f9f8; }
+
+@media (max-width: 760px) {
+  .scope-row { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+  .scope-row .scope { flex: 1 1 100%; }
+  .scope-row .view-toolbar { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .job-card { transition: none; }
+}
