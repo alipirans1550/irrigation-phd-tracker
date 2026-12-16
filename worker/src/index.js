@@ -26,6 +26,34 @@ function githubHeaders(token) {
   };
 }
 
+async function dispatchScan(env) {
+  if (!env.GITHUB_TOKEN) throw new Error("GitHub token is not configured.");
+  const repoPath = `repos/${encodeURIComponent(env.GITHUB_OWNER)}/${encodeURIComponent(env.GITHUB_REPO)}`;
+  const workflowPath = encodeURIComponent(env.GITHUB_WORKFLOW);
+  const apiRoot = `https://api.github.com/${repoPath}`;
+  const headers = githubHeaders(env.GITHUB_TOKEN);
+  const runsResponse = await fetch(`${apiRoot}/actions/workflows/${workflowPath}/runs?per_page=10`, { headers });
+  if (!runsResponse.ok) throw new Error(`Workflow run lookup returned ${runsResponse.status}.`);
+  const runsData = await runsResponse.json();
+  const activeRun = (runsData.workflow_runs || []).find((run) => run.status === "queued" || run.status === "in_progress");
+  if (activeRun) return { ok: true, alreadyRunning: true, message: "A scan is already running." };
+
+  const dispatchResponse = await fetch(`${apiRoot}/actions/workflows/${workflowPath}/dispatches`, {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: env.GITHUB_REF || "main" }),
+  });
+  if (dispatchResponse.status !== 204 && dispatchResponse.status !== 200) {
+    throw new Error(`Workflow dispatch returned ${dispatchResponse.status}.`);
+  }
+  return { ok: true, message: "Scan started." };
+}
+
+async function runScheduledScan(env) {
+  const result = await dispatchScan(env);
+  console.info(result.alreadyRunning ? "Hourly scan skipped; one is already active." : "Hourly scan dispatched to GitHub Actions.");
+}
+
 const scanWorker = {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -78,35 +106,12 @@ const scanWorker = {
       return responseJson({ message: "The security check did not pass. Please try again." }, 403, origin);
     }
 
-    const repoPath = `repos/${encodeURIComponent(env.GITHUB_OWNER)}/${encodeURIComponent(env.GITHUB_REPO)}`;
-    const workflowPath = encodeURIComponent(env.GITHUB_WORKFLOW);
-    const apiRoot = `https://api.github.com/${repoPath}`;
-    const headers = githubHeaders(env.GITHUB_TOKEN);
-
     try {
-      const runsResponse = await fetch(`${apiRoot}/actions/workflows/${workflowPath}/runs?per_page=10`, { headers });
-      if (!runsResponse.ok) {
-        console.error("GitHub workflow status check failed:", runsResponse.status);
-        return responseJson({ message: "The scan service could not check whether another scan is running." }, 502, origin);
-      }
-      const runsData = await runsResponse.json();
-      const activeRun = (runsData.workflow_runs || []).find((run) => run.status === "queued" || run.status === "in_progress");
-      if (activeRun) {
-        return responseJson({ ok: true, alreadyRunning: true, message: "A scan is already running." }, 202, origin);
-      }
-
-      const dispatchResponse = await fetch(`${apiRoot}/actions/workflows/${workflowPath}/dispatches`, {
-        method: "POST",
-        headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ ref: env.GITHUB_REF || "main" }),
-      });
-      if (dispatchResponse.status !== 204 && dispatchResponse.status !== 200) {
-        console.error("GitHub workflow dispatch failed:", dispatchResponse.status);
-        return responseJson({ message: "GitHub could not start the scan. Check the scan setup and try again." }, 502, origin);
-      }
-      return responseJson({ ok: true, message: "Scan started." }, 202, origin);
-    } catch {
-      return responseJson({ message: "GitHub could not be reached. Try again shortly." }, 502, origin);
+      const result = await dispatchScan(env);
+      return responseJson(result, 202, origin);
+    } catch (error) {
+      console.error("Manual scan dispatch failed:", error?.message || "Unknown error.");
+      return responseJson({ message: "The scan service could not start the workflow. Try again shortly." }, 502, origin);
     }
   },
 };
@@ -804,6 +809,12 @@ async function handleAdminOrContact(request, env, origin) {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(runScheduledScan(env).catch((error) => {
+      console.error("Hourly scan dispatch failed:", error?.message || "Unknown error.");
+      throw error;
+    }));
+  },
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
     if (path === "/scan") {
