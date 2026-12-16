@@ -649,3 +649,8 @@ select { padding-top: 8px; padding-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .job-card { transition: none; }
 }
+
+
+/* Keep the card layout controls beside the relevance filters. */
+.scope-row { justify-content: flex-start; gap: 8px 14px; }
+.scope-row .view-toolbar { margin: 0 0 0 4px; }
