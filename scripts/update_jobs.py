@@ -1952,7 +1952,7 @@ def collect(sources, previous, fetch_page=fetch):
     prior = {j["url"]: j for j in previous if not expired(j) and normalize_url(j.get("url", ""))}
     statuses = [None] * len(sources)
     batches = [[] for _ in sources]
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=12) as pool:
         active = {}
         for i, s in enumerate(sources):
             if s.get("enabled", True):

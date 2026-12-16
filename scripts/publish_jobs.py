@@ -34,7 +34,31 @@ def migrate_sources(settings, defaults):
                         source[key] = revision[key]
                 source["previous_url"] = revision["previous_url"]
                 source["revision"] = 3
-    settings["sourcePackVersion"] = max(version, 3)
+    if version < 4:
+        # Earlier user-added lu.se links returned 403; keep them pointed at the
+        # public English vacancy page without losing their enabled setting.
+        aliases = {"https://lu.se/vacancies", "https://www.lu.se/vacancies"}
+        canonical = "https://www.lunduniversity.lu.se/vacancies"
+        for source in sources:
+            if source.get("url", "").rstrip("/").lower() in aliases:
+                source["url"] = canonical
+                source["organization"] = source.get("organization") or "Lund University"
+                source["country"] = source.get("country") or "Sweden"
+        unique = {}
+        for source in sources:
+            url = source.get("url", "")
+            if url in unique:
+                # Preserve an administrator's disabled choice if either duplicate was disabled.
+                unique[url]["enabled"] = unique[url].get("enabled", True) and source.get("enabled", True)
+                continue
+            unique[url] = source
+        sources[:] = unique.values()
+        known = {source["url"] for source in sources}
+        for source in defaults:
+            if source.get("pack_version") == 4 and source["url"] not in known:
+                sources.append(source)
+                known.add(source["url"])
+    settings["sourcePackVersion"] = max(version, 4)
     return sources
 
 
