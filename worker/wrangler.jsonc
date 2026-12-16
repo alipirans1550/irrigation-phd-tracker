@@ -3,6 +3,10 @@
   "name": "irrigation-phd-scan-trigger",
   "main": "src/index.js",
   "compatibility_date": "2026-12-14",
+  // 47 UTC is 17:17 in Asia/Tehran.
+  "triggers": {
+    "crons": ["47 * * * *"]
+  },
   "routes": [
     {
       "pattern": "scan.irrig8.ir",
