@@ -807,7 +807,7 @@ function professorPhotoProxyUrl(person) {
   const profileUrl = officialProfileUrl(person);
   if (!profileUrl) return "";
   const proxy = new URL("https://scan.irrig8.ir/api/professor-photo");
-  proxy.searchParams.set("profile", profileUrl);
+  proxy.searchParams.set("profile", profileUrl); proxy.searchParams.set("name", person.name); proxy.searchParams.set("v", "2");
   
   return proxy.href;
 }
