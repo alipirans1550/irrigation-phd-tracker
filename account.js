@@ -21,10 +21,17 @@
     el("account-dialog-status").classList.toggle("error", error);
   }
   async function call(path, data) {
-    const response = await fetch(api + path, {
-      method: data === undefined ? "GET" : "POST", credentials: "include", cache: "no-store",
-      ...(data === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }),
-    });
+    let response;
+    try {
+      response = await fetch(api + path, {
+        method: data === undefined ? "GET" : "POST", credentials: "include", cache: "no-store", signal: AbortSignal.timeout(12000),
+        ...(data === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }),
+      });
+    } catch (error) {
+      if (error?.name === "AbortError" || error?.name === "TimeoutError") throw new Error("The sign-in service is taking too long. Please try again.");
+      if (error instanceof TypeError) throw new Error("Could not reach the Irrig8 sign-in service. Check your connection and try again.");
+      throw error;
+    }
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.message || "Account service unavailable.");
     return result;
@@ -96,7 +103,7 @@
     const action = mode;
     submitForm(event, "/" + action, { email: el("account-email").value, password: el("account-password").value },
       action === "register" ? "Creating account…" : "Signing in…", async () => {
-        setSession(true); status("Signed in. All positions are available.", false, true); await loadData();
+        setSession(true); status("Signed in. All positions are available.", false, true); void loadData({ force: true });
       });
   });
   el("forgot-form").addEventListener("submit", event =>

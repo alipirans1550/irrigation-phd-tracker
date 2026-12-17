@@ -385,47 +385,75 @@ function renderUpdateStatus(data) {
   note.textContent = "Source coverage · " + parts.join(" · ") + ". See source details in scanner settings.";
 }
 
-async function loadData() {
-  try {
-    let data;
-    let privateServiceAvailable = false;
-    try {
-      const response = await fetch("https://scan.irrig8.ir/api/jobs", { credentials: "include", cache: "no-store" });
-      if (!response.ok) throw new Error("Private listing service unavailable");
-      data = await response.json();
-      applySiteAppearance(data.siteAppearance);
-      privateServiceAvailable = true;
-    } catch {
-      const response = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
-      if (!response.ok) throw new Error("Listing data is not available yet");
-      data = await response.json();
-      data.jobs = Array.isArray(data.jobs) ? data.jobs.slice(0, 2) : [];
-    }
-    window.irrig8SourceCounts = data.sourceCounts || null;
-    state.jobs = Array.isArray(data.jobs) ? data.jobs : [];
-    state.sources = Array.isArray(data.sources) ? data.sources : [];
-    window.irrig8SourceStatuses = Object.fromEntries(state.sources.map(s => [s.name, s]));
-    window.dispatchEvent(new CustomEvent("irrig8-source-counts", { detail: window.irrig8SourceCounts }));
-    state.updatedAt = data.updated_at || "";
-    renderUpdateStatus(data);
-    if (data.authenticated && !data.fullAccess) {
-      $("status-note").hidden = false;
-      $("status-note").textContent = "Your full access has expired. Contact the administrator to renew.";
-    }
-    if (!privateServiceAvailable) {
-      $("status-note").hidden = false;
-      $("status-note").textContent = "Full listing service is temporarily unavailable. Showing the public preview.";
-    }
-  } catch (error) {
-    state.jobs = [];
-    state.sources = [];
-    state.updatedAt = "";
-    $("last-updated").textContent = "Waiting for the first successful scan";
+let activeListingLoad = null;
+let listingLoadRevision = 0;
+function applyListingPayload(data, privateServiceAvailable, revision) {
+  if (revision !== listingLoadRevision) return;
+  applySiteAppearance(data.siteAppearance);
+  window.irrig8SourceCounts = data.sourceCounts || null;
+  state.jobs = Array.isArray(data.jobs) ? data.jobs : [];
+  state.sources = Array.isArray(data.sources) ? data.sources : [];
+  window.irrig8SourceStatuses = Object.fromEntries(state.sources.map(s => [s.name, s]));
+  window.dispatchEvent(new CustomEvent("irrig8-source-counts", { detail: window.irrig8SourceCounts }));
+  state.updatedAt = data.updated_at || "";
+  renderUpdateStatus(data);
+  if (data.authenticated && !data.fullAccess) {
     $("status-note").hidden = false;
-    $("status-note").textContent = "The site is online, but its listing data has not been published yet. Check the repository’s Actions tab after setup.";
+    $("status-note").textContent = "Your full access has expired. Contact the administrator to renew.";
+  } else if (privateServiceAvailable === false) {
+    $("status-note").hidden = false;
+    $("status-note").textContent = "Full listing service is temporarily unavailable. Showing the public preview.";
   }
   updateCountryOptions();
   render();
+}
+
+async function readPublicPreview() {
+  const response = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
+  if (!response.ok) throw new Error("Listing data is not available yet");
+  const data = await response.json();
+  data.jobs = Array.isArray(data.jobs) ? data.jobs.slice(0, 2) : [];
+  return data;
+}
+
+async function loadData({ force = false } = {}) {
+  if (activeListingLoad && !force) return activeListingLoad;
+  const revision = ++listingLoadRevision;
+  const task = (async () => {
+    const previewPromise = readPublicPreview().then(data => ({ data, source: "preview" })).catch(error => ({ error, source: "preview" }));
+    const privatePromise = fetch("https://scan.irrig8.ir/api/jobs", {
+      credentials: "include", cache: "no-store", signal: AbortSignal.timeout(12000),
+    }).then(async response => {
+      if (!response.ok) throw new Error("Full listing service unavailable");
+      return response.json();
+    }).then(data => ({ data, private: true, source: "private" })).catch(error => ({ error, source: "private" }));
+    const first = await Promise.race([previewPromise, privatePromise]);
+    if (first.data && first.private) {
+      applyListingPayload(first.data, true, revision);
+    } else if (first.data) {
+      applyListingPayload(first.data, null, revision);
+      const privateResult = await privatePromise;
+      if (privateResult.data) applyListingPayload(privateResult.data, true, revision);
+      else applyListingPayload(first.data, false, revision);
+    } else if (first.source === "private") {
+      const preview = await previewPromise;
+      if (preview.data) applyListingPayload(preview.data, false, revision);
+      else throw first.error || preview.error || new Error("Listing service unavailable");
+    } else {
+      const privateResult = await privatePromise;
+      if (privateResult.data) applyListingPayload(privateResult.data, true, revision);
+      else throw privateResult.error || first.error || new Error("Listing service unavailable");
+    }
+  })().catch(error => {
+    if (revision !== listingLoadRevision) return;
+    state.jobs = []; state.sources = []; state.updatedAt = "";
+    $("last-updated").textContent = "Waiting for the first successful scan";
+    $("status-note").hidden = false;
+    $("status-note").textContent = "The site is online, but its listing data has not been published yet.";
+    updateCountryOptions(); render();
+  }).finally(() => { if (activeListingLoad === task) activeListingLoad = null; });
+  activeListingLoad = task;
+  return task;
 }
 
 let turnstileScriptPromise = null;
@@ -577,6 +605,18 @@ function setButtonBusy(button, busy, label) {
 
 const professorState = { researchers: [], query: "", country: "", topic: "", sort: "relevance", scope: "all", minMatch: 20, maxMatch: 100, view: "horizontal", shown: 40 };
 const professorProfileCache = new Map();
+const PROFESSOR_DIRECTORY_CACHE = "irrig8-professor-directory-v1";
+let professorDirectoryLoad = null;
+let professorDirectoryMeta = { lastScanAt: 0, lastScanCount: 0, sourceCount: 0 };
+let professorSeedRecords = [];
+let professorProfileObserver = null;
+if ("IntersectionObserver" in window) {
+  professorProfileObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    professorProfileObserver.unobserve(entry.target);
+    loadOfficialProfile(entry.target.__researcher, entry.target);
+  }), { rootMargin: "220px 0px" });
+}
 
 function setAppView(app, updateUrl = true) {
   const active = app === "professors" ? "professors" : "phd";
@@ -588,7 +628,7 @@ function setAppView(app, updateUrl = true) {
   if (footer) footer.textContent = active === "professors" ? "Irrig8 · Professor Finder" : "Irrig8 · PhD Finder";
   const footerNote = document.querySelector("footer span:last-child");
   if (footerNote) footerNote.textContent = active === "professors"
-    ? "Search runs when you request it and uses the researchers named in Irrig8’s current university opportunity listings. Verify each profile on the institution’s site."
+    ? "Browse a saved directory of researchers whose published interests match Irrig8 topics. Their connection to an open PhD position is shown separately; confirm details on the institution’s official profile."
     : "Listings are collected automatically. Visit the original posting and verify details, funding, eligibility, and deadlines. The site is currently free; report issues through Contact.";
   document.title = active === "professors" ? "Irrig8 · Professor Finder" : "Irrig8 · PhD Finder";
   if (updateUrl) {
@@ -615,8 +655,9 @@ function setupAppChooser() {
     }
     setAppView(choice);
     close();
-    if (choice === "professors") renderProfessors();
+    if (choice === "professors") { renderProfessors(); loadProfessorDirectory(); }
   }));
+  if (initial === "professors") loadProfessorDirectory();
   window.setTimeout(() => { if (!dialog.open) dialog.showModal(); }, 320);
 }
 
@@ -624,13 +665,13 @@ function matchingProfessors() {
   const terms = searchable(professorState.query).split(/\s+/).filter(Boolean);
   const list = professorState.researchers.filter(person => {
     if (person.matchPercent < professorState.minMatch || person.matchPercent > professorState.maxMatch) return false;
-    if (professorState.country && !person.opportunities.some(item => (countryName(item.country) || "Not specified") === professorState.country)) return false;
+    if (professorState.country && (person.country || "Not specified") !== professorState.country) return false;
     const confidence = person.confidence || "listed";
     if (professorState.scope === "listed" && confidence !== "listed") return false;
     if (professorState.scope === "related" && confidence === "listed") return false;
     if (professorState.topic && !person.topics.includes(professorState.topic)) return false;
-    const text = searchable([person.name, person.role, person.affiliation, person.confidence, person.topics.join(" "),
-      person.summary, person.opportunities.map(x => [x.title, x.organization, x.country, x.source].join(" ")).join(" "),
+    const text = searchable([person.name, person.role, person.affiliation, person.country, person.confidence, person.topics.join(" "),
+      person.interests, person.summary, person.opportunities.map(x => [x.title, x.organization, x.country, x.source].join(" ")).join(" "),
       Object.keys(person.links).join(" ")].join(" "));
     return terms.every(term => text.includes(term));
   });
@@ -651,6 +692,7 @@ function officialProfileUrl(person) {
 }
 
 function loadOfficialProfile(person, card) {
+  if (!person || !card?.isConnected) return;
   const url = officialProfileUrl(person);
   if (!url || professorProfileCache.has(url)) {
     if (url && professorProfileCache.has(url)) professorProfileCache.get(url).then(result => applyProfilePreview(person, card, result));
@@ -709,7 +751,7 @@ function renderProfessorCard(person) {
   const name = document.createElement("h3"); name.textContent = person.name;
   const role = document.createElement("p"); role.className = "professor-role"; role.textContent = person.role || "Academic role not stated in the source";
   const institution = document.createElement("p"); institution.className = "professor-institution";
-  const country = person.opportunities.map(item => countryName(item.country)).find(Boolean) || "";
+  const country = countryName(person.country || person.opportunities.map(item => item.country).find(Boolean)) || "";
   const countryFlagText = country ? countryFlag(country) : "";
   institution.textContent = [countryFlagText, person.affiliation, country].filter(Boolean).join(" · ") || "Institution not stated";
   const tags = document.createElement("div"); tags.className = "professor-tags";
@@ -719,10 +761,13 @@ function renderProfessorCard(person) {
   tags.append(confidence);
   const matchTag = document.createElement("span"); matchTag.className = "tag confidence"; matchTag.textContent = `${person.matchPercent}% topic match`; tags.append(matchTag);
   if (person.topics.length) {
-    const contextLabel = document.createElement("span"); contextLabel.className = "professor-context-label"; contextLabel.textContent = "Topics in linked projects"; tags.append(contextLabel);
+    const contextLabel = document.createElement("span"); contextLabel.className = "professor-context-label"; contextLabel.textContent = "Research-interest areas"; tags.append(contextLabel);
     person.topics.forEach(topic => { const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = topic; tags.append(tag); });
   }
   main.append(name, role, institution, tags);
+  const interests = document.createElement("p"); interests.className = "professor-bio";
+  interests.textContent = person.interests || person.summary || "Research interests are described on the official profile.";
+  main.append(interests);
   const links = document.createElement("div"); links.className = "professor-links";
   const existing = { ...person.links };
   const query = [person.name, person.affiliation].filter(Boolean).join(" ");
@@ -735,7 +780,9 @@ function renderProfessorCard(person) {
   }
   main.append(links);
   const associated = document.createElement("div"); associated.className = "professor-associated";
-  const associatedCount = document.createElement("span"); associatedCount.textContent = person.opportunities.length + (person.opportunities.length === 1 ? " related opportunity" : " related opportunities");
+  const associatedCount = document.createElement("span"); associatedCount.textContent = person.opportunities.length
+    ? person.opportunities.length + (person.opportunities.length === 1 ? " linked opportunity" : " linked opportunities")
+    : "Not linked to a current listed position";
   associated.append(associatedCount);
   if (person.opportunities.length) {
     const details = document.createElement("details"); details.className = "professor-opportunities";
@@ -749,7 +796,9 @@ function renderProfessorCard(person) {
     details.append(summary, entries); associated.append(document.createElement("br"), details);
   }
   card.append(photo, main, associated);
-  loadOfficialProfile(person, card);
+  card.__researcher = person;
+  if (professorProfileObserver) professorProfileObserver.observe(card);
+  else loadOfficialProfile(person, card);
   return card;
 }
 
@@ -773,29 +822,139 @@ function renderProfessors() {
 
 function setProfessorCountryOptions() {
   const select = $("professor-country");
-  const countries = [...new Set(professorState.researchers.flatMap(person => person.opportunities.map(item => countryName(item.country))).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+  const countries = [...new Set(professorState.researchers.map(person => countryName(person.country || person.opportunities.map(item => item.country).find(Boolean))).filter(Boolean))].sort((a,b) => a.localeCompare(b));
   select.replaceChildren(new Option("🌍 All countries", ""));
   countries.forEach(country => select.append(new Option([countryFlag(country), country].filter(Boolean).join(" "), country)));
   if (countries.includes(professorState.country)) select.value = professorState.country; else professorState.country = "";
+}
+
+function normalizeProfessorRecord(person, seed = false) {
+  if (!person || typeof person.name !== "string" || !person.name.trim()) return null;
+  const profileUrl = person.profileUrl || person.profile_url || person.links?.University || "";
+  const sourceUrl = person.sourceUrl || person.source_url || person.links?.["Official source"] || "";
+  const topics = Array.isArray(person.topics) ? person.topics.filter(topic => ["Irrigation", "Water resources", "Drainage", "Drought and heat", "Crop water relations"].includes(topic)) : [];
+  const interests = String(person.interests || person.summary || "").trim();
+  return {
+    ...person,
+    name: person.name.trim(),
+    country: countryName(person.country || "") || String(person.country || ""),
+    role: String(person.role || "").trim(),
+    affiliation: String(person.affiliation || "").trim(),
+    interests,
+    summary: interests,
+    topics,
+    links: { ...(profileUrl ? { University: profileUrl } : {}), ...(sourceUrl ? { "Official source": sourceUrl } : {}), ...(person.links || {}) },
+    confidence: person.confidence || "related",
+    matchPercent: Number(person.matchPercent) || Math.min(90, 60 + topics.length * 6),
+    opportunities: Array.isArray(person.opportunities) ? person.opportunities : [],
+  };
+}
+
+function professorWebsiteCount(records) {
+  return new Set(records.map(person => person.sourceUrl || person.source_url || person.links?.["Official source"] || person.profileUrl || person.links?.University)
+    .filter(Boolean).map(value => { try { return new URL(value).hostname; } catch { return ""; } }).filter(Boolean)).size;
+}
+
+function updateProfessorDirectoryStatus() {
+  const count = professorState.researchers.length;
+  $("professor-count").textContent = String(count);
+  $("professor-source-count").textContent = String(professorDirectoryMeta.sourceCount || professorWebsiteCount(professorState.researchers));
+  const latest = professorDirectoryMeta.lastScanAt
+    ? `Last scan: ${formatDate(new Date(professorDirectoryMeta.lastScanAt * 1000).toISOString(), { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} · ${professorDirectoryMeta.lastScanCount} found.`
+    : "No manual scan yet.";
+  const status = $("professor-search-status");
+  status.classList.remove("error");
+  status.textContent = `${count} relevant researchers saved. ${latest} Browse now or refresh from current listings.`;
+}
+
+function mergeProfessorDirectory(primary, secondary) {
+  const merged = new Map();
+  for (const record of [...primary, ...secondary]) {
+    const person = normalizeProfessorRecord(record);
+    if (!person) continue;
+    const key = searchable(person.name);
+    const previous = merged.get(key);
+    if (!previous) { merged.set(key, person); continue; }
+    merged.set(key, {
+      ...previous, ...person,
+      affiliation: person.affiliation || previous.affiliation,
+      country: person.country || previous.country,
+      role: person.role || previous.role,
+      interests: person.interests || previous.interests,
+      summary: person.summary || previous.summary,
+      topics: [...new Set([...previous.topics, ...person.topics])],
+      links: { ...previous.links, ...person.links },
+      opportunities: [...new Map([...previous.opportunities, ...person.opportunities].map(item => [item.url, item])).values()],
+      confidence: previous.confidence === "listed" || person.confidence === "listed" ? "listed" : "related",
+      matchPercent: Math.max(previous.matchPercent || 0, person.matchPercent || 0),
+    });
+  }
+  return [...merged.values()];
+}
+
+async function loadProfessorDirectory({ refresh = false } = {}) {
+  if (professorDirectoryLoad && !refresh) return professorDirectoryLoad;
+  professorDirectoryLoad = (async () => {
+    const cached = (() => { try { return JSON.parse(localStorage.getItem(PROFESSOR_DIRECTORY_CACHE) || "null"); } catch { return null; } })();
+    if (cached?.researchers?.length) {
+      professorState.researchers = cached.researchers.map(person => normalizeProfessorRecord(person)).filter(Boolean);
+      professorDirectoryMeta = { ...professorDirectoryMeta, ...(cached.meta || {}) };
+      setProfessorCountryOptions(); renderProfessors(); updateProfessorDirectoryStatus();
+    }
+    let seed = [];
+    try {
+      const response = await fetch("researchers.json?v=2", { cache: "force-cache", signal: AbortSignal.timeout(7000) });
+      if (response.ok) {
+        const data = await response.json();
+        seed = (Array.isArray(data.researchers) ? data.researchers : []).map(person => normalizeProfessorRecord(person, true)).filter(Boolean);
+        professorSeedRecords = seed;
+        if (seed.length && !professorState.researchers.length) professorState.researchers = seed;
+        else if (seed.length) professorState.researchers = mergeProfessorDirectory(professorState.researchers, seed);
+        professorDirectoryMeta.sourceCount = professorWebsiteCount(seed);
+        setProfessorCountryOptions(); renderProfessors(); updateProfessorDirectoryStatus();
+      }
+    } catch { /* Use the last saved directory if the static catalogue is temporarily unavailable. */ }
+    try {
+      const response = await fetch("https://scan.irrig8.ir/api/professors", {
+        credentials: "include", cache: "no-store", signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw new Error("Saved researcher directory unavailable");
+      const data = await response.json();
+      const incoming = Array.isArray(data.researchers) ? data.researchers : [];
+      professorState.researchers = mergeProfessorDirectory(incoming, seed);
+      professorDirectoryMeta = { lastScanAt: Number(data.lastScanAt || 0), lastScanCount: Number(data.lastScanCount || 0),
+        sourceCount: Number(data.sourceCount || professorDirectoryMeta.sourceCount || 0) };
+      professorState.shown = Math.max(professorState.shown, 40);
+      setProfessorCountryOptions(); renderProfessors(); updateProfessorDirectoryStatus();
+      try { localStorage.setItem(PROFESSOR_DIRECTORY_CACHE, JSON.stringify({ researchers: professorState.researchers, meta: professorDirectoryMeta })); } catch {}
+    } catch {
+      if (!professorState.researchers.length && seed.length) professorState.researchers = seed;
+      setProfessorCountryOptions(); renderProfessors(); updateProfessorDirectoryStatus();
+    }
+  })().finally(() => { professorDirectoryLoad = null; });
+  return professorDirectoryLoad;
 }
 
 function setupProfessorFinder() {
   const challenge = createSecurityChallenge("professor-search-challenge", "professor_search");
   const button = $("professor-search-button");
   button.addEventListener("click", async () => {
-    if (!setButtonBusy(button, true, "Searching university listings…")) return;
-    const status = $("professor-search-status"); status.classList.remove("error"); status.textContent = "Checking security and searching the current university listings…";
+    if (!setButtonBusy(button, true, "Refreshing researchers…")) return;
+    const status = $("professor-search-status"); status.classList.remove("error"); status.textContent = "Checking security and refreshing researchers from current listings…";
     try {
       const token = await challenge.token();
       const response = await fetch("https://scan.irrig8.ir/api/professors/search", { method: "POST", credentials: "include", cache: "no-store",
         headers: { "Content-Type": "application/json" }, body: JSON.stringify({ turnstileToken: token }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "The researcher search could not finish.");
-      professorState.researchers = Array.isArray(data.researchers) ? data.researchers : [];
-      professorState.shown = 40; $("professor-source-count").textContent = String(data.sourcesSearched || 0);
+      professorState.researchers = mergeProfessorDirectory(Array.isArray(data.researchers) ? data.researchers : [], professorSeedRecords);
+      professorDirectoryMeta = { lastScanAt: Number(data.lastScanAt || 0), lastScanCount: Number(data.lastScanCount || data.scanCount || 0),
+        sourceCount: Number(data.sourceCount || professorDirectoryMeta.sourceCount || 0) };
+      professorState.shown = 40;
       setProfessorCountryOptions(); renderProfessors();
-      status.textContent = `${professorState.researchers.length} researchers found across ${data.searchedPositions || 0} available positions and ${data.sourcesSearched || 0} configured sources. Results are drawn from current university and PhD listing sources.`;
-      if (!professorState.researchers.length) status.textContent += " No supervisor or related researcher was listed in those records.";
+      updateProfessorDirectoryStatus();
+      status.textContent = `Latest search: ${data.scanCount || 0} researchers from ${data.searchedPositions || 0} listings. Directory: ${professorState.researchers.length}. Supervision is unconfirmed unless a listing names the researcher.`;
+      try { localStorage.setItem(PROFESSOR_DIRECTORY_CACHE, JSON.stringify({ researchers: professorState.researchers, meta: professorDirectoryMeta })); } catch {}
     } catch (error) {
       status.classList.add("error"); status.textContent = error.message || "The researcher search could not finish. Please try again.";
     } finally { challenge.reset(); setButtonBusy(button, false); }
@@ -890,7 +1049,7 @@ function updateMatchRange(changed) {
 }
 $("match-min").addEventListener("input", () => updateMatchRange("min"));
 $("match-max").addEventListener("input", () => updateMatchRange("max"));
-loadData();
+if (new URL(location.href).searchParams.get("app") !== "professors") loadData();
 
 setupAppChooser();
 setupProfessorFinder();

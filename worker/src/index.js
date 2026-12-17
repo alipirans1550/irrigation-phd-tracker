@@ -156,7 +156,11 @@ function ensureSchema(db) {
       db.prepare("CREATE TABLE IF NOT EXISTS administrator (id INTEGER PRIMARY KEY CHECK (id = 1), salt TEXT NOT NULL, password_hash TEXT NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS account_flags (email TEXT PRIMARY KEY, disabled INTEGER NOT NULL DEFAULT 0)"),
       db.prepare("CREATE TABLE IF NOT EXISTS researcher_cache (cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS researcher_directory (researcher_id TEXT PRIMARY KEY, profile_url TEXT NOT NULL DEFAULT '', payload TEXT NOT NULL, source_kind TEXT NOT NULL DEFAULT 'seed', updated_at INTEGER NOT NULL)"),
+      db.prepare("CREATE INDEX IF NOT EXISTS researcher_directory_profile ON researcher_directory(profile_url)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS researcher_directory_meta (id INTEGER PRIMARY KEY CHECK (id = 1), seed_version TEXT NOT NULL DEFAULT '', checked_at INTEGER NOT NULL DEFAULT 0, last_scan_at INTEGER NOT NULL DEFAULT 0, last_scan_count INTEGER NOT NULL DEFAULT 0)"),
       db.prepare("CREATE TABLE IF NOT EXISTS publication_health (id INTEGER PRIMARY KEY CHECK (id = 1), status TEXT NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS publication_sync (id INTEGER PRIMARY KEY CHECK (id = 1), checked_at INTEGER NOT NULL)"),
     ]).then(() => { schemaReady = true; });
   }
   return Promise.resolve();
@@ -292,7 +296,10 @@ function mergePublication(data, previous) {
 let lastPublicationSync = 0;
 async function syncPublication(db) {
   let cached = await db.prepare("SELECT digest, payload FROM sealed_cache WHERE id = 1").first();
-  if (cached && Date.now() - lastPublicationSync < 60000) return JSON.parse(cached.payload);
+  const now = Date.now();
+  const durableSync = await db.prepare("SELECT checked_at FROM publication_sync WHERE id = 1").first();
+  if (cached && ((durableSync?.checked_at && now - durableSync.checked_at < 60000) || now - lastPublicationSync < 60000))
+    return JSON.parse(cached.payload);
   let stage = "fetch";
   try {
     const response = await fetch("https://irrig8.ir/sealed.json?v=" + Date.now(), { redirect: "manual" });
@@ -305,7 +312,9 @@ async function syncPublication(db) {
     stage = "digest";
     const hash = await digest(JSON.stringify(sealed));
     if (cached?.digest === hash) {
-      lastPublicationSync = Date.now();
+      lastPublicationSync = now;
+      await db.prepare("INSERT INTO publication_sync (id, checked_at) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET checked_at = excluded.checked_at")
+        .bind(now).run();
       return JSON.parse(cached.payload);
     }
     stage = "load-key";
@@ -325,8 +334,10 @@ async function syncPublication(db) {
     stage = "save-cache";
     await db.prepare("INSERT INTO sealed_cache (id, digest, payload) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET digest = excluded.digest, payload = excluded.payload")
       .bind(hash, JSON.stringify(data)).run();
+    await db.prepare("INSERT INTO publication_sync (id, checked_at) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET checked_at = excluded.checked_at")
+      .bind(now).run();
     await db.prepare("DELETE FROM publication_health WHERE id = 1").run();
-    lastPublicationSync = Date.now();
+    lastPublicationSync = now;
     return data;
   } catch (error) {
     await db.prepare("INSERT INTO publication_health (id, status) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET status = excluded.status")
@@ -361,6 +372,126 @@ async function accessExpiry(db, session) {
 function researchWords(value) {
   return String(value || "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
     .match(/[\p{L}\d]+/gu) || [];
+}
+const DIRECTORY_TOPICS = new Set(["Irrigation", "Water resources", "Drainage", "Drought and heat", "Crop water relations"]);
+function directoryPerson(person, id, requireOfficialProfile = true) {
+  const name = String(person?.name || "").trim().slice(0, 150);
+  const affiliation = String(person?.affiliation || "").trim().slice(0, 240);
+  const country = String(person?.country || "").trim().slice(0, 100);
+  const role = String(person?.role || "").trim().slice(0, 160);
+  const interests = String(person?.interests || person?.summary || "").trim().slice(0, 700);
+  const profileUrl = publicListingUrl(person?.profileUrl || person?.profile_url || person?.links?.University || "");
+  const sourceUrl = publicListingUrl(person?.sourceUrl || person?.source_url || person?.links?.["Official source"] || "");
+  const sourceOffer = publicListingUrl(person?.links?.["Source offer"] || person?.links?.["Official project"] || person?.links?.["Official call"] || "");
+  const topics = [...new Set((Array.isArray(person?.topics) ? person.topics : []).filter(topic => DIRECTORY_TOPICS.has(topic)))];
+  if (!name || !affiliation || (!country && requireOfficialProfile) || !interests || (!profileUrl && (requireOfficialProfile || !sourceOffer)) || !topics.length) return null;
+  const links = { ...(profileUrl ? { University: profileUrl } : {}), ...(sourceOffer ? { "Source offer": sourceOffer } : {}) };
+  if (sourceUrl) links["Official source"] = sourceUrl;
+  for (const label of ["ORCID", "LinkedIn", "Scholar", "Publication", "Related publication"]) {
+    const url = publicListingUrl(person?.links?.[label] || "");
+    if (url) links[label] = url;
+  }
+  const score = Number(person?.matchPercent);
+  return {
+    id: String(id || person.id || "").slice(0, 180), name, affiliation, country: country || "Not specified", role, interests,
+    summary: interests, topics, links, photoUrl: publicListingUrl(person?.photoUrl || "") || "",
+    confidence: person?.confidence === "listed" ? "listed" : "related",
+    matchPercent: Number.isFinite(score) ? Math.min(100, Math.max(20, Math.round(score))) : Math.min(90, 60 + topics.length * 6),
+    opportunities: Array.isArray(person?.opportunities) ? person.opportunities.slice(0, 30) : [],
+  };
+}
+async function syncResearcherSeed(db) {
+  const now = Math.floor(Date.now() / 1000);
+  const meta = await db.prepare("SELECT seed_version, checked_at FROM researcher_directory_meta WHERE id = 1").first();
+  if (meta?.seed_version && now - Number(meta.checked_at || 0) < 86400) return;
+  try {
+    const response = await fetch("https://irrig8.ir/researchers.json?v=" + now, {
+      signal: AbortSignal.timeout(5000), headers: { Accept: "application/json" },
+    });
+    if (!response.ok) throw new Error("Researcher directory unavailable");
+    const raw = await readJson(response, 1500000);
+    const version = String(raw.version || "").slice(0, 80);
+    if (!version || !Array.isArray(raw.researchers) || raw.researchers.length > 1000) throw new Error("Invalid researcher directory");
+    if (version === meta?.seed_version) {
+      await db.prepare("UPDATE researcher_directory_meta SET checked_at = ? WHERE id = 1").bind(now).run();
+      return;
+    }
+    const rows = raw.researchers.map(person => {
+      const normalized = directoryPerson(person, person?.id);
+      return normalized ? { id: "seed:" + normalized.id, profile: normalized, profileUrl: normalized.links.University } : null;
+    }).filter(Boolean);
+    if (!rows.length) throw new Error("Researcher directory contains no valid records");
+    await db.prepare("DELETE FROM researcher_directory WHERE source_kind = 'seed'").run();
+    for (let i = 0; i < rows.length; i += 80) {
+      await db.batch(rows.slice(i, i + 80).map(row => db.prepare(
+        "INSERT OR REPLACE INTO researcher_directory (researcher_id, profile_url, payload, source_kind, updated_at) VALUES (?, ?, ?, 'seed', ?)"
+      ).bind(row.id, row.profileUrl, JSON.stringify(row.profile), now)));
+    }
+    await db.prepare("INSERT INTO researcher_directory_meta (id, seed_version, checked_at, last_scan_at, last_scan_count) VALUES (1, ?, ?, 0, 0) ON CONFLICT(id) DO UPDATE SET seed_version = excluded.seed_version, checked_at = excluded.checked_at")
+      .bind(version, now).run();
+  } catch (error) {
+    console.warn("Researcher seed sync failed:", error?.message || "Unknown error");
+  }
+}
+function mergeDirectoryRows(rows) {
+  const merged = new Map();
+  for (const row of rows) {
+    let item;
+    try { item = JSON.parse(row.payload); } catch { continue; }
+    const key = researchWords(item.name).join(" ");
+    if (!key) continue;
+    const existing = merged.get(key);
+    if (!existing) { merged.set(key, item); continue; }
+    const preferred = row.source_kind === "scan" ? item : existing;
+    merged.set(key, {
+      ...existing, ...item,
+      role: item.role || existing.role,
+      interests: item.interests || existing.interests,
+      summary: item.summary || existing.summary,
+      topics: [...new Set([...(existing.topics || []), ...(item.topics || [])])],
+      links: { ...(existing.links || {}), ...(item.links || {}) },
+      opportunities: [...new Map([...(existing.opportunities || []), ...(item.opportunities || [])].map(opportunity => [opportunity.url, opportunity])).values()],
+      confidence: existing.confidence === "listed" || item.confidence === "listed" ? "listed" : "related",
+      affiliation: preferred.affiliation || existing.affiliation,
+      country: preferred.country || existing.country,
+      matchPercent: Math.max(existing.matchPercent || 0, item.matchPercent || 0),
+    });
+  }
+  return [...merged.values()].sort((a, b) => b.matchPercent - a.matchPercent || a.name.localeCompare(b.name));
+}
+async function loadProfessorDirectory(db) {
+  await syncResearcherSeed(db);
+  const [records, meta] = await Promise.all([
+    db.prepare("SELECT payload, source_kind FROM researcher_directory WHERE source_kind IN ('seed', 'scan') ORDER BY updated_at DESC LIMIT 5000").all(),
+    db.prepare("SELECT last_scan_at, last_scan_count FROM researcher_directory_meta WHERE id = 1").first(),
+  ]);
+  const researchers = mergeDirectoryRows(records.results || []);
+  const sourceCount = new Set(researchers.map(person => person.links?.["Official source"] || person.links?.University).filter(Boolean).map(value => {
+    try { return new URL(value).hostname; } catch { return value; }
+  })).size;
+  return { researchers, count: researchers.length, sourceCount,
+    lastScanAt: Number(meta?.last_scan_at || 0), lastScanCount: Number(meta?.last_scan_count || 0) };
+}
+async function saveScannedResearchers(db, people) {
+  const now = Math.floor(Date.now() / 1000);
+  const rows = [];
+  for (const person of people) {
+    const normalized = directoryPerson(person, "", false);
+    if (!normalized) continue;
+    const profileUrl = ["University", "Institution", "Website"].map(label => normalized.links[label]).find(Boolean) || "";
+    const key = researchWords(normalized.name).join("-") + "-" + researchWords(normalized.affiliation).slice(0, 3).join("-");
+    rows.push({ id: "scan:" + key.slice(0, 150), profileUrl, payload: JSON.stringify(normalized) });
+  }
+  if (!rows.length) await db.prepare("DELETE FROM researcher_directory WHERE source_kind = 'scan'").run();
+  for (let i = 0; i < rows.length; i += 80) {
+    const statements = rows.slice(i, i + 80).map(row => db.prepare(
+      "INSERT OR REPLACE INTO researcher_directory (researcher_id, profile_url, payload, source_kind, updated_at) VALUES (?, ?, ?, 'scan', ?)"
+    ).bind(row.id, row.profileUrl, row.payload, now));
+    if (i === 0) statements.unshift(db.prepare("DELETE FROM researcher_directory WHERE source_kind = 'scan'"));
+    await db.batch(statements);
+  }
+  await db.prepare("INSERT INTO researcher_directory_meta (id, seed_version, checked_at, last_scan_at, last_scan_count) VALUES (1, '', ?, ?, ?) ON CONFLICT(id) DO UPDATE SET last_scan_at = excluded.last_scan_at, last_scan_count = excluded.last_scan_count")
+    .bind(now, now, rows.length).run();
 }
 const institutionStop = new Set(["university","université","universitat","universiteit","college","institute","technology","the","of","and","for","at","school","department","national","state"]);
 const topicStop = new Set(["phd","doctoral","doctorate","position","positions","studentship","student","research","project","funded","funding","in","of","and","the","for","on","a","an","with","at","to","using","science","university"]);
@@ -588,6 +719,7 @@ async function findProfessors(request, env, origin) {
       const score = Number(job.score || 0);
       const match = Number(job.match_percent) || Math.min(100, Math.max(20, 20 + score * 15 + Math.min(20, (job.topics || []).length * 5)));
       record.matchPercent = Math.max(record.matchPercent, match);
+      record.interests = [...new Set([...(record.interests ? [record.interests] : []), ...(job.topics || []), ...(job.matched || [])])].join(", ").slice(0, 700);
       if (!record.opportunities.some(item => item.url === job.url)) record.opportunities.push({
         title: String(job.title || "PhD project").slice(0, 300),
         organization: String(job.organization || "").slice(0, 200),
@@ -600,25 +732,24 @@ async function findProfessors(request, env, origin) {
   }
   const researchers = [...found.values()].map(person => ({
     ...person,
+    summary: person.interests || person.topics.join(", "),
     topics: person.topics,
     opportunities: person.opportunities.sort((a,b) => a.title.localeCompare(b.title)),
   })).sort((a,b) => b.matchPercent - a.matchPercent || a.name.localeCompare(b.name));
   const sourcesSearched = (data.sources || []).filter(source => source.enabled !== false).length;
-  return reply({ researchers, searchedPositions: jobs.length, sourcesSearched, listingUpdatedAt: data.updated_at || "" }, 200, origin);
+  await saveScannedResearchers(env.DB, researchers);
+  const directory = await loadProfessorDirectory(env.DB);
+  return reply({ ...directory, researchers: directory.researchers, scanCount: researchers.length,
+    searchedPositions: jobs.length, sourcesSearched, listingUpdatedAt: data.updated_at || "" }, 200, origin);
 }
 
 async function professorProfilePreview(request, env, origin) {
-  const session = await currentSession(request, env.DB);
-  const full = await accessExpiry(env.DB, session) > Math.floor(Date.now() / 1000);
-  const data = await syncPublication(env.DB);
-  const settings = await env.DB.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
-  const savedProfiles = settings ? JSON.parse(settings.config).professors || [] : [];
-  const jobs = attachSavedResearchers(full ? data.jobs : data.jobs.slice(0, 2), savedProfiles);
   const requested = new URL(request.url).searchParams.get("url") || "";
-  const officialLinks = jobs.flatMap(job => (job.professors || []).map(person =>
-    ["University", "Institution", "Website"].map(label => person?.links?.[label]).filter(Boolean)).flat());
   const profileUrl = publicListingUrl(requested);
-  if (!profileUrl || !officialLinks.includes(profileUrl)) return reply({ message: "Official profile is not available." }, 404, origin);
+  if (!profileUrl) return reply({ message: "Official profile is not available." }, 404, origin);
+  await syncResearcherSeed(env.DB);
+  const allowedProfile = await env.DB.prepare("SELECT researcher_id FROM researcher_directory WHERE profile_url = ? LIMIT 1").bind(profileUrl).first();
+  if (!allowedProfile) return reply({ message: "Official profile is not available." }, 404, origin);
   if (!await allowAuthAttempt(request, env.DB, env, "professor_image", 120))
     return reply({ message: "Profile lookups are temporarily limited." }, 429, origin);
   const cacheKey = "profile-page:" + await digest(profileUrl);
@@ -690,6 +821,7 @@ async function handleAccess(request, env) {
   const path = url.pathname;
   if (request.method === "GET" && path === "/api/researchers") return findResearchers(request, env, origin);
   if (request.method === "GET" && path === "/api/professor-profile") return professorProfilePreview(request, env, origin);
+  if (request.method === "GET" && path === "/api/professors") return reply(await loadProfessorDirectory(env.DB), 200, origin);
   if (request.method === "POST" && path === "/api/professors/search") return findProfessors(request, env, origin);
   if (request.method === "GET" && path === "/api/session") {
     const session = await currentSession(request, env.DB);

@@ -1,0 +1,1048 @@
+{
+  "version": 2,
+  "updated_at": "2026-12-17",
+  "researchers": [
+    {
+      "id": "khaled-bali",
+      "name": "Khaled M. Bali",
+      "affiliation": "University of California Agriculture and Natural Resources",
+      "country": "United States",
+      "role": "Irrigation Water Management Specialist",
+      "interests": "Irrigation and water management, irrigation systems, drainage, soil salinity and water quality.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drainage",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://ucanr.edu/node/97206",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "isaya-kisekka",
+      "name": "Isaya Kisekka",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Biological and Agricultural Engineering",
+      "interests": "Agricultural water management, irrigation engineering, precision irrigation and crop water use.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://bae.ucdavis.edu/people/isaya-kisekka",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "andre-daccache",
+      "name": "Andre Daccache",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Biological and Agricultural Engineering",
+      "interests": "Precision irrigation, remote sensing and agricultural water resources management.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://bae.ucdavis.edu/people/andre-daccache",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "helen-dahlke",
+      "name": "Helen Dahlke",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Land, Air and Water Resources",
+      "interests": "Surface water resources, groundwater recharge, agricultural hydrology and water management.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://dahlke.ucdavis.edu/",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "laura-foglia",
+      "name": "Laura Foglia",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Hydrologic Sciences",
+      "interests": "Hydrology, global change and managed aquifer recharge.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/people/faculty/foglia-laura",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "graham-fogg",
+      "name": "Graham E. Fogg",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor of Hydrogeology",
+      "interests": "Groundwater basin characterization and management, hydrology and drought-related groundwater sustainability.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/people/faculty/fogg-graham",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "steve-grattan",
+      "name": "Steve Grattan",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Cooperative Extension Specialist",
+      "interests": "Irrigation in arid and semi-arid environments, crop water relations and salinity management.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/directory_facultypages.htm?id=39",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "thomas-harter",
+      "name": "Thomas Harter",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Hydrologic Sciences",
+      "interests": "Groundwater resources, water quality and agricultural water management.",
+      "topics": [
+        "Water resources",
+        "Irrigation"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/people/faculty/harter-thomas",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "stephen-kaffka",
+      "name": "Stephen R. Kaffka",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Plant Sciences",
+      "interests": "Agricultural water quality, salinity and crop production systems.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.plantsciences.ucdavis.edu/people/stephen-kaffka",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "bruce-lampinen",
+      "name": "Bruce Lampinen",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor and Cooperative Extension Specialist",
+      "interests": "Irrigation management and orchard production systems.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.plantsciences.ucdavis.edu/people/bruce-lampinen",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "giulia-marino",
+      "name": "Giulia Marino",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Assistant Professor and Cooperative Extension Specialist in Orchard Systems",
+      "interests": "Tree physiology, water scarcity, climate-related stress and water-use efficiency in orchards.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.plantsciences.ucdavis.edu/people/giulia-marino",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "kenneth-shackel",
+      "name": "Kenneth A. Shackel",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Plant Sciences",
+      "interests": "Plant physiological responses to water availability and crop water relations.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.plantsciences.ucdavis.edu/people/kenneth-shackel",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "kosana-suvocarev",
+      "name": "Kosana Suvocarev",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Researcher, Land, Air and Water Resources",
+      "interests": "Evapotranspiration, agricultural water management, climate-smart agriculture and rice systems.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/people/faculty/suvocarev-kosana",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "daniele-zaccaria",
+      "name": "Daniele Zaccaria",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Land, Air and Water Resources",
+      "interests": "Irrigation and agricultural water management.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/people/faculty/zaccaria-daniele",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "richard-snyder",
+      "name": "Richard L. Snyder",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "CE Biometeorology Specialist",
+      "interests": "Irrigation scheduling, evapotranspiration modelling, climatology and climatic risk analysis.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://ucanr.edu/?facultyid=2124",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "ali-behrangi",
+      "name": "Ali Behrangi",
+      "affiliation": "University of Arizona",
+      "country": "United States",
+      "role": "Professor, Hydrology and Atmospheric Sciences",
+      "interests": "Drought monitoring, hydrology, remote sensing and climate observations.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.water.arizona.edu/person/ali-behrangi",
+      "sourceUrl": "https://www.water.arizona.edu/expert-directory"
+    },
+    {
+      "id": "joseph-blankinship",
+      "name": "Joseph Blankinship",
+      "affiliation": "University of Arizona",
+      "country": "United States",
+      "role": "Assistant Professor, Environmental Science",
+      "interests": "Dryland agriculture, ecohydrology, irrigation and efficient water use in croplands.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.water.arizona.edu/person/joseph-blankinship",
+      "sourceUrl": "https://www.water.arizona.edu/expert-directory"
+    },
+    {
+      "id": "laura-condon",
+      "name": "Laura Condon",
+      "affiliation": "University of Arizona",
+      "country": "United States",
+      "role": "Assistant Professor, Hydrology and Atmospheric Sciences",
+      "interests": "Drought, groundwater and watershed hydrology using numerical and systems modelling.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.water.arizona.edu/person/laura-condon",
+      "sourceUrl": "https://www.water.arizona.edu/expert-directory"
+    },
+    {
+      "id": "amir-aghakouchak",
+      "name": "Amir AghaKouchak",
+      "affiliation": "University of California, Irvine",
+      "country": "United States",
+      "role": "Professor, Civil and Environmental Engineering",
+      "interests": "Drought monitoring and forecasting, climate extremes and remote sensing.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.eng.uci.edu/people/amir-aghakouchak",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "josue-medellin-azuara",
+      "name": "Josué Medellín-Azuara",
+      "affiliation": "University of California, Merced",
+      "country": "United States",
+      "role": "Professor, Civil and Environmental Engineering",
+      "interests": "Hydro-economic modelling of agricultural water use, drought adaptation and integrated water management.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://earth.ucmerced.edu/people/josue-medellin-azuara/",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts"
+    },
+    {
+      "id": "abia-katimbo",
+      "name": "Abia Katimbo",
+      "affiliation": "University of Nebraska–Lincoln",
+      "country": "United States",
+      "role": "Assistant Professor and Irrigation Management Specialist",
+      "interests": "Precision irrigation, agricultural water management and irrigation decision support.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://bse.unl.edu/person/abia-katimbo/",
+      "sourceUrl": "https://bse.unl.edu/person/abia-katimbo/"
+    },
+    {
+      "id": "tom-buckley",
+      "name": "Tom Buckley",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Plant Sciences",
+      "interests": "Plant-water relations, water transport, stomatal biology and drought adaptation.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://agronomy.ucdavis.edu/people/thomas-buckley",
+      "sourceUrl": "https://agronomy.ucdavis.edu/people/thomas-buckley"
+    },
+    {
+      "id": "thorsten-knipfer",
+      "name": "Thorsten Knipfer",
+      "affiliation": "University of British Columbia",
+      "country": "Canada",
+      "role": "Assistant Professor, Plant Physiology",
+      "interests": "Plant water relations, crop responses to drought and sustainable irrigation management.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat",
+        "Irrigation"
+      ],
+      "profileUrl": "https://pwr.landfood.ubc.ca/resources/",
+      "sourceUrl": "https://pwr.landfood.ubc.ca/resources/"
+    },
+    {
+      "id": "claudio-stasolla",
+      "name": "Claudio Stasolla",
+      "affiliation": "University of Manitoba",
+      "country": "Canada",
+      "role": "Professor, Plant Science",
+      "interests": "Plant responses to abiotic stress and water deficit in crop and model species.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.umanitoba.ca/agricultural-food-sciences/plant-science/claudio-stasolla",
+      "sourceUrl": "https://www.umanitoba.ca/agricultural-food-sciences/plant-science/claudio-stasolla"
+    },
+    {
+      "id": "hailong-he",
+      "name": "Hailong He",
+      "affiliation": "University of Manitoba",
+      "country": "Canada",
+      "role": "Associate Professor and Canada Research Chair in Water Resource Management for Sustainable Agriculture",
+      "interests": "Agricultural water use, soil-water storage, hydrological processes, drought hazards and sustainable agriculture.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.umanitoba.ca/agricultural-food-sciences/soil-science/hailong-he",
+      "sourceUrl": "https://www.umanitoba.ca/agricultural-food-sciences/soil-science/hailong-he"
+    },
+    {
+      "id": "zhiming-qi",
+      "name": "Zhiming Qi",
+      "affiliation": "McGill University",
+      "country": "Canada",
+      "role": "Brace Professor in Irrigation",
+      "interests": "Irrigation, soil and water management and sustainable agriculture.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.mcgill.ca/macdonald/zhiming-qi",
+      "sourceUrl": "https://www.mcgill.ca/macdonald/zhiming-qi"
+    },
+    {
+      "id": "chandra-madramootoo",
+      "name": "Chandra Madramootoo",
+      "affiliation": "McGill University",
+      "country": "Canada",
+      "role": "Distinguished James McGill Professor, Bioresource Engineering",
+      "interests": "Agricultural water management, irrigation, drainage, crop water requirements and water quality.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.mcgill.ca/bioeng/madramootoo-chandra",
+      "sourceUrl": "https://www.mcgill.ca/bioeng/madramootoo-chandra"
+    },
+    {
+      "id": "haibo-niu",
+      "name": "Haibo Niu",
+      "affiliation": "Dalhousie University",
+      "country": "Canada",
+      "role": "Professor and Department Chair, Engineering",
+      "interests": "Irrigation, drainage, water-table management and climate impacts on agricultural water resources.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.dal.ca/faculty/agriculture/faculty/eng/haibo-niu.html",
+      "sourceUrl": "https://www.dal.ca/faculty/agriculture/faculty/eng/haibo-niu.html"
+    },
+    {
+      "id": "hugh-earl",
+      "name": "Hugh J. Earl",
+      "affiliation": "University of Guelph",
+      "country": "Canada",
+      "role": "Associate Professor, Plant Agriculture",
+      "interests": "Crop physiology and crop yield responses to drought and transient water deficit.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.plant.uoguelph.ca/node/114",
+      "sourceUrl": "https://www.plant.uoguelph.ca/node/114"
+    },
+    {
+      "id": "john-pomeroy",
+      "name": "John Pomeroy",
+      "affiliation": "University of Saskatchewan",
+      "country": "Canada",
+      "role": "Distinguished Professor and Canada Research Chair in Water Resources and Climate Change",
+      "interests": "Water resources, hydrology, climate change and agricultural water systems.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://artsandscience.usask.ca/profile/JPomeroy",
+      "sourceUrl": "https://artsandscience.usask.ca/profile/JPomeroy"
+    },
+    {
+      "id": "jerry-knox",
+      "name": "Jerry Knox",
+      "affiliation": "Cranfield University",
+      "country": "United Kingdom",
+      "role": "Professor of Agricultural Water Management",
+      "interests": "Irrigation agronomy, agricultural water resources, crop productivity under drought and climate adaptation.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.cranfield.ac.uk/people/professor-jerry-knox-794115",
+      "sourceUrl": "https://www.cranfield.ac.uk/people/professor-jerry-knox-794115"
+    },
+    {
+      "id": "ian-holman",
+      "name": "Ian Holman",
+      "affiliation": "Cranfield University",
+      "country": "United Kingdom",
+      "role": "Professor of Integrated Land and Water Management",
+      "interests": "Agricultural water security, drought resilience and climate adaptation.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.cranfield.ac.uk/people/professor-ian-holman-787215",
+      "sourceUrl": "https://www.cranfield.ac.uk/people/professor-ian-holman-787215"
+    },
+    {
+      "id": "keith-weatherhead",
+      "name": "Keith Weatherhead",
+      "affiliation": "Cranfield University",
+      "country": "United Kingdom",
+      "role": "Professor",
+      "interests": "Climate adaptation, agricultural water demand and water resources for irrigation.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.cranfield.ac.uk/people/professor-keith-weatherhead-840915",
+      "sourceUrl": "https://www.cranfield.ac.uk/people/professor-keith-weatherhead-840915"
+    },
+    {
+      "id": "tim-hess",
+      "name": "Tim Hess",
+      "affiliation": "Cranfield University",
+      "country": "United Kingdom",
+      "role": "Professor, Water and Agriculture",
+      "interests": "Irrigation, agricultural water use and drought resilience in irrigated agriculture.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.cranfield.ac.uk/people/professor-tim-hess-719615",
+      "sourceUrl": "https://www.cranfield.ac.uk/people/professor-tim-hess-719615"
+    },
+    {
+      "id": "ian-dodd",
+      "name": "Ian Dodd",
+      "affiliation": "Lancaster University",
+      "country": "United Kingdom",
+      "role": "Professor of Sustainable Agriculture",
+      "interests": "Plant-root responses to drought, irrigation strategies and crop water-use efficiency.",
+      "topics": [
+        "Crop water relations",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.lancaster.ac.uk/sci-tech/about-us/people/ian-dodd",
+      "sourceUrl": "https://www.lancaster.ac.uk/sci-tech/about-us/people/ian-dodd"
+    },
+    {
+      "id": "lyn-jones",
+      "name": "Lyn Jones",
+      "affiliation": "University of Dundee",
+      "country": "United Kingdom",
+      "role": "Emeritus Professor of Plant Ecology",
+      "interests": "Crop water relations, drought stress physiology, irrigation, crop modelling and remote sensing.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.dundee.ac.uk/people/lyn-jones",
+      "sourceUrl": "https://www.dundee.ac.uk/people/lyn-jones"
+    },
+    {
+      "id": "rafael-rosolem",
+      "name": "Rafael Rosolem",
+      "affiliation": "University of Bristol",
+      "country": "United Kingdom",
+      "role": "Associate Professor in Water and Climate",
+      "interests": "Hydrology, climate impacts, water-resource management and agricultural productivity in water-stressed regions.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.bristol.ac.uk/person/Rafael-Rosolem-6e57f197-daad-446b-8c74-0f1dd5a60445/",
+      "sourceUrl": "https://www.bristol.ac.uk/person/Rafael-Rosolem-6e57f197-daad-446b-8c74-0f1dd5a60445/"
+    },
+    {
+      "id": "petra-hellegers",
+      "name": "Petra Hellegers",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Professor and Chairholder, Water Resources Management",
+      "interests": "Agricultural water management, irrigation, groundwater, water productivity and water-use economics.",
+      "topics": [
+        "Water resources",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.wur.nl/en/persons/profdrir-pjgj-petra-hellegers",
+      "sourceUrl": "https://www.wur.nl/en/persons/profdrir-pjgj-petra-hellegers"
+    },
+    {
+      "id": "jos-van-dam",
+      "name": "Jos van Dam",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Associate Professor",
+      "interests": "Agrohydrology, soil physics, water management, salinity and modelling of soil-water processes.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.wur.nl/en/persons/drir-jc-jos-van-dam",
+      "sourceUrl": "https://www.wur.nl/en/persons/drir-jc-jos-van-dam"
+    },
+    {
+      "id": "gert-jan-veldwisch",
+      "name": "Gert Jan Veldwisch",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Associate Professor",
+      "interests": "Irrigation and drainage, water management, tropical agriculture and irrigation development.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/persons/drir-gja-gert-jan-veldwisch",
+      "sourceUrl": "https://www.wur.nl/en/persons/drir-gja-gert-jan-veldwisch"
+    },
+    {
+      "id": "chris-seijger",
+      "name": "Chris Seijger",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Assistant Professor, Agricultural Water Management",
+      "interests": "Agricultural water management, irrigation systems, water governance and sustainability transitions.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/persons/drir-cjl-chris-seijger",
+      "sourceUrl": "https://www.wur.nl/en/persons/drir-cjl-chris-seijger"
+    },
+    {
+      "id": "angel-de-miguel-garcia",
+      "name": "Ángel de Miguel García",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Researcher in Water Management and Agriculture",
+      "interests": "Irrigation and drainage, agricultural water management, water reuse and water quality.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/persons/dr-angel-de-miguel-garcia",
+      "sourceUrl": "https://www.wur.nl/en/persons/dr-angel-de-miguel-garcia"
+    },
+    {
+      "id": "claire-jacobs",
+      "name": "Claire Jacobs",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Researcher, Food Security and Climate Change",
+      "interests": "Irrigation, remote sensing, climate adaptation and agricultural water management.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.wur.nl/en/persons/ir-c-claire-jacobs",
+      "sourceUrl": "https://www.wur.nl/en/persons/ir-c-claire-jacobs"
+    },
+    {
+      "id": "alex-bolding",
+      "name": "Alex Bolding",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "University Lecturer, Irrigation and Water Governance",
+      "interests": "Irrigation design and management, water governance and farmer-led irrigation.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/persons/drir-ja-alex-bolding",
+      "sourceUrl": "https://www.wur.nl/en/persons/drir-ja-alex-bolding"
+    },
+    {
+      "id": "attilio-toscano",
+      "name": "Attilio Toscano",
+      "affiliation": "University of Bologna",
+      "country": "Italy",
+      "role": "Full Professor of Agricultural Hydraulics and Watershed Protection",
+      "interests": "Sustainable agricultural water management, precision irrigation, drainage and wastewater reuse in agriculture.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.unibo.it/sitoweb/attilio.toscano/en",
+      "sourceUrl": "https://www.unibo.it/sitoweb/attilio.toscano/en"
+    },
+    {
+      "id": "giorgio-gianquinto",
+      "name": "Giorgio Gianquinto",
+      "affiliation": "University of Bologna",
+      "country": "Italy",
+      "role": "Full Professor",
+      "interests": "Drought and salinity stress, irrigation physiology, crop growth and water requirements.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.unibo.it/sitoweb/giorgio.gianquinto/research",
+      "sourceUrl": "https://www.unibo.it/sitoweb/giorgio.gianquinto/research"
+    },
+    {
+      "id": "brunella-morandi",
+      "name": "Brunella Morandi",
+      "affiliation": "University of Bologna",
+      "country": "Italy",
+      "role": "Associate Professor",
+      "interests": "Irrigation, fruit-tree ecophysiology and plant responses to drought and heat stress.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.unibo.it/sitoweb/brunella.morandi/research",
+      "sourceUrl": "https://www.unibo.it/sitoweb/brunella.morandi/research"
+    },
+    {
+      "id": "manuel-pulido-velazquez",
+      "name": "Manuel Pulido-Velazquez",
+      "affiliation": "Universitat Politècnica de València",
+      "country": "Spain",
+      "role": "Professor of Water Resources Engineering",
+      "interests": "Water resources modelling, efficient agricultural water use, drought and climate-change adaptation.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://gimhe.webs.upv.es/en/team/",
+      "sourceUrl": "https://gimhe.webs.upv.es/en/team/"
+    },
+    {
+      "id": "juan-manzano-juarez",
+      "name": "Juan Manzano Juarez",
+      "affiliation": "Universitat Politècnica de València",
+      "country": "Spain",
+      "role": "Associate Professor, Hydraulic and Environmental Engineering",
+      "interests": "Irrigation system management and integrating hydraulics with agronomy to improve efficiency.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "sourceUrl": "https://www.upv.es/entidades/ciram/en/team/"
+    },
+    {
+      "id": "virginia-palau-estevan",
+      "name": "Virginia Palau Estevan",
+      "affiliation": "Universitat Politècnica de València",
+      "country": "Spain",
+      "role": "Associate Professor, Rural and Agri-Food Engineering",
+      "interests": "Hydraulic components and the design of localized irrigation systems.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "sourceUrl": "https://www.upv.es/entidades/ciram/en/team/"
+    },
+    {
+      "id": "scott-chapman",
+      "name": "Scott Chapman",
+      "affiliation": "The University of Queensland",
+      "country": "Australia",
+      "role": "Professor, Crop Physiology",
+      "interests": "Field-crop physiology, drought tolerance and sensing for irrigation decisions.",
+      "topics": [
+        "Crop water relations",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://about.uq.edu.au/experts/7304",
+      "sourceUrl": "https://about.uq.edu.au/experts/7304"
+    },
+    {
+      "id": "daniel-rodriguez",
+      "name": "Daniel Rodriguez",
+      "affiliation": "The University of Queensland",
+      "country": "Australia",
+      "role": "Professorial Research Fellow",
+      "interests": "Crop ecophysiology, crop systems modelling and drought adaptation in broadacre crops.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://about.uq.edu.au/experts/2468?page=0",
+      "sourceUrl": "https://about.uq.edu.au/experts/2468?page=0"
+    },
+    {
+      "id": "floris-van-ogtrop",
+      "name": "Floris van Ogtrop",
+      "affiliation": "The University of Sydney",
+      "country": "Australia",
+      "role": "Associate Professor, Hydrology",
+      "interests": "Drought risk, agro-ecosystem water quality and resilient water and food systems.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://profiles.sydney.edu.au/floris.vanogtrop/about",
+      "sourceUrl": "https://profiles.sydney.edu.au/floris.vanogtrop/about"
+    },
+    {
+      "id": "ketema-zeleke",
+      "name": "Ketema Zeleke",
+      "affiliation": "Charles Sturt University",
+      "country": "Australia",
+      "role": "Researcher, Gulbali Institute",
+      "interests": "Agricultural water management, crop-water productivity modelling and regulated deficit irrigation.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.csu.edu.au/research/gulbali/find-experts/profiles/cropping-horticulture-soil-health/ketema-zeleke",
+      "sourceUrl": "https://www.csu.edu.au/research/gulbali/find-experts/profiles/cropping-horticulture-soil-health/ketema-zeleke"
+    },
+    {
+      "id": "sydur-rahman",
+      "name": "Sydur Rahman",
+      "affiliation": "Southern Cross University",
+      "country": "Australia",
+      "role": "Lecturer, Science and Engineering",
+      "interests": "Water modelling, irrigation and drainage systems, agricultural water management and crop-water scheduling.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://researchportal.scu.edu.au/esploro/profile/md_rahman/overview",
+      "sourceUrl": "https://researchportal.scu.edu.au/esploro/profile/md_rahman/overview"
+    },
+    {
+      "id": "gunnar-kirchhof",
+      "name": "Gunnar Kirchhof",
+      "affiliation": "The University of Queensland",
+      "country": "Australia",
+      "role": "Senior Lecturer, Land Resources Sciences",
+      "interests": "Soil and water management, irrigation scheduling and conservation agriculture.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://about.uq.edu.au/experts/901?page=1",
+      "sourceUrl": "https://about.uq.edu.au/experts/901?page=1"
+    },
+    {
+      "id": "hitesh-upreti",
+      "name": "Hitesh Upreti",
+      "affiliation": "Shiv Nadar University",
+      "country": "India",
+      "role": "Associate Professor, Engineering",
+      "interests": "Irrigation water management, crop water stress and irrigation scheduling.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://snu.edu.in/schools/school-of-engineering/faculty/hitesh-upreti/",
+      "sourceUrl": "https://snu.edu.in/schools/school-of-engineering/faculty/hitesh-upreti/"
+    },
+    {
+      "id": "m-mohana-keerthi",
+      "name": "M. Mohana Keerthi",
+      "affiliation": "SR University",
+      "country": "India",
+      "role": "Associate Professor and Head, Agronomy",
+      "interests": "Irrigation and water management, aerobic rice, crop-water productivity and climate-resilient farming.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://sru.edu.in/faculty/FacultyProfile/138-m-mohana-keerthi",
+      "sourceUrl": "https://sru.edu.in/faculty/FacultyProfile/138-m-mohana-keerthi"
+    },
+    {
+      "id": "samuel-ortega-farias",
+      "name": "Samuel Ortega-Farías",
+      "affiliation": "University of Talca",
+      "country": "Chile",
+      "role": "Full Professor and Director, Center for Irrigation and Agroclimatology Research",
+      "interests": "Agricultural water use, irrigation, evapotranspiration, agroclimatology and remote sensing.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://samuelortega.cl/en/",
+      "sourceUrl": "https://samuelortega.cl/en/"
+    },
+    {
+      "id": "bancy-mati",
+      "name": "Bancy Mbura Mati",
+      "affiliation": "Jomo Kenyatta University of Agriculture and Technology",
+      "country": "Kenya",
+      "role": "Professor, Land and Water Management",
+      "interests": "Irrigation, water harvesting, land and water management and expansion of irrigated agriculture.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.jkuat.ac.ke/school/sobee/?page_id=19365",
+      "sourceUrl": "https://www.jkuat.ac.ke/school/sobee/?page_id=19365"
+    },
+    {
+      "id": "megersa-dinka",
+      "name": "Megersa Olumana Dinka",
+      "affiliation": "University of Johannesburg",
+      "country": "South Africa",
+      "role": "Professor, Engineering",
+      "interests": "Hydrology, irrigation and drainage engineering, remote sensing and water-resource management.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.uj.ac.za/members/megersa-olumana-dinka/",
+      "sourceUrl": "https://www.uj.ac.za/members/megersa-olumana-dinka/"
+    },
+    {
+      "id": "djiby-thiam",
+      "name": "Djiby Racine Thiam",
+      "affiliation": "University of Cape Town",
+      "country": "South Africa",
+      "role": "Professor, Water and Production Economics",
+      "interests": "Water-use efficiency in agriculture, drought insurance and water-resource economics.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://commerce.uct.ac.za/wpe/contacts/djiby-thiam",
+      "sourceUrl": "https://commerce.uct.ac.za/wpe/contacts/djiby-thiam"
+    },
+    {
+      "id": "iskandar-abdullaev",
+      "name": "Iskandar Abdullaev",
+      "affiliation": "International Water Management Institute",
+      "country": "Uzbekistan",
+      "role": "Senior Researcher",
+      "interests": "Water management, water-saving, irrigation governance and climate change in Central Asia.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/iskandar-abdullaev/",
+      "sourceUrl": "https://www.iwmi.org/people/"
+    },
+    {
+      "id": "petra-schmitter",
+      "name": "Petra Schmitter",
+      "affiliation": "International Water Management Institute",
+      "country": "Sri Lanka",
+      "role": "Principal Researcher and Research Group Leader",
+      "interests": "Climate adaptation, farmer-led irrigation, water productivity and agricultural resilience.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/petra-schmitter/",
+      "sourceUrl": "https://www.iwmi.org/people/"
+    },
+    {
+      "id": "kirubel-gebreyesus",
+      "name": "Kirubel Gebreyesus",
+      "affiliation": "International Water Management Institute",
+      "country": "Ethiopia",
+      "role": "Regional Researcher, Water Systems Modelling",
+      "interests": "Spatial hydrology, water systems modelling, water accounting and irrigation scheme assessment.",
+      "topics": [
+        "Water resources",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/kirubel-gebreyesus/",
+      "sourceUrl": "https://www.iwmi.org/people/"
+    },
+    {
+      "id": "komlavi-akpoti",
+      "name": "Komlavi Akpoti",
+      "affiliation": "International Water Management Institute",
+      "country": "Ghana",
+      "role": "Researcher, Remote Sensing and Hydrologic Modeling",
+      "interests": "Remote sensing, hydrologic modelling, water accounting and irrigation management.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/komlavi-akpoti/",
+      "sourceUrl": "https://www.iwmi.org/people/"
+    },
+    {
+      "id": "matthew-mccartney",
+      "name": "Matthew McCartney",
+      "affiliation": "International Water Management Institute",
+      "country": "Sri Lanka",
+      "role": "Research Group Leader, Sustainable Water Infrastructure and Ecosystems",
+      "interests": "Water infrastructure, climate, hydrology and sustainable water-resource management.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/matthew-mccartney/",
+      "sourceUrl": "https://www.iwmi.org/people/"
+    },
+    {
+      "id": "nishadi-eriyagama",
+      "name": "Nishadi Eriyagama",
+      "affiliation": "International Water Management Institute",
+      "country": "Sri Lanka",
+      "role": "Senior Regional Researcher, Water Resources Engineer",
+      "interests": "Hydrological modelling, drought, climate adaptation and water-resource assessment.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/nishadi-eriyagama/",
+      "sourceUrl": "https://www.iwmi.org/people/"
+    },
+    {
+      "id": "santosh-nepal",
+      "name": "Santosh Nepal",
+      "affiliation": "International Water Management Institute",
+      "country": "Nepal",
+      "role": "Researcher, Water Resources and Climate Change",
+      "interests": "Hydrological assessment, climate change and water resources across river basins.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/santosh-nepal/",
+      "sourceUrl": "https://www.iwmi.org/people/"
+    },
+    {
+      "id": "saurav-pradhananga",
+      "name": "Saurav Pradhananga",
+      "affiliation": "International Water Management Institute",
+      "country": "Nepal",
+      "role": "National Researcher, Climate Change and Water Resources",
+      "interests": "Climate change, hydrology and water resources in South Asia.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/saurav-pradhananga/",
+      "sourceUrl": "https://www.iwmi.org/people/"
+    },
+    {
+      "id": "seifu-tilahun",
+      "name": "Seifu Tilahun",
+      "affiliation": "International Water Management Institute",
+      "country": "Ghana",
+      "role": "Senior Researcher, Hydrology and Water Resources Management",
+      "interests": "Agricultural water management, watershed hydrology, groundwater and irrigation.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/seifu-tilahun/",
+      "sourceUrl": "https://www.iwmi.org/people/"
+    }
+  ]
+}
