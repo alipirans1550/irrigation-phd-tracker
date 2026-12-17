@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": "7",
   "updated_at": "2026-12-17",
   "researchers": [
     {
@@ -17,7 +17,9 @@
       ],
       "profileUrl": "https://ucanr.edu/node/97206",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://ucanr.edu/sites/default/files/styles/personnel/public/2025-06/Bali%20Khaled.png.webp?h=6c83441f&itok=VIIPV3v_",
+      "email": "kmbali@ucanr.edu"
     },
     {
       "id": "isaya-kisekka",
@@ -34,7 +36,8 @@
       "profileUrl": "https://bae.ucdavis.edu/people/isaya-kisekka",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
       "avatar": "male",
-      "photoUrl": "https://bae.ucdavis.edu/sites/g/files/dgvnsk5841/files/styles/sf_profile/public/images/article/kisekka.jpg?h=c2b4d980&itok=ETVZRYNd"
+      "photoUrl": "https://bae.ucdavis.edu/sites/g/files/dgvnsk5841/files/styles/sf_profile/public/images/article/kisekka.jpg?h=c2b4d980&itok=ETVZRYNd",
+      "email": "ikisekka@ucdavis.edu"
     },
     {
       "id": "andre-daccache",
@@ -50,7 +53,9 @@
       ],
       "profileUrl": "https://bae.ucdavis.edu/people/andre-daccache",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://bae.ucdavis.edu/sites/g/files/dgvnsk5841/files/styles/sf_profile/public/images/person/andreaDaccache_profile.jpg?h=25e3b62e&itok=YNDXrCa7",
+      "email": "adaccache@ucdavis.edu"
     },
     {
       "id": "helen-dahlke",
@@ -66,7 +71,9 @@
       ],
       "profileUrl": "https://dahlke.ucdavis.edu/",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "female"
+      "avatar": "female",
+      "photoUrl": "https://www.lawr.ucdavis.edu/sites/g/files/dgvnsk16191/files/styles/sf_profile/public/images/person/6110-dahlke_3.jpg?h=345be249&itok=yOKahN0c",
+      "email": "hdahlke@ucdavis.edu"
     },
     {
       "id": "laura-foglia",
@@ -81,7 +88,8 @@
       ],
       "profileUrl": "https://lawr.ucdavis.edu/people/faculty/foglia-laura",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "female"
+      "avatar": "female",
+      "email": "lfoglia@ucdavis.edu"
     },
     {
       "id": "graham-fogg",
@@ -96,7 +104,9 @@
       ],
       "profileUrl": "https://lawr.ucdavis.edu/people/faculty/fogg-graham",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://www.lawr.ucdavis.edu/sites/g/files/dgvnsk16191/files/styles/sf_profile/public/images/person/9-fogg_2.jpg?h=345be249&itok=a208lzW4",
+      "email": "gefogg@ucdavis.edu"
     },
     {
       "id": "steve-grattan",
@@ -112,7 +122,8 @@
       ],
       "profileUrl": "https://lawr.ucdavis.edu/directory_facultypages.htm?id=39",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "srgrattan@ucdavis.edu"
     },
     {
       "id": "thomas-harter",
@@ -127,7 +138,9 @@
       ],
       "profileUrl": "https://lawr.ucdavis.edu/people/faculty/harter-thomas",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://www.lawr.ucdavis.edu/sites/g/files/dgvnsk16191/files/styles/sf_profile/public/images/person/41-harter_3.jpg?h=345be249&itok=paGf6a_9",
+      "email": "thharter@ucdavis.edu"
     },
     {
       "id": "stephen-kaffka",
@@ -142,7 +155,9 @@
       ],
       "profileUrl": "https://www.plantsciences.ucdavis.edu/people/stephen-kaffka",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://www.plantsciences.ucdavis.edu/sites/g/files/dgvnsk1736/files/styles/sf_profile/public/images/person/srkaffka_1.jpg?h=774fa003&itok=jGNlDZA8",
+      "email": "srkaffka@ucdavis.edu"
     },
     {
       "id": "bruce-lampinen",
@@ -173,7 +188,9 @@
       ],
       "profileUrl": "https://www.plantsciences.ucdavis.edu/people/giulia-marino",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "female"
+      "avatar": "female",
+      "photoUrl": "https://ucanr.edu/sites/default/files/styles/personnel/public/2026-02/guilia-marino.jpg.webp?h=345be249&itok=ka01j4uE",
+      "email": "giumarino@ucdavis.edu"
     },
     {
       "id": "kenneth-shackel",
@@ -189,7 +206,8 @@
       ],
       "profileUrl": "https://www.plantsciences.ucdavis.edu/people/kenneth-shackel",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "kashackel@ucdavis.edu"
     },
     {
       "id": "kosana-suvocarev",
@@ -205,7 +223,9 @@
       ],
       "profileUrl": "https://lawr.ucdavis.edu/people/faculty/suvocarev-kosana",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "female"
+      "avatar": "female",
+      "photoUrl": "https://agwater.ucdavis.edu/sites/g/files/dgvnsk12046/files/styles/sf_profile/public/media/images/5563-suvocarev.jpg?h=90a76ea9&itok=icT8xrId",
+      "email": "ksuvocarev@ucdavis.edu"
     },
     {
       "id": "daniele-zaccaria",
@@ -220,7 +240,9 @@
       ],
       "profileUrl": "https://lawr.ucdavis.edu/people/faculty/zaccaria-daniele",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://www.lawr.ucdavis.edu/sites/g/files/dgvnsk16191/files/styles/sf_profile/public/images/person/6132-zaccaria_2.jpg?h=345be249&itok=8CKo2e6k",
+      "email": "dzaccaria@ucdavis.edu"
     },
     {
       "id": "richard-snyder",
@@ -236,7 +258,9 @@
       ],
       "profileUrl": "https://ucanr.edu/?facultyid=2124",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://watershed.ucdavis.edu/sites/g/files/dgvnsk8531/files/styles/sf_profile/public/media/images/2124.jpg?h=9240b7f4&itok=4iN8Weuh",
+      "email": "rlsnyder@ucdavis.edu"
     },
     {
       "id": "ali-behrangi",
@@ -251,7 +275,9 @@
       ],
       "profileUrl": "https://www.water.arizona.edu/person/ali-behrangi",
       "sourceUrl": "https://www.water.arizona.edu/expert-directory",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://www.water.arizona.edu/sites/water.arizona.edu/files/styles/az_medium/public/2022-03/ali_behrangi_newfall2018.png.webp?itok=xbXFbrl2",
+      "email": "behrangi@arizona.edu"
     },
     {
       "id": "joseph-blankinship",
@@ -267,7 +293,9 @@
       ],
       "profileUrl": "https://www.water.arizona.edu/person/joseph-blankinship",
       "sourceUrl": "https://www.water.arizona.edu/expert-directory",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://www.water.arizona.edu/sites/water.arizona.edu/files/styles/az_medium/public/2022-04/Blankinship%20Mod.jpg.webp?itok=ZvVmspIo",
+      "email": "jblankinship@arizona.edu"
     },
     {
       "id": "laura-condon",
@@ -282,7 +310,9 @@
       ],
       "profileUrl": "https://www.water.arizona.edu/person/laura-condon",
       "sourceUrl": "https://www.water.arizona.edu/expert-directory",
-      "avatar": "female"
+      "avatar": "female",
+      "photoUrl": "https://water.arizona.edu/sites/water.arizona.edu/files/styles/az_medium/public/2022-05/lauracondon_rs.jpg.webp?itok=p2ni98Vp",
+      "email": "lecondon@arizona.edu"
     },
     {
       "id": "amir-aghakouchak",
@@ -570,7 +600,8 @@
       ],
       "profileUrl": "https://www.lancaster.ac.uk/sci-tech/about-us/people/ian-dodd",
       "sourceUrl": "https://www.lancaster.ac.uk/sci-tech/about-us/people/ian-dodd",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "i.dodd@lancaster.ac.uk"
     },
     {
       "id": "lyn-jones",
@@ -614,9 +645,10 @@
         "Water resources",
         "Irrigation"
       ],
-      "profileUrl": "https://www.wur.nl/en/persons/profdrir-pjgj-petra-hellegers",
-      "sourceUrl": "https://www.wur.nl/en/persons/profdrir-pjgj-petra-hellegers",
-      "avatar": "female"
+      "profileUrl": "https://research.wur.nl/en/persons/petra-hellegers/",
+      "sourceUrl": "https://research.wur.nl/en/persons/petra-hellegers/",
+      "avatar": "female",
+      "photoUrl": "https://research.wur.nl/files-asset/31435029/GetMedia.ashx_id_393_ts_1725891142?f=jpg&w=160"
     },
     {
       "id": "jos-van-dam",
@@ -630,8 +662,8 @@
         "Irrigation",
         "Crop water relations"
       ],
-      "profileUrl": "https://www.wur.nl/en/persons/drir-jc-jos-van-dam",
-      "sourceUrl": "https://www.wur.nl/en/persons/drir-jc-jos-van-dam",
+      "profileUrl": "https://research.wur.nl/en/persons/jos-van-dam/",
+      "sourceUrl": "https://research.wur.nl/en/persons/jos-van-dam/",
       "avatar": "male"
     },
     {
@@ -692,9 +724,10 @@
         "Water resources",
         "Drought and heat"
       ],
-      "profileUrl": "https://www.wur.nl/en/persons/ir-c-claire-jacobs",
-      "sourceUrl": "https://www.wur.nl/en/persons/ir-c-claire-jacobs",
-      "avatar": "female"
+      "profileUrl": "https://research.wur.nl/en/persons/claire-jacobs/",
+      "sourceUrl": "https://research.wur.nl/en/persons/claire-jacobs/",
+      "avatar": "female",
+      "photoUrl": "https://research.wur.nl/files-asset/31446784/GetMedia.ashx_id_2880_ts_1779462000?f=jpg&w=160"
     },
     {
       "id": "alex-bolding",
@@ -725,7 +758,9 @@
       ],
       "profileUrl": "https://www.unibo.it/sitoweb/attilio.toscano/en",
       "sourceUrl": "https://www.unibo.it/sitoweb/attilio.toscano/en",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://www.unibo.it/uniboweb/utils/UserImage.aspx?IdAnagrafica=1042831&IdFoto=16ace37f",
+      "email": "attilio.toscano@unibo.it"
     },
     {
       "id": "giorgio-gianquinto",
@@ -741,7 +776,9 @@
       ],
       "profileUrl": "https://www.unibo.it/sitoweb/giorgio.gianquinto/research",
       "sourceUrl": "https://www.unibo.it/sitoweb/giorgio.gianquinto/research",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://www.unibo.it/uniboweb/utils/UserImage.aspx?IdAnagrafica=567793&IdFoto=2f525c34",
+      "email": "giorgio.gianquinto@unibo.it"
     },
     {
       "id": "brunella-morandi",
@@ -757,7 +794,9 @@
       ],
       "profileUrl": "https://www.unibo.it/sitoweb/brunella.morandi/research",
       "sourceUrl": "https://www.unibo.it/sitoweb/brunella.morandi/research",
-      "avatar": "female"
+      "avatar": "female",
+      "photoUrl": "https://www.unibo.it/uniboweb/utils/UserImage.aspx?IdAnagrafica=293188&IdFoto=7b0f2218",
+      "email": "brunella.morandi@unibo.it"
     },
     {
       "id": "manuel-pulido-velazquez",
@@ -819,7 +858,8 @@
       ],
       "profileUrl": "https://about.uq.edu.au/experts/7304",
       "sourceUrl": "https://about.uq.edu.au/experts/7304",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "scott.chapman@uq.edu.au"
     },
     {
       "id": "daniel-rodriguez",
@@ -883,7 +923,9 @@
       ],
       "profileUrl": "https://researchportal.scu.edu.au/esploro/profile/md_rahman/overview",
       "sourceUrl": "https://researchportal.scu.edu.au/esploro/profile/md_rahman/overview",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://researchportal.scu.edu.au/rep/researcherProfileImage?institution=61SCU_INST&userId=2881796140002368&version=1656046759192",
+      "email": "sydur.rahman@scu.edu.au"
     },
     {
       "id": "gunnar-kirchhof",
@@ -897,9 +939,10 @@
         "Water resources",
         "Crop water relations"
       ],
-      "profileUrl": "https://about.uq.edu.au/experts/901?page=1",
-      "sourceUrl": "https://about.uq.edu.au/experts/901?page=1",
-      "avatar": "male"
+      "profileUrl": "https://about.uq.edu.au/experts/901",
+      "sourceUrl": "https://about.uq.edu.au/experts/901",
+      "avatar": "male",
+      "email": "g.kirchhof1@uq.edu.au"
     },
     {
       "id": "hitesh-upreti",
@@ -915,7 +958,8 @@
       ],
       "profileUrl": "https://snu.edu.in/schools/school-of-engineering/faculty/hitesh-upreti/",
       "sourceUrl": "https://snu.edu.in/schools/school-of-engineering/faculty/hitesh-upreti/",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "hitesh.upreti@snu.edu.in"
     },
     {
       "id": "m-mohana-keerthi",
@@ -996,7 +1040,9 @@
       ],
       "profileUrl": "https://commerce.uct.ac.za/wpe/contacts/djiby-thiam",
       "sourceUrl": "https://commerce.uct.ac.za/wpe/contacts/djiby-thiam",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://commerce.uct.ac.za/sites/default/files/styles/wysiwyg_large/public/media/images/commerce_uct_ac_za/wpe-feat-djiby-thiam.jpg?itok=OwX7yeB9",
+      "email": "djiby.thiam@uct.ac.za"
     },
     {
       "id": "iskandar-abdullaev",
@@ -1012,7 +1058,8 @@
       ],
       "profileUrl": "https://www.iwmi.org/people/iskandar-abdullaev/",
       "sourceUrl": "https://www.iwmi.org/people/",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "i.abdullaev@cgiar.org"
     },
     {
       "id": "petra-schmitter",
@@ -1028,7 +1075,8 @@
       ],
       "profileUrl": "https://www.iwmi.org/people/petra-schmitter/",
       "sourceUrl": "https://www.iwmi.org/people/",
-      "avatar": "female"
+      "avatar": "female",
+      "email": "p.schmitter@cgiar.org"
     },
     {
       "id": "kirubel-gebreyesus",
@@ -1043,7 +1091,8 @@
       ],
       "profileUrl": "https://www.iwmi.org/people/kirubel-gebreyesus/",
       "sourceUrl": "https://www.iwmi.org/people/",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "k.gebreyesus@cgiar.org"
     },
     {
       "id": "komlavi-akpoti",
@@ -1059,7 +1108,8 @@
       ],
       "profileUrl": "https://www.iwmi.org/people/komlavi-akpoti/",
       "sourceUrl": "https://www.iwmi.org/people/",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "k.akpoti@cgiar.org"
     },
     {
       "id": "matthew-mccartney",
@@ -1074,7 +1124,8 @@
       ],
       "profileUrl": "https://www.iwmi.org/people/matthew-mccartney/",
       "sourceUrl": "https://www.iwmi.org/people/",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "m.mccartney@cgiar.org"
     },
     {
       "id": "nishadi-eriyagama",
@@ -1104,7 +1155,8 @@
       ],
       "profileUrl": "https://www.iwmi.org/people/santosh-nepal/",
       "sourceUrl": "https://www.iwmi.org/people/",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "s.nepal@cgiar.org"
     },
     {
       "id": "saurav-pradhananga",
@@ -1119,7 +1171,8 @@
       ],
       "profileUrl": "https://www.iwmi.org/people/saurav-pradhananga/",
       "sourceUrl": "https://www.iwmi.org/people/",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "s.pradhananga@cgiar.org"
     },
     {
       "id": "seifu-tilahun",
@@ -1652,10 +1705,11 @@
         "Irrigation",
         "Water resources"
       ],
-      "profileUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
-      "sourceUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
+      "profileUrl": "https://extension.oregonstate.edu/people/william-jaeger",
+      "sourceUrl": "https://extension.oregonstate.edu/people/william-jaeger",
       "profileIsDirectory": true,
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://extension.oregonstate.edu/sites/extd8/files/styles/square_teaser_thumbnail/public/images/2019-02/myphotopeggyv10.jpg?h=245a04dc&itok=dYr9AJ4H"
     },
     {
       "id": "gordon-b-jones",
@@ -1671,7 +1725,8 @@
       "profileUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
       "sourceUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
       "profileIsDirectory": true,
-      "avatar": "male"
+      "avatar": "male",
+      "email": "gordon.jones@oregonstate.edu"
     },
     {
       "id": "alec-levin",
@@ -1684,10 +1739,11 @@
         "Irrigation",
         "Water resources"
       ],
-      "profileUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
-      "sourceUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
+      "profileUrl": "https://extension.oregonstate.edu/people/alexander-levin",
+      "sourceUrl": "https://extension.oregonstate.edu/people/alexander-levin",
       "profileIsDirectory": true,
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://extension.oregonstate.edu/sites/extd8/files/styles/square_teaser_thumbnail/public/images/2023-01/alecstill007.jpg?itok=GewWqiqb"
     },
     {
       "id": "clint-m-taylor",
@@ -1733,10 +1789,12 @@
         "Irrigation",
         "Water resources"
       ],
-      "profileUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
-      "sourceUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
+      "profileUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=Rng3OC9aNWtTei9HUEJqREtsWlRHQT09",
+      "sourceUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=Rng3OC9aNWtTei9HUEJqREtsWlRHQT09",
       "profileIsDirectory": true,
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://www.iari.res.in/sci_db/photo/11260.jpg",
+      "email": "pd_wtc@iari.res.in"
     },
     {
       "id": "ravinder-kaur",
@@ -1749,10 +1807,12 @@
         "Irrigation",
         "Water resources"
       ],
-      "profileUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
-      "sourceUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
+      "profileUrl": "https://iari.res.in/sci_db/sci_details.php?scid=OVgrOHZxSFh0OXM4Q1ZuaVdMWWdEZz09",
+      "sourceUrl": "https://iari.res.in/sci_db/sci_details.php?scid=OVgrOHZxSFh0OXM4Q1ZuaVdMWWdEZz09",
       "profileIsDirectory": true,
-      "avatar": "female"
+      "avatar": "female",
+      "photoUrl": "https://iari.res.in/sci_db/photo/10561.jpg",
+      "email": "rk132.iari@gmail.com"
     },
     {
       "id": "murtaza-hasan",
@@ -1765,10 +1825,12 @@
         "Irrigation",
         "Water resources"
       ],
-      "profileUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
-      "sourceUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
+      "profileUrl": "https://iari.res.in/sci_db/sci_details.php?scid=N0RXUjRLWERxdDVvSG5pRFh1UXNIUT09",
+      "sourceUrl": "https://iari.res.in/sci_db/sci_details.php?scid=N0RXUjRLWERxdDVvSG5pRFh1UXNIUT09",
       "profileIsDirectory": true,
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://iari.res.in/sci_db/photo/10513.jpg",
+      "email": "murtaza.hasan@icar.gov.in"
     },
     {
       "id": "neeta-dwivedi",
@@ -1781,10 +1843,12 @@
         "Irrigation",
         "Water resources"
       ],
-      "profileUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
-      "sourceUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
+      "profileUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=KytObHVZTGxoamVsVSt1cUk5QTRhUT09",
+      "sourceUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=KytObHVZTGxoamVsVSt1cUk5QTRhUT09",
       "profileIsDirectory": true,
-      "avatar": "female"
+      "avatar": "female",
+      "photoUrl": "https://www.iari.res.in/sci_db/photo/13.jpg",
+      "email": "neeta.iari@gmail.com"
     },
     {
       "id": "d-s-gurjar",
@@ -1800,7 +1864,8 @@
       "profileUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
       "sourceUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
       "profileIsDirectory": true,
-      "avatar": "male"
+      "avatar": "male",
+      "email": "dsgurjar79@gmail.com"
     },
     {
       "id": "monalisha-pramanik",
@@ -1813,10 +1878,12 @@
         "Irrigation",
         "Water resources"
       ],
-      "profileUrl": "https://iari.res.in/sci_db/sci_details.php?scid=bXZZNlYwVWpYc1NBbndRaC9RUzVRQT09",
-      "sourceUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
+      "profileUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=bXZZNlYwVWpYc1NBbndRaC9RUzVRQT09",
+      "sourceUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=bXZZNlYwVWpYc1NBbndRaC9RUzVRQT09",
       "profileIsDirectory": false,
-      "avatar": "female"
+      "avatar": "female",
+      "photoUrl": "https://www.iari.res.in/sci_db/photo/11248.jpg",
+      "email": "monalishapramanik@icar.org.in"
     },
     {
       "id": "vijay-kumar-prajapati",
@@ -1829,10 +1896,12 @@
         "Irrigation",
         "Water resources"
       ],
-      "profileUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
-      "sourceUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
+      "profileUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=NkswVDZmMDlwR1ZTcUN0VTRjMDdLZz09",
+      "sourceUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=NkswVDZmMDlwR1ZTcUN0VTRjMDdLZz09",
       "profileIsDirectory": true,
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://www.iari.res.in/sci_db/photo/11154.jpg",
+      "email": "prajapati114@gmail.com"
     },
     {
       "id": "truptimayee-suna",
@@ -1845,10 +1914,12 @@
         "Irrigation",
         "Water resources"
       ],
-      "profileUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
-      "sourceUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
+      "profileUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=Q0lTOE44R1c3UHZXeVVuNzJOZE90QT09",
+      "sourceUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=Q0lTOE44R1c3UHZXeVVuNzJOZE90QT09",
       "profileIsDirectory": true,
-      "avatar": "female"
+      "avatar": "female",
+      "photoUrl": "https://www.iari.res.in/sci_db/photo/11234.jpg",
+      "email": "truptimayee.suna@icar.gov.in"
     },
     {
       "id": "zhang-zhiliang",
@@ -2312,7 +2383,2930 @@
       "profileUrl": "https://www.cranfield.ac.uk/centres/centre-for-soil-agrifood-and-biosciences/research-groups/crop-water-use-group",
       "sourceUrl": "https://www.cranfield.ac.uk/centres/centre-for-soil-agrifood-and-biosciences/research-groups/crop-water-use-group",
       "profileIsDirectory": true,
+      "avatar": "male",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/774215.ashx?w=200"
+    },
+    {
+      "id": "zoltan-kevei",
+      "name": "Zoltan Kevei",
+      "affiliation": "Cranfield University",
+      "country": "United Kingdom",
+      "role": "Lecturer",
+      "interests": "Plant genetics and crop water use",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.cranfield.ac.uk/centres/centre-for-soil-agrifood-and-biosciences/research-groups/crop-water-use-group",
+      "sourceUrl": "https://www.cranfield.ac.uk/centres/centre-for-soil-agrifood-and-biosciences/research-groups/crop-water-use-group",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "z.l.kevei@cranfield.ac.uk",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/337915.ashx?w=200"
+    },
+    {
+      "id": "millicent-smith",
+      "name": "Millicent Smith",
+      "affiliation": "University of Queensland",
+      "country": "Australia",
+      "role": "Senior Lecturer",
+      "interests": "Crop physiology",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://agriculture-food-sustainability.uq.edu.au/contact",
+      "sourceUrl": "https://agriculture-food-sustainability.uq.edu.au/contact",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "millicent.smith@uq.edu.au"
+    },
+    {
+      "id": "alwyn-williams",
+      "name": "Alwyn Williams",
+      "affiliation": "University of Queensland",
+      "country": "Australia",
+      "role": "Senior Lecturer",
+      "interests": "Agronomy",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://agriculture-food-sustainability.uq.edu.au/contact",
+      "sourceUrl": "https://agriculture-food-sustainability.uq.edu.au/contact",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "alwyn.williams@uq.edu.au"
+    },
+    {
+      "id": "erik-veneklaas",
+      "name": "Erik Veneklaas",
+      "affiliation": "University of Western Australia",
+      "country": "Australia",
+      "role": "Professor",
+      "interests": "Plant water transport and stomatal distribution",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.uwa.edu.au/schools/-/media/documents/schools/biological-science/student-research-projects-2025---school-of-biological-sciences/sbs-research-projects-booklet-2025.pdf#page=41",
+      "sourceUrl": "https://www.uwa.edu.au/schools/-/media/documents/schools/biological-science/student-research-projects-2025---school-of-biological-sciences/sbs-research-projects-booklet-2025.pdf#page=41",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "erik.veneklaas@uwa.edu.au"
+    },
+    {
+      "id": "paul-drake",
+      "name": "Paul Drake",
+      "affiliation": "University of Western Australia",
+      "country": "Australia",
+      "role": "Researcher",
+      "interests": "Plant water transport",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.uwa.edu.au/schools/-/media/documents/schools/biological-science/student-research-projects-2025---school-of-biological-sciences/sbs-research-projects-booklet-2025.pdf#page=41",
+      "sourceUrl": "https://www.uwa.edu.au/schools/-/media/documents/schools/biological-science/student-research-projects-2025---school-of-biological-sciences/sbs-research-projects-booklet-2025.pdf#page=41",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "paul.drake@uwa.edu.au"
+    },
+    {
+      "id": "charlotte-de-fraiture",
+      "name": "Charlotte de Fraiture",
+      "affiliation": "IHE Delft",
+      "country": "Netherlands",
+      "role": "Professor",
+      "interests": "Agricultural water management and irrigation economics",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.un-ihe.org/people/staff/charlotte-de-fraiture",
+      "sourceUrl": "https://www.un-ihe.org/people/staff/charlotte-de-fraiture",
+      "profileIsDirectory": false,
+      "avatar": "female",
+      "email": "c.defraiture@un-ihe.org"
+    },
+    {
+      "id": "megan-shelden",
+      "name": "Megan Shelden",
+      "affiliation": "Adelaide University",
+      "country": "Australia",
+      "role": "Senior Lecturer",
+      "interests": "Crop root physiology and drought",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://researchers.adelaide.edu.au/profile/megan.shelden",
+      "sourceUrl": "https://researchers.adelaide.edu.au/profile/megan.shelden",
+      "profileIsDirectory": false,
+      "avatar": "female",
+      "email": "megan.shelden@adelaide.edu.au"
+    },
+    {
+      "id": "vinay-pagay",
+      "name": "Vinay Pagay",
+      "affiliation": "Adelaide University",
+      "country": "Australia",
+      "role": "Researcher",
+      "interests": "Plant ecophysiology and soil water sensing",
+      "topics": [
+        "Crop water relations",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://researchers.adelaide.edu.au/profile/vinay.pagay",
+      "sourceUrl": "https://researchers.adelaide.edu.au/profile/vinay.pagay",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "vinay.pagay@adelaide.edu.au"
+    },
+    {
+      "id": "ranjan-sri-ranjan",
+      "name": "Ranjan Sri Ranjan",
+      "affiliation": "University of Manitoba",
+      "country": "Canada",
+      "role": "Professor",
+      "interests": "Irrigation and drainage engineering",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources"
+      ],
+      "profileUrl": "https://umanitoba.ca/engineering/faculty-staff/biosystems-engineering/ranjan-sri-ranjan",
+      "sourceUrl": "https://umanitoba.ca/engineering/faculty-staff/biosystems-engineering/ranjan-sri-ranjan",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "Sri.Ranjan@umanitoba.ca"
+    },
+    {
+      "id": "aaron-berg",
+      "name": "Aaron Berg",
+      "affiliation": "University of Guelph",
+      "country": "Canada",
+      "role": "Professor",
+      "interests": "Soil moisture and drought",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.uoguelph.ca/profile/aaron-berg",
+      "sourceUrl": "https://www.uoguelph.ca/profile/aaron-berg",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "aberg@uoguelph.ca"
+    },
+    {
+      "id": "john-hammond",
+      "name": "John Hammond",
+      "affiliation": "University of Reading",
+      "country": "United Kingdom",
+      "role": "Professor",
+      "interests": "Crop responses to heat and drought",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.reading.ac.uk/crop-science/our-staff/john-hammond",
+      "sourceUrl": "https://www.reading.ac.uk/crop-science/our-staff/john-hammond",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "j.p.hammond@reading.ac.uk"
+    },
+    {
+      "id": "malcolm-bennett",
+      "name": "Malcolm Bennett",
+      "affiliation": "University of Nottingham",
+      "country": "United Kingdom",
+      "role": "Professor",
+      "interests": "Plant roots and water stress",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.nottingham.ac.uk/Biosciences/People/malcolm.bennett",
+      "sourceUrl": "https://www.nottingham.ac.uk/Biosciences/People/malcolm.bennett",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "malcolm.bennett@nottingham.ac.uk"
+    },
+    {
+      "id": "jim-rowe",
+      "name": "Jim Rowe",
+      "affiliation": "University of Sheffield",
+      "country": "United Kingdom",
+      "role": "Researcher",
+      "interests": "Plant water stress",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://sheffield.ac.uk/biosciences/people/academic-staff/jim-rowe",
+      "sourceUrl": "https://sheffield.ac.uk/biosciences/people/academic-staff/jim-rowe",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "james.rowe@sheffield.ac.uk"
+    },
+    {
+      "id": "jason-banda",
+      "name": "Jason Banda",
+      "affiliation": "University of Nottingham",
+      "country": "United Kingdom",
+      "role": "Researcher",
+      "interests": "Plant stress biology",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.nottingham.ac.uk/Biosciences/People/jason.banda2",
+      "sourceUrl": "https://www.nottingham.ac.uk/Biosciences/People/jason.banda2",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "Jason.Banda2@nottingham.ac.uk"
+    },
+    {
+      "id": "alejandro-pieters",
+      "name": "Alejandro Pieters",
+      "affiliation": "University of Hohenheim",
+      "country": "Germany",
+      "role": "Researcher",
+      "interests": "Crop water stress",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://cwsm.uni-hohenheim.de/en/group-cwsm",
+      "sourceUrl": "https://cwsm.uni-hohenheim.de/en/group-cwsm",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "alejandro.pieters@uni-hohenheim.de"
+    },
+    {
+      "id": "salma-balazadeh",
+      "name": "Salma Balazadeh",
+      "affiliation": "University of Göttingen",
+      "country": "Germany",
+      "role": "Professor",
+      "interests": "Plant stress physiology",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.uni-goettingen.de/en/313395.html",
+      "sourceUrl": "https://www.uni-goettingen.de/en/313395.html",
+      "profileIsDirectory": false,
+      "avatar": "female",
+      "email": "salma.balazadeh@uni-goettingen.de"
+    },
+    {
+      "id": "rashmi-sasidharan",
+      "name": "Rashmi Sasidharan",
+      "affiliation": "Utrecht University",
+      "country": "Netherlands",
+      "role": "Professor",
+      "interests": "Crop stress resilience and flooding",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations",
+        "Drainage"
+      ],
+      "profileUrl": "https://www.uu.nl/staff/RSasidharan",
+      "sourceUrl": "https://www.uu.nl/staff/RSasidharan",
+      "profileIsDirectory": false,
+      "avatar": "female"
+    },
+    {
+      "id": "aidan-senzanje",
+      "name": "Aidan Senzanje",
+      "affiliation": "University of KwaZulu-Natal",
+      "country": "South Africa",
+      "role": "Faculty member",
+      "interests": "Agricultural water management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://cwrr.ukzn.ac.za/centre-staff/members/dr-aidan-senzanje/",
+      "sourceUrl": "https://cwrr.ukzn.ac.za/centre-staff/members/dr-aidan-senzanje/",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "senzanjea@ukzn.ac.za"
+    },
+    {
+      "id": "ashiel-jumman",
+      "name": "Ashiel Jumman",
+      "affiliation": "University of KwaZulu-Natal",
+      "country": "South Africa",
+      "role": "Faculty member",
+      "interests": "Irrigation engineering",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://engineering.ukzn.ac.za/staff-profile/ashiel-jumman/",
+      "sourceUrl": "https://engineering.ukzn.ac.za/staff-profile/ashiel-jumman/",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "JummanA@ukzn.ac.za"
+    },
+    {
+      "id": "sunil-garg",
+      "name": "Sunil Garg",
+      "affiliation": "Punjab Agricultural University",
+      "country": "India",
+      "role": "Professor",
+      "interests": "Soil and water engineering",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources"
+      ],
+      "profileUrl": "https://newmodel.pau.edu/soil-water-engineering-head-of-department/",
+      "sourceUrl": "https://newmodel.pau.edu/soil-water-engineering-head-of-department/",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "sunil1765@pau.edu"
+    },
+    {
+      "id": "rajan-aggarwal",
+      "name": "Rajan Aggarwal",
+      "affiliation": "Punjab Agricultural University",
+      "country": "India",
+      "role": "Principal Scientist",
+      "interests": "Irrigation water management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://newmodel.pau.edu/dr-rajan-aggarwal/",
+      "sourceUrl": "https://newmodel.pau.edu/dr-rajan-aggarwal/",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "rajanaggarwal1@gmail.com"
+    },
+    {
+      "id": "taisheng-du",
+      "name": "Taisheng Du",
+      "affiliation": "China Agricultural University",
+      "country": "China",
+      "role": "Professor",
+      "interests": "Agricultural water-saving irrigation",
+      "topics": [
+        "Irrigation",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://faculty.cau.edu.cn/dts/list.htm",
+      "sourceUrl": "https://faculty.cau.edu.cn/dts/list.htm",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "dutaisheng@cau.edu.cn"
+    },
+    {
+      "id": "yuncheng-xu",
+      "name": "Yuncheng Xu",
+      "affiliation": "China Agricultural University",
+      "country": "China",
+      "role": "Associate Professor",
+      "interests": "Smart irrigation technology and equipment",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://faculty.cau.edu.cn/xyc/",
+      "sourceUrl": "https://faculty.cau.edu.cn/xyc/",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "ycxu@cau.edu.cn"
+    },
+    {
+      "id": "suat-irmak",
+      "name": "Suat Irmak",
+      "affiliation": "Penn State University",
+      "country": "United States",
+      "role": "Professor",
+      "interests": "Irrigation science and agroecosystem water management",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://abe.psu.edu/directory/sfi5068",
+      "sourceUrl": "https://abe.psu.edu/directory/sfi5068",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "sfi5068@psu.edu"
+    },
+    {
+      "id": "jose-chavez",
+      "name": "José Chávez",
+      "affiliation": "Colorado State University",
+      "country": "United States",
+      "role": "Associate Professor",
+      "interests": "Irrigation scheduling and evapotranspiration",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.engr.colostate.edu/faculty/jchavez/",
+      "sourceUrl": "https://www.engr.colostate.edu/faculty/jchavez/",
+      "profileIsDirectory": false,
       "avatar": "male"
+    },
+    {
+      "id": "edward-c-martin",
+      "name": "Edward C. Martin",
+      "affiliation": "University of Arizona",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Irrigation and water management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.arizona.edu/person/edward-c-martin",
+      "sourceUrl": "https://extension.arizona.edu/person/edward-c-martin",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "ecmartin@arizona.edu"
+    },
+    {
+      "id": "impa-somayanda",
+      "name": "Impa Somayanda",
+      "affiliation": "Texas Tech University",
+      "country": "United States",
+      "role": "Research Assistant Professor",
+      "interests": "Crop stress physiology",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.depts.ttu.edu/pss/people/faculty/somayanda-impa/somayanda-impa.php",
+      "sourceUrl": "https://www.depts.ttu.edu/pss/people/faculty/somayanda-impa/somayanda-impa.php",
+      "profileIsDirectory": false,
+      "avatar": "female",
+      "email": "isomayan@ttu.edu"
+    },
+    {
+      "id": "gabriele-baroni",
+      "name": "Gabriele Baroni",
+      "affiliation": "Helmholtz Centre for Environmental Research",
+      "country": "Germany",
+      "role": "Researcher",
+      "interests": "Agricultural water management and soil moisture",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.ufz.de/index.php?en=39979",
+      "sourceUrl": "https://www.ufz.de/index.php?en=39979",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "gabriele.baroni@ufz.de"
+    },
+    {
+      "id": "pedro-batista",
+      "name": "Pedro Batista",
+      "affiliation": "University of Augsburg",
+      "country": "Germany",
+      "role": "Research group leader",
+      "interests": "Soil conservation and agricultural water resources",
+      "topics": [
+        "Water resources",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.uni-a.de/en/fakultaet/fai/geo/prof/georwa/team/pedro-batista/",
+      "sourceUrl": "https://www.uni-a.de/en/fakultaet/fai/geo/prof/georwa/team/pedro-batista/",
+      "profileIsDirectory": false,
+      "avatar": "male"
+    },
+    {
+      "id": "r-troy-peters",
+      "name": "R. Troy Peters",
+      "affiliation": "Washington State University",
+      "country": "United States",
+      "role": "Irrigation specialist",
+      "interests": "Agricultural irrigation and water management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://irrigation.wsu.edu/contact-us",
+      "sourceUrl": "https://irrigation.wsu.edu/contact-us",
+      "profileIsDirectory": true,
+      "email": "troy_peters@wsu.edu",
+      "avatar": "male"
+    },
+    {
+      "id": "howard-neibling",
+      "name": "Howard Neibling",
+      "affiliation": "University of Idaho",
+      "country": "United States",
+      "role": "Irrigation specialist",
+      "interests": "Agricultural irrigation and water management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://irrigation.wsu.edu/contact-us",
+      "sourceUrl": "https://irrigation.wsu.edu/contact-us",
+      "profileIsDirectory": true,
+      "email": "hneiblin@uidaho.edu",
+      "avatar": "male"
+    }
+  ]
+}
+{
+  "version": "7",
+  "updated_at": "2026-12-17",
+  "researchers": [
+    {
+      "id": "khaled-bali",
+      "name": "Khaled M. Bali",
+      "affiliation": "University of California Agriculture and Natural Resources",
+      "country": "United States",
+      "role": "Irrigation Water Management Specialist",
+      "interests": "Irrigation and water management, irrigation systems, drainage, soil salinity and water quality.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drainage",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://ucanr.edu/node/97206",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male",
+      "photoUrl": "https://ucanr.edu/sites/default/files/styles/personnel/public/2025-06/Bali%20Khaled.png.webp?h=6c83441f&itok=VIIPV3v_",
+      "email": "kmbali@ucanr.edu"
+    },
+    {
+      "id": "isaya-kisekka",
+      "name": "Isaya Kisekka",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Biological and Agricultural Engineering",
+      "interests": "Agricultural water management, irrigation engineering, precision irrigation and crop water use.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://bae.ucdavis.edu/people/isaya-kisekka",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male",
+      "photoUrl": "https://bae.ucdavis.edu/sites/g/files/dgvnsk5841/files/styles/sf_profile/public/images/article/kisekka.jpg?h=c2b4d980&itok=ETVZRYNd",
+      "email": "ikisekka@ucdavis.edu"
+    },
+    {
+      "id": "andre-daccache",
+      "name": "Andre Daccache",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Biological and Agricultural Engineering",
+      "interests": "Precision irrigation, remote sensing and agricultural water resources management.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://bae.ucdavis.edu/people/andre-daccache",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male",
+      "photoUrl": "https://bae.ucdavis.edu/sites/g/files/dgvnsk5841/files/styles/sf_profile/public/images/person/andreaDaccache_profile.jpg?h=25e3b62e&itok=YNDXrCa7",
+      "email": "adaccache@ucdavis.edu"
+    },
+    {
+      "id": "helen-dahlke",
+      "name": "Helen Dahlke",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Land, Air and Water Resources",
+      "interests": "Surface water resources, groundwater recharge, agricultural hydrology and water management.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://dahlke.ucdavis.edu/",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "female",
+      "photoUrl": "https://www.lawr.ucdavis.edu/sites/g/files/dgvnsk16191/files/styles/sf_profile/public/images/person/6110-dahlke_3.jpg?h=345be249&itok=yOKahN0c",
+      "email": "hdahlke@ucdavis.edu"
+    },
+    {
+      "id": "laura-foglia",
+      "name": "Laura Foglia",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Hydrologic Sciences",
+      "interests": "Hydrology, global change and managed aquifer recharge.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/people/faculty/foglia-laura",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "female",
+      "email": "lfoglia@ucdavis.edu"
+    },
+    {
+      "id": "graham-fogg",
+      "name": "Graham E. Fogg",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor of Hydrogeology",
+      "interests": "Groundwater basin characterization and management, hydrology and drought-related groundwater sustainability.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/people/faculty/fogg-graham",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male",
+      "photoUrl": "https://www.lawr.ucdavis.edu/sites/g/files/dgvnsk16191/files/styles/sf_profile/public/images/person/9-fogg_2.jpg?h=345be249&itok=a208lzW4",
+      "email": "gefogg@ucdavis.edu"
+    },
+    {
+      "id": "steve-grattan",
+      "name": "Steve Grattan",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Cooperative Extension Specialist",
+      "interests": "Irrigation in arid and semi-arid environments, crop water relations and salinity management.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/directory_facultypages.htm?id=39",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male",
+      "email": "srgrattan@ucdavis.edu"
+    },
+    {
+      "id": "thomas-harter",
+      "name": "Thomas Harter",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Hydrologic Sciences",
+      "interests": "Groundwater resources, water quality and agricultural water management.",
+      "topics": [
+        "Water resources",
+        "Irrigation"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/people/faculty/harter-thomas",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male",
+      "photoUrl": "https://www.lawr.ucdavis.edu/sites/g/files/dgvnsk16191/files/styles/sf_profile/public/images/person/41-harter_3.jpg?h=345be249&itok=paGf6a_9",
+      "email": "thharter@ucdavis.edu"
+    },
+    {
+      "id": "stephen-kaffka",
+      "name": "Stephen R. Kaffka",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Plant Sciences",
+      "interests": "Agricultural water quality, salinity and crop production systems.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.plantsciences.ucdavis.edu/people/stephen-kaffka",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male",
+      "photoUrl": "https://www.plantsciences.ucdavis.edu/sites/g/files/dgvnsk1736/files/styles/sf_profile/public/images/person/srkaffka_1.jpg?h=774fa003&itok=jGNlDZA8",
+      "email": "srkaffka@ucdavis.edu"
+    },
+    {
+      "id": "bruce-lampinen",
+      "name": "Bruce Lampinen",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor and Cooperative Extension Specialist",
+      "interests": "Irrigation management and orchard production systems.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.plantsciences.ucdavis.edu/people/bruce-lampinen",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male"
+    },
+    {
+      "id": "giulia-marino",
+      "name": "Giulia Marino",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Assistant Professor and Cooperative Extension Specialist in Orchard Systems",
+      "interests": "Tree physiology, water scarcity, climate-related stress and water-use efficiency in orchards.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.plantsciences.ucdavis.edu/people/giulia-marino",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "female",
+      "photoUrl": "https://ucanr.edu/sites/default/files/styles/personnel/public/2026-02/guilia-marino.jpg.webp?h=345be249&itok=ka01j4uE",
+      "email": "giumarino@ucdavis.edu"
+    },
+    {
+      "id": "kenneth-shackel",
+      "name": "Kenneth A. Shackel",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Plant Sciences",
+      "interests": "Plant physiological responses to water availability and crop water relations.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.plantsciences.ucdavis.edu/people/kenneth-shackel",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male",
+      "email": "kashackel@ucdavis.edu"
+    },
+    {
+      "id": "kosana-suvocarev",
+      "name": "Kosana Suvocarev",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Researcher, Land, Air and Water Resources",
+      "interests": "Evapotranspiration, agricultural water management, climate-smart agriculture and rice systems.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/people/faculty/suvocarev-kosana",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "female",
+      "photoUrl": "https://agwater.ucdavis.edu/sites/g/files/dgvnsk12046/files/styles/sf_profile/public/media/images/5563-suvocarev.jpg?h=90a76ea9&itok=icT8xrId",
+      "email": "ksuvocarev@ucdavis.edu"
+    },
+    {
+      "id": "daniele-zaccaria",
+      "name": "Daniele Zaccaria",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Land, Air and Water Resources",
+      "interests": "Irrigation and agricultural water management.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://lawr.ucdavis.edu/people/faculty/zaccaria-daniele",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male",
+      "photoUrl": "https://www.lawr.ucdavis.edu/sites/g/files/dgvnsk16191/files/styles/sf_profile/public/images/person/6132-zaccaria_2.jpg?h=345be249&itok=8CKo2e6k",
+      "email": "dzaccaria@ucdavis.edu"
+    },
+    {
+      "id": "richard-snyder",
+      "name": "Richard L. Snyder",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "CE Biometeorology Specialist",
+      "interests": "Irrigation scheduling, evapotranspiration modelling, climatology and climatic risk analysis.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://ucanr.edu/?facultyid=2124",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male",
+      "photoUrl": "https://watershed.ucdavis.edu/sites/g/files/dgvnsk8531/files/styles/sf_profile/public/media/images/2124.jpg?h=9240b7f4&itok=4iN8Weuh",
+      "email": "rlsnyder@ucdavis.edu"
+    },
+    {
+      "id": "ali-behrangi",
+      "name": "Ali Behrangi",
+      "affiliation": "University of Arizona",
+      "country": "United States",
+      "role": "Professor, Hydrology and Atmospheric Sciences",
+      "interests": "Drought monitoring, hydrology, remote sensing and climate observations.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.water.arizona.edu/person/ali-behrangi",
+      "sourceUrl": "https://www.water.arizona.edu/expert-directory",
+      "avatar": "male",
+      "photoUrl": "https://www.water.arizona.edu/sites/water.arizona.edu/files/styles/az_medium/public/2022-03/ali_behrangi_newfall2018.png.webp?itok=xbXFbrl2",
+      "email": "behrangi@arizona.edu"
+    },
+    {
+      "id": "joseph-blankinship",
+      "name": "Joseph Blankinship",
+      "affiliation": "University of Arizona",
+      "country": "United States",
+      "role": "Assistant Professor, Environmental Science",
+      "interests": "Dryland agriculture, ecohydrology, irrigation and efficient water use in croplands.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.water.arizona.edu/person/joseph-blankinship",
+      "sourceUrl": "https://www.water.arizona.edu/expert-directory",
+      "avatar": "male",
+      "photoUrl": "https://www.water.arizona.edu/sites/water.arizona.edu/files/styles/az_medium/public/2022-04/Blankinship%20Mod.jpg.webp?itok=ZvVmspIo",
+      "email": "jblankinship@arizona.edu"
+    },
+    {
+      "id": "laura-condon",
+      "name": "Laura Condon",
+      "affiliation": "University of Arizona",
+      "country": "United States",
+      "role": "Assistant Professor, Hydrology and Atmospheric Sciences",
+      "interests": "Drought, groundwater and watershed hydrology using numerical and systems modelling.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.water.arizona.edu/person/laura-condon",
+      "sourceUrl": "https://www.water.arizona.edu/expert-directory",
+      "avatar": "female",
+      "photoUrl": "https://water.arizona.edu/sites/water.arizona.edu/files/styles/az_medium/public/2022-05/lauracondon_rs.jpg.webp?itok=p2ni98Vp",
+      "email": "lecondon@arizona.edu"
+    },
+    {
+      "id": "amir-aghakouchak",
+      "name": "Amir AghaKouchak",
+      "affiliation": "University of California, Irvine",
+      "country": "United States",
+      "role": "Professor, Civil and Environmental Engineering",
+      "interests": "Drought monitoring and forecasting, climate extremes and remote sensing.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.eng.uci.edu/people/amir-aghakouchak",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male"
+    },
+    {
+      "id": "josue-medellin-azuara",
+      "name": "Josué Medellín-Azuara",
+      "affiliation": "University of California, Merced",
+      "country": "United States",
+      "role": "Professor, Civil and Environmental Engineering",
+      "interests": "Hydro-economic modelling of agricultural water use, drought adaptation and integrated water management.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://earth.ucmerced.edu/people/josue-medellin-azuara/",
+      "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
+      "avatar": "male"
+    },
+    {
+      "id": "abia-katimbo",
+      "name": "Abia Katimbo",
+      "affiliation": "University of Nebraska–Lincoln",
+      "country": "United States",
+      "role": "Assistant Professor and Irrigation Management Specialist",
+      "interests": "Precision irrigation, agricultural water management and irrigation decision support.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://bse.unl.edu/person/abia-katimbo/",
+      "sourceUrl": "https://bse.unl.edu/person/abia-katimbo/",
+      "email": "abia.katimbo@unl.edu",
+      "avatar": "male",
+      "photoUrl": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/4_3_720x540/public/media/image/cropwatch-authors-ID-katimbo-abia.png?itok=HDDEs2Dp"
+    },
+    {
+      "id": "tom-buckley",
+      "name": "Tom Buckley",
+      "affiliation": "University of California, Davis",
+      "country": "United States",
+      "role": "Professor, Plant Sciences",
+      "interests": "Plant-water relations, water transport, stomatal biology and drought adaptation.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://agronomy.ucdavis.edu/people/thomas-buckley",
+      "sourceUrl": "https://agronomy.ucdavis.edu/people/thomas-buckley",
+      "avatar": "male"
+    },
+    {
+      "id": "thorsten-knipfer",
+      "name": "Thorsten Knipfer",
+      "affiliation": "University of British Columbia",
+      "country": "Canada",
+      "role": "Assistant Professor, Plant Physiology",
+      "interests": "Plant water relations, crop responses to drought and sustainable irrigation management.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat",
+        "Irrigation"
+      ],
+      "profileUrl": "https://pwr.landfood.ubc.ca/resources/",
+      "sourceUrl": "https://pwr.landfood.ubc.ca/resources/",
+      "avatar": "male"
+    },
+    {
+      "id": "claudio-stasolla",
+      "name": "Claudio Stasolla",
+      "affiliation": "University of Manitoba",
+      "country": "Canada",
+      "role": "Professor, Plant Science",
+      "interests": "Plant responses to abiotic stress and water deficit in crop and model species.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.umanitoba.ca/agricultural-food-sciences/plant-science/claudio-stasolla",
+      "sourceUrl": "https://www.umanitoba.ca/agricultural-food-sciences/plant-science/claudio-stasolla",
+      "avatar": "male"
+    },
+    {
+      "id": "hailong-he",
+      "name": "Hailong He",
+      "affiliation": "University of Manitoba",
+      "country": "Canada",
+      "role": "Associate Professor and Canada Research Chair in Water Resource Management for Sustainable Agriculture",
+      "interests": "Agricultural water use, soil-water storage, hydrological processes, drought hazards and sustainable agriculture.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.umanitoba.ca/agricultural-food-sciences/soil-science/hailong-he",
+      "sourceUrl": "https://www.umanitoba.ca/agricultural-food-sciences/soil-science/hailong-he",
+      "email": "hailong.he@umanitoba.ca",
+      "avatar": "male",
+      "photoUrl": "https://umanitoba.ca/agricultural-food-sciences/sites/agricultural-food-sciences/files/styles/3x2_900w/public/2026-12/hailong-he-v2.jpg?itok=vfGLXBQ0"
+    },
+    {
+      "id": "zhiming-qi",
+      "name": "Zhiming Qi",
+      "affiliation": "McGill University",
+      "country": "Canada",
+      "role": "Brace Professor in Irrigation",
+      "interests": "Irrigation, soil and water management and sustainable agriculture.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.mcgill.ca/macdonald/zhiming-qi",
+      "sourceUrl": "https://www.mcgill.ca/macdonald/zhiming-qi",
+      "avatar": "male",
+      "email": "zhiming.qi@mcgill.ca",
+      "photoUrl": "https://www.mcgill.ca/macdonald/files/macdonald/styles/medium_focal__220_x_220_/public/zhiming_qi-mcgill_bravo-square_2.jpg?itok=baeLVKSR"
+    },
+    {
+      "id": "chandra-madramootoo",
+      "name": "Chandra Madramootoo",
+      "affiliation": "McGill University",
+      "country": "Canada",
+      "role": "Distinguished James McGill Professor, Bioresource Engineering",
+      "interests": "Agricultural water management, irrigation, drainage, crop water requirements and water quality.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.mcgill.ca/bioeng/madramootoo-chandra",
+      "sourceUrl": "https://www.mcgill.ca/bioeng/madramootoo-chandra",
+      "avatar": "male",
+      "email": "chandra.madramootoo@mcgill.ca",
+      "photoUrl": "https://www.mcgill.ca/bioeng/files/bioeng/styles/medium_focal__220_x_220_/public/camadramootoo.jpg?itok=XcIGmG_W"
+    },
+    {
+      "id": "haibo-niu",
+      "name": "Haibo Niu",
+      "affiliation": "Dalhousie University",
+      "country": "Canada",
+      "role": "Professor and Department Chair, Engineering",
+      "interests": "Irrigation, drainage, water-table management and climate impacts on agricultural water resources.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.dal.ca/faculty/agriculture/faculty/eng/haibo-niu.html",
+      "sourceUrl": "https://www.dal.ca/faculty/agriculture/faculty/eng/haibo-niu.html",
+      "avatar": "male",
+      "email": "haibo.niu@dal.ca",
+      "photoUrl": "https://cdn.dal.ca/faculty/agriculture/faculty/eng/haibo-niu/_jcr_content/contentPar/profile/bgBanner.adaptive.214.high.jpg/1755623297432.jpg"
+    },
+    {
+      "id": "hugh-earl",
+      "name": "Hugh J. Earl",
+      "affiliation": "University of Guelph",
+      "country": "Canada",
+      "role": "Associate Professor, Plant Agriculture",
+      "interests": "Crop physiology and crop yield responses to drought and transient water deficit.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.plant.uoguelph.ca/node/114",
+      "sourceUrl": "https://www.plant.uoguelph.ca/node/114",
+      "avatar": "male",
+      "email": "hjearl@uoguelph.ca"
+    },
+    {
+      "id": "john-pomeroy",
+      "name": "John Pomeroy",
+      "affiliation": "University of Saskatchewan",
+      "country": "Canada",
+      "role": "Distinguished Professor and Canada Research Chair in Water Resources and Climate Change",
+      "interests": "Water resources, hydrology, climate change and agricultural water systems.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://artsandscience.usask.ca/profile/JPomeroy",
+      "sourceUrl": "https://artsandscience.usask.ca/profile/JPomeroy",
+      "avatar": "male"
+    },
+    {
+      "id": "jerry-knox",
+      "name": "Jerry Knox",
+      "affiliation": "Cranfield University",
+      "country": "United Kingdom",
+      "role": "Professor of Agricultural Water Management",
+      "interests": "Irrigation agronomy, agricultural water resources, crop productivity under drought and climate adaptation.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.cranfield.ac.uk/people/professor-jerry-knox-794115",
+      "sourceUrl": "https://www.cranfield.ac.uk/people/professor-jerry-knox-794115",
+      "email": "j.knox@cranfield.ac.uk",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/794115.ashx?w=200",
+      "avatar": "male"
+    },
+    {
+      "id": "ian-holman",
+      "name": "Ian Holman",
+      "affiliation": "Cranfield University",
+      "country": "United Kingdom",
+      "role": "Professor of Integrated Land and Water Management",
+      "interests": "Agricultural water security, drought resilience and climate adaptation.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.cranfield.ac.uk/people/professor-ian-holman-787215",
+      "sourceUrl": "https://www.cranfield.ac.uk/people/professor-ian-holman-787215",
+      "avatar": "male",
+      "email": "i.holman@cranfield.ac.uk",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/787215.ashx?w=200"
+    },
+    {
+      "id": "keith-weatherhead",
+      "name": "Keith Weatherhead",
+      "affiliation": "Cranfield University",
+      "country": "United Kingdom",
+      "role": "Professor",
+      "interests": "Climate adaptation, agricultural water demand and water resources for irrigation.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.cranfield.ac.uk/people/professor-keith-weatherhead-840915",
+      "sourceUrl": "https://www.cranfield.ac.uk/people/professor-keith-weatherhead-840915",
+      "avatar": "male",
+      "email": "k.weatherhead@cranfield.ac.uk",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/840915.ashx?w=200"
+    },
+    {
+      "id": "tim-hess",
+      "name": "Tim Hess",
+      "affiliation": "Cranfield University",
+      "country": "United Kingdom",
+      "role": "Professor, Water and Agriculture",
+      "interests": "Irrigation, agricultural water use and drought resilience in irrigated agriculture.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.cranfield.ac.uk/people/professor-tim-hess-719615",
+      "sourceUrl": "https://www.cranfield.ac.uk/people/professor-tim-hess-719615",
+      "avatar": "male",
+      "email": "t.hess@cranfield.ac.uk",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/719615.ashx?w=200"
+    },
+    {
+      "id": "ian-dodd",
+      "name": "Ian Dodd",
+      "affiliation": "Lancaster University",
+      "country": "United Kingdom",
+      "role": "Professor of Sustainable Agriculture",
+      "interests": "Plant-root responses to drought, irrigation strategies and crop water-use efficiency.",
+      "topics": [
+        "Crop water relations",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.lancaster.ac.uk/sci-tech/about-us/people/ian-dodd",
+      "sourceUrl": "https://www.lancaster.ac.uk/sci-tech/about-us/people/ian-dodd",
+      "avatar": "male",
+      "email": "i.dodd@lancaster.ac.uk"
+    },
+    {
+      "id": "lyn-jones",
+      "name": "Lyn Jones",
+      "affiliation": "University of Dundee",
+      "country": "United Kingdom",
+      "role": "Emeritus Professor of Plant Ecology",
+      "interests": "Crop water relations, drought stress physiology, irrigation, crop modelling and remote sensing.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.dundee.ac.uk/people/lyn-jones",
+      "sourceUrl": "https://www.dundee.ac.uk/people/lyn-jones",
+      "avatar": "male"
+    },
+    {
+      "id": "rafael-rosolem",
+      "name": "Rafael Rosolem",
+      "affiliation": "University of Bristol",
+      "country": "United Kingdom",
+      "role": "Associate Professor in Water and Climate",
+      "interests": "Hydrology, climate impacts, water-resource management and agricultural productivity in water-stressed regions.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.bristol.ac.uk/person/Rafael-Rosolem-6e57f197-daad-446b-8c74-0f1dd5a60445/",
+      "sourceUrl": "https://www.bristol.ac.uk/person/Rafael-Rosolem-6e57f197-daad-446b-8c74-0f1dd5a60445/",
+      "avatar": "male"
+    },
+    {
+      "id": "petra-hellegers",
+      "name": "Petra Hellegers",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Professor and Chairholder, Water Resources Management",
+      "interests": "Agricultural water management, irrigation, groundwater, water productivity and water-use economics.",
+      "topics": [
+        "Water resources",
+        "Irrigation"
+      ],
+      "profileUrl": "https://research.wur.nl/en/persons/petra-hellegers/",
+      "sourceUrl": "https://research.wur.nl/en/persons/petra-hellegers/",
+      "avatar": "female",
+      "photoUrl": "https://research.wur.nl/files-asset/31435029/GetMedia.ashx_id_393_ts_1725891142?f=jpg&w=160"
+    },
+    {
+      "id": "jos-van-dam",
+      "name": "Jos van Dam",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Associate Professor",
+      "interests": "Agrohydrology, soil physics, water management, salinity and modelling of soil-water processes.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://research.wur.nl/en/persons/jos-van-dam/",
+      "sourceUrl": "https://research.wur.nl/en/persons/jos-van-dam/",
+      "avatar": "male"
+    },
+    {
+      "id": "gert-jan-veldwisch",
+      "name": "Gert Jan Veldwisch",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Associate Professor",
+      "interests": "Irrigation and drainage, water management, tropical agriculture and irrigation development.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/persons/drir-gja-gert-jan-veldwisch",
+      "sourceUrl": "https://www.wur.nl/en/persons/drir-gja-gert-jan-veldwisch",
+      "avatar": "male"
+    },
+    {
+      "id": "chris-seijger",
+      "name": "Chris Seijger",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Assistant Professor, Agricultural Water Management",
+      "interests": "Agricultural water management, irrigation systems, water governance and sustainability transitions.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/persons/drir-cjl-chris-seijger",
+      "sourceUrl": "https://www.wur.nl/en/persons/drir-cjl-chris-seijger",
+      "avatar": "male"
+    },
+    {
+      "id": "angel-de-miguel-garcia",
+      "name": "Ángel de Miguel García",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Researcher in Water Management and Agriculture",
+      "interests": "Irrigation and drainage, agricultural water management, water reuse and water quality.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/persons/dr-angel-de-miguel-garcia",
+      "sourceUrl": "https://www.wur.nl/en/persons/dr-angel-de-miguel-garcia",
+      "avatar": "male"
+    },
+    {
+      "id": "claire-jacobs",
+      "name": "Claire Jacobs",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Researcher, Food Security and Climate Change",
+      "interests": "Irrigation, remote sensing, climate adaptation and agricultural water management.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://research.wur.nl/en/persons/claire-jacobs/",
+      "sourceUrl": "https://research.wur.nl/en/persons/claire-jacobs/",
+      "avatar": "female",
+      "photoUrl": "https://research.wur.nl/files-asset/31446784/GetMedia.ashx_id_2880_ts_1779462000?f=jpg&w=160"
+    },
+    {
+      "id": "alex-bolding",
+      "name": "Alex Bolding",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "University Lecturer, Irrigation and Water Governance",
+      "interests": "Irrigation design and management, water governance and farmer-led irrigation.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/persons/drir-ja-alex-bolding",
+      "sourceUrl": "https://www.wur.nl/en/persons/drir-ja-alex-bolding",
+      "avatar": "male"
+    },
+    {
+      "id": "attilio-toscano",
+      "name": "Attilio Toscano",
+      "affiliation": "University of Bologna",
+      "country": "Italy",
+      "role": "Full Professor of Agricultural Hydraulics and Watershed Protection",
+      "interests": "Sustainable agricultural water management, precision irrigation, drainage and wastewater reuse in agriculture.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.unibo.it/sitoweb/attilio.toscano/en",
+      "sourceUrl": "https://www.unibo.it/sitoweb/attilio.toscano/en",
+      "avatar": "male",
+      "photoUrl": "https://www.unibo.it/uniboweb/utils/UserImage.aspx?IdAnagrafica=1042831&IdFoto=16ace37f",
+      "email": "attilio.toscano@unibo.it"
+    },
+    {
+      "id": "giorgio-gianquinto",
+      "name": "Giorgio Gianquinto",
+      "affiliation": "University of Bologna",
+      "country": "Italy",
+      "role": "Full Professor",
+      "interests": "Drought and salinity stress, irrigation physiology, crop growth and water requirements.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.unibo.it/sitoweb/giorgio.gianquinto/research",
+      "sourceUrl": "https://www.unibo.it/sitoweb/giorgio.gianquinto/research",
+      "avatar": "male",
+      "photoUrl": "https://www.unibo.it/uniboweb/utils/UserImage.aspx?IdAnagrafica=567793&IdFoto=2f525c34",
+      "email": "giorgio.gianquinto@unibo.it"
+    },
+    {
+      "id": "brunella-morandi",
+      "name": "Brunella Morandi",
+      "affiliation": "University of Bologna",
+      "country": "Italy",
+      "role": "Associate Professor",
+      "interests": "Irrigation, fruit-tree ecophysiology and plant responses to drought and heat stress.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.unibo.it/sitoweb/brunella.morandi/research",
+      "sourceUrl": "https://www.unibo.it/sitoweb/brunella.morandi/research",
+      "avatar": "female",
+      "photoUrl": "https://www.unibo.it/uniboweb/utils/UserImage.aspx?IdAnagrafica=293188&IdFoto=7b0f2218",
+      "email": "brunella.morandi@unibo.it"
+    },
+    {
+      "id": "manuel-pulido-velazquez",
+      "name": "Manuel Pulido-Velazquez",
+      "affiliation": "Universitat Politècnica de València",
+      "country": "Spain",
+      "role": "Professor of Water Resources Engineering",
+      "interests": "Water resources modelling, efficient agricultural water use, drought and climate-change adaptation.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://gimhe.webs.upv.es/en/team/",
+      "sourceUrl": "https://gimhe.webs.upv.es/en/team/",
+      "avatar": "male"
+    },
+    {
+      "id": "juan-manzano-juarez",
+      "name": "Juan Manzano Juarez",
+      "affiliation": "Universitat Politècnica de València",
+      "country": "Spain",
+      "role": "Associate Professor, Hydraulic and Environmental Engineering",
+      "interests": "Irrigation system management and integrating hydraulics with agronomy to improve efficiency.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "sourceUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "avatar": "male"
+    },
+    {
+      "id": "virginia-palau-estevan",
+      "name": "Virginia Palau Estevan",
+      "affiliation": "Universitat Politècnica de València",
+      "country": "Spain",
+      "role": "Associate Professor, Rural and Agri-Food Engineering",
+      "interests": "Hydraulic components and the design of localized irrigation systems.",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "sourceUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "avatar": "female"
+    },
+    {
+      "id": "scott-chapman",
+      "name": "Scott Chapman",
+      "affiliation": "The University of Queensland",
+      "country": "Australia",
+      "role": "Professor, Crop Physiology",
+      "interests": "Field-crop physiology, drought tolerance and sensing for irrigation decisions.",
+      "topics": [
+        "Crop water relations",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://about.uq.edu.au/experts/7304",
+      "sourceUrl": "https://about.uq.edu.au/experts/7304",
+      "avatar": "male",
+      "email": "scott.chapman@uq.edu.au"
+    },
+    {
+      "id": "daniel-rodriguez",
+      "name": "Daniel Rodriguez",
+      "affiliation": "The University of Queensland",
+      "country": "Australia",
+      "role": "Professorial Research Fellow",
+      "interests": "Crop ecophysiology, crop systems modelling and drought adaptation in broadacre crops.",
+      "topics": [
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://about.uq.edu.au/experts/2468?page=0",
+      "sourceUrl": "https://about.uq.edu.au/experts/2468?page=0",
+      "avatar": "male"
+    },
+    {
+      "id": "floris-van-ogtrop",
+      "name": "Floris van Ogtrop",
+      "affiliation": "The University of Sydney",
+      "country": "Australia",
+      "role": "Associate Professor, Hydrology",
+      "interests": "Drought risk, agro-ecosystem water quality and resilient water and food systems.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://profiles.sydney.edu.au/floris.vanogtrop/about",
+      "sourceUrl": "https://profiles.sydney.edu.au/floris.vanogtrop/about",
+      "avatar": "male"
+    },
+    {
+      "id": "ketema-zeleke",
+      "name": "Ketema Zeleke",
+      "affiliation": "Charles Sturt University",
+      "country": "Australia",
+      "role": "Researcher, Gulbali Institute",
+      "interests": "Agricultural water management, crop-water productivity modelling and regulated deficit irrigation.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.csu.edu.au/research/gulbali/find-experts/profiles/cropping-horticulture-soil-health/ketema-zeleke",
+      "sourceUrl": "https://www.csu.edu.au/research/gulbali/find-experts/profiles/cropping-horticulture-soil-health/ketema-zeleke",
+      "email": "kzeleke@csu.edu.au",
+      "avatar": "male"
+    },
+    {
+      "id": "sydur-rahman",
+      "name": "Sydur Rahman",
+      "affiliation": "Southern Cross University",
+      "country": "Australia",
+      "role": "Lecturer, Science and Engineering",
+      "interests": "Water modelling, irrigation and drainage systems, agricultural water management and crop-water scheduling.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://researchportal.scu.edu.au/esploro/profile/md_rahman/overview",
+      "sourceUrl": "https://researchportal.scu.edu.au/esploro/profile/md_rahman/overview",
+      "avatar": "male",
+      "photoUrl": "https://researchportal.scu.edu.au/rep/researcherProfileImage?institution=61SCU_INST&userId=2881796140002368&version=1656046759192",
+      "email": "sydur.rahman@scu.edu.au"
+    },
+    {
+      "id": "gunnar-kirchhof",
+      "name": "Gunnar Kirchhof",
+      "affiliation": "The University of Queensland",
+      "country": "Australia",
+      "role": "Senior Lecturer, Land Resources Sciences",
+      "interests": "Soil and water management, irrigation scheduling and conservation agriculture.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://about.uq.edu.au/experts/901",
+      "sourceUrl": "https://about.uq.edu.au/experts/901",
+      "avatar": "male",
+      "email": "g.kirchhof1@uq.edu.au"
+    },
+    {
+      "id": "hitesh-upreti",
+      "name": "Hitesh Upreti",
+      "affiliation": "Shiv Nadar University",
+      "country": "India",
+      "role": "Associate Professor, Engineering",
+      "interests": "Irrigation water management, crop water stress and irrigation scheduling.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://snu.edu.in/schools/school-of-engineering/faculty/hitesh-upreti/",
+      "sourceUrl": "https://snu.edu.in/schools/school-of-engineering/faculty/hitesh-upreti/",
+      "avatar": "male",
+      "email": "hitesh.upreti@snu.edu.in"
+    },
+    {
+      "id": "m-mohana-keerthi",
+      "name": "M. Mohana Keerthi",
+      "affiliation": "SR University",
+      "country": "India",
+      "role": "Associate Professor and Head, Agronomy",
+      "interests": "Irrigation and water management, aerobic rice, crop-water productivity and climate-resilient farming.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://sru.edu.in/faculty/FacultyProfile/138-m-mohana-keerthi",
+      "sourceUrl": "https://sru.edu.in/faculty/FacultyProfile/138-m-mohana-keerthi",
+      "avatar": "male"
+    },
+    {
+      "id": "samuel-ortega-farias",
+      "name": "Samuel Ortega-Farías",
+      "affiliation": "University of Talca",
+      "country": "Chile",
+      "role": "Full Professor and Director, Center for Irrigation and Agroclimatology Research",
+      "interests": "Agricultural water use, irrigation, evapotranspiration, agroclimatology and remote sensing.",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://samuelortega.cl/en/",
+      "sourceUrl": "https://samuelortega.cl/en/",
+      "avatar": "male"
+    },
+    {
+      "id": "bancy-mati",
+      "name": "Bancy Mbura Mati",
+      "affiliation": "Jomo Kenyatta University of Agriculture and Technology",
+      "country": "Kenya",
+      "role": "Professor, Land and Water Management",
+      "interests": "Irrigation, water harvesting, land and water management and expansion of irrigated agriculture.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.jkuat.ac.ke/school/sobee/?page_id=19365",
+      "sourceUrl": "https://www.jkuat.ac.ke/school/sobee/?page_id=19365",
+      "avatar": "male",
+      "email": "b.mati@jkuat.ac.ke"
+    },
+    {
+      "id": "megersa-dinka",
+      "name": "Megersa Olumana Dinka",
+      "affiliation": "University of Johannesburg",
+      "country": "South Africa",
+      "role": "Professor, Engineering",
+      "interests": "Hydrology, irrigation and drainage engineering, remote sensing and water-resource management.",
+      "topics": [
+        "Irrigation",
+        "Drainage",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.uj.ac.za/members/megersa-olumana-dinka/",
+      "sourceUrl": "https://www.uj.ac.za/members/megersa-olumana-dinka/",
+      "avatar": "male"
+    },
+    {
+      "id": "djiby-thiam",
+      "name": "Djiby Racine Thiam",
+      "affiliation": "University of Cape Town",
+      "country": "South Africa",
+      "role": "Professor, Water and Production Economics",
+      "interests": "Water-use efficiency in agriculture, drought insurance and water-resource economics.",
+      "topics": [
+        "Water resources",
+        "Irrigation",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://commerce.uct.ac.za/wpe/contacts/djiby-thiam",
+      "sourceUrl": "https://commerce.uct.ac.za/wpe/contacts/djiby-thiam",
+      "avatar": "male",
+      "photoUrl": "https://commerce.uct.ac.za/sites/default/files/styles/wysiwyg_large/public/media/images/commerce_uct_ac_za/wpe-feat-djiby-thiam.jpg?itok=OwX7yeB9",
+      "email": "djiby.thiam@uct.ac.za"
+    },
+    {
+      "id": "iskandar-abdullaev",
+      "name": "Iskandar Abdullaev",
+      "affiliation": "International Water Management Institute",
+      "country": "Uzbekistan",
+      "role": "Senior Researcher",
+      "interests": "Water management, water-saving, irrigation governance and climate change in Central Asia.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/iskandar-abdullaev/",
+      "sourceUrl": "https://www.iwmi.org/people/",
+      "avatar": "male",
+      "email": "i.abdullaev@cgiar.org"
+    },
+    {
+      "id": "petra-schmitter",
+      "name": "Petra Schmitter",
+      "affiliation": "International Water Management Institute",
+      "country": "Sri Lanka",
+      "role": "Principal Researcher and Research Group Leader",
+      "interests": "Climate adaptation, farmer-led irrigation, water productivity and agricultural resilience.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/petra-schmitter/",
+      "sourceUrl": "https://www.iwmi.org/people/",
+      "avatar": "female",
+      "email": "p.schmitter@cgiar.org"
+    },
+    {
+      "id": "kirubel-gebreyesus",
+      "name": "Kirubel Gebreyesus",
+      "affiliation": "International Water Management Institute",
+      "country": "Ethiopia",
+      "role": "Regional Researcher, Water Systems Modelling",
+      "interests": "Spatial hydrology, water systems modelling, water accounting and irrigation scheme assessment.",
+      "topics": [
+        "Water resources",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/kirubel-gebreyesus/",
+      "sourceUrl": "https://www.iwmi.org/people/",
+      "avatar": "male",
+      "email": "k.gebreyesus@cgiar.org"
+    },
+    {
+      "id": "komlavi-akpoti",
+      "name": "Komlavi Akpoti",
+      "affiliation": "International Water Management Institute",
+      "country": "Ghana",
+      "role": "Researcher, Remote Sensing and Hydrologic Modeling",
+      "interests": "Remote sensing, hydrologic modelling, water accounting and irrigation management.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/komlavi-akpoti/",
+      "sourceUrl": "https://www.iwmi.org/people/",
+      "avatar": "male",
+      "email": "k.akpoti@cgiar.org"
+    },
+    {
+      "id": "matthew-mccartney",
+      "name": "Matthew McCartney",
+      "affiliation": "International Water Management Institute",
+      "country": "Sri Lanka",
+      "role": "Research Group Leader, Sustainable Water Infrastructure and Ecosystems",
+      "interests": "Water infrastructure, climate, hydrology and sustainable water-resource management.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/matthew-mccartney/",
+      "sourceUrl": "https://www.iwmi.org/people/",
+      "avatar": "male",
+      "email": "m.mccartney@cgiar.org"
+    },
+    {
+      "id": "nishadi-eriyagama",
+      "name": "Nishadi Eriyagama",
+      "affiliation": "International Water Management Institute",
+      "country": "Sri Lanka",
+      "role": "Senior Regional Researcher, Water Resources Engineer",
+      "interests": "Hydrological modelling, drought, climate adaptation and water-resource assessment.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/nishadi-eriyagama/",
+      "sourceUrl": "https://www.iwmi.org/people/",
+      "avatar": "female"
+    },
+    {
+      "id": "santosh-nepal",
+      "name": "Santosh Nepal",
+      "affiliation": "International Water Management Institute",
+      "country": "Nepal",
+      "role": "Researcher, Water Resources and Climate Change",
+      "interests": "Hydrological assessment, climate change and water resources across river basins.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/santosh-nepal/",
+      "sourceUrl": "https://www.iwmi.org/people/",
+      "avatar": "male",
+      "email": "s.nepal@cgiar.org"
+    },
+    {
+      "id": "saurav-pradhananga",
+      "name": "Saurav Pradhananga",
+      "affiliation": "International Water Management Institute",
+      "country": "Nepal",
+      "role": "National Researcher, Climate Change and Water Resources",
+      "interests": "Climate change, hydrology and water resources in South Asia.",
+      "topics": [
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/saurav-pradhananga/",
+      "sourceUrl": "https://www.iwmi.org/people/",
+      "avatar": "male",
+      "email": "s.pradhananga@cgiar.org"
+    },
+    {
+      "id": "seifu-tilahun",
+      "name": "Seifu Tilahun",
+      "affiliation": "International Water Management Institute",
+      "country": "Ghana",
+      "role": "Senior Researcher, Hydrology and Water Resources Management",
+      "interests": "Agricultural water management, watershed hydrology, groundwater and irrigation.",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.iwmi.org/people/seifu-tilahun/",
+      "sourceUrl": "https://www.iwmi.org/people/",
+      "avatar": "male"
+    },
+    {
+      "id": "ahmet-ozturk",
+      "name": "Ahmet Öztürk",
+      "affiliation": "Ankara University",
+      "country": "Turkey",
+      "role": "Professor",
+      "interests": "Agricultural structures and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drainage"
+      ],
+      "profileUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "sourceUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "aozturk@ankara.edu.tr"
+    },
+    {
+      "id": "alper-serdar-anl",
+      "name": "Alper Serdar Anlı",
+      "affiliation": "Ankara University",
+      "country": "Turkey",
+      "role": "Professor",
+      "interests": "Agricultural structures and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drainage"
+      ],
+      "profileUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "sourceUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "asanli@agri.ankara.edu.tr"
+    },
+    {
+      "id": "belgin-cakmak",
+      "name": "Belgin Çakmak",
+      "affiliation": "Ankara University",
+      "country": "Turkey",
+      "role": "Professor",
+      "interests": "Agricultural structures and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drainage"
+      ],
+      "profileUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "sourceUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "bcakmak@ankara.edu.tr"
+    },
+    {
+      "id": "berna-kendirli",
+      "name": "Berna Kendirli",
+      "affiliation": "Ankara University",
+      "country": "Turkey",
+      "role": "Professor",
+      "interests": "Agricultural structures and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drainage"
+      ],
+      "profileUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "sourceUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "kendirli@ankara.edu.tr"
+    },
+    {
+      "id": "guluzar-duygu-semiz",
+      "name": "Gülüzar Duygu Semiz",
+      "affiliation": "Ankara University",
+      "country": "Turkey",
+      "role": "Professor",
+      "interests": "Agricultural structures and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drainage"
+      ],
+      "profileUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "sourceUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "semiz@ankara.edu.tr"
+    },
+    {
+      "id": "halit-apaydn",
+      "name": "Halit Apaydın",
+      "affiliation": "Ankara University",
+      "country": "Turkey",
+      "role": "Professor",
+      "interests": "Agricultural structures and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drainage"
+      ],
+      "profileUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "sourceUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "apaydin@ankara.edu.tr"
+    },
+    {
+      "id": "havva-eylem-polat",
+      "name": "Havva Eylem Polat",
+      "affiliation": "Ankara University",
+      "country": "Turkey",
+      "role": "Professor",
+      "interests": "Agricultural structures and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drainage"
+      ],
+      "profileUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "sourceUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "epolat@ankara.edu.tr"
+    },
+    {
+      "id": "yesim-ahi",
+      "name": "Yeşim Ahi",
+      "affiliation": "Ankara University",
+      "country": "Turkey",
+      "role": "Professor",
+      "interests": "Agricultural structures and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drainage"
+      ],
+      "profileUrl": "https://fenbilimleri.ankara.edu.tr/en/prof-dr-yesim-ahi/",
+      "sourceUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "profileIsDirectory": false,
+      "avatar": "female",
+      "email": "ysmahi@ankara.edu.tr"
+    },
+    {
+      "id": "yusuf-ersoy-yldrm",
+      "name": "Yusuf Ersoy Yıldırım",
+      "affiliation": "Ankara University",
+      "country": "Turkey",
+      "role": "Professor",
+      "interests": "Agricultural structures and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drainage"
+      ],
+      "profileUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "sourceUrl": "https://fenbilimleri.ankara.edu.tr/en/agricultural-structures-and-irrigation-2/",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "yeyildirim@ankara.edu.tr"
+    },
+    {
+      "id": "burdette-barker",
+      "name": "Burdette Barker",
+      "affiliation": "Utah State University",
+      "country": "United States",
+      "role": "Irrigation specialist",
+      "interests": "Irrigation management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.usu.edu/directory/barker-burdette",
+      "sourceUrl": "https://extension.usu.edu/irrigation/directory",
+      "profileIsDirectory": false,
+      "avatar": "male",
+      "email": "burdette.barker@usu.edu",
+      "photoUrl": "https://extension.usu.edu/images/barker-burdette.jpg"
+    },
+    {
+      "id": "brent-black",
+      "name": "Brent Black",
+      "affiliation": "Utah State University",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Irrigation in fruit production",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.usu.edu/irrigation/directory",
+      "sourceUrl": "https://extension.usu.edu/irrigation/directory",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "brent.black@usu.edu",
+      "photoUrl": "https://extension.usu.edu/images/black-brent-2.jpg"
+    },
+    {
+      "id": "grant-cardon",
+      "name": "Grant Cardon",
+      "affiliation": "Utah State University",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Soil and water management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.usu.edu/irrigation/directory",
+      "sourceUrl": "https://extension.usu.edu/irrigation/directory",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "grant.cardon@usu.edu",
+      "photoUrl": "https://extension.usu.edu/images/cardon-grant-2.jpg"
+    },
+    {
+      "id": "earl-creech",
+      "name": "Earl Creech",
+      "affiliation": "Utah State University",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Crop production and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.usu.edu/irrigation/directory",
+      "sourceUrl": "https://extension.usu.edu/irrigation/directory",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "earl.creech@usu.edu",
+      "photoUrl": "https://extension.usu.edu/images/creech-earl-2022.jpg"
+    },
+    {
+      "id": "kelly-kopp",
+      "name": "Kelly Kopp",
+      "affiliation": "Utah State University",
+      "country": "United States",
+      "role": "Professor",
+      "interests": "Water conservation and turfgrass",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.usu.edu/irrigation/directory",
+      "sourceUrl": "https://extension.usu.edu/irrigation/directory",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "kelly.kopp@usu.edu",
+      "photoUrl": "https://extension.usu.edu/images/kelly-kopp-1.jpg"
+    },
+    {
+      "id": "shital-poudyal",
+      "name": "Shital Poudyal",
+      "affiliation": "Utah State University",
+      "country": "United States",
+      "role": "Assistant Professor",
+      "interests": "Ornamental horticulture and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.usu.edu/irrigation/directory",
+      "sourceUrl": "https://extension.usu.edu/irrigation/directory",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "shital.poudyal@usu.edu",
+      "photoUrl": "https://extension.usu.edu/images/shital-poudyal-vertical.jpg"
+    },
+    {
+      "id": "melanie-stock",
+      "name": "Melanie Stock",
+      "affiliation": "Utah State University",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Horticulture and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.usu.edu/irrigation/directory",
+      "sourceUrl": "https://extension.usu.edu/irrigation/directory",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "melanie.stock@usu.edu",
+      "photoUrl": "https://extension.usu.edu/images/stock-melanie.jpg"
+    },
+    {
+      "id": "alfonso-torres-rua",
+      "name": "Alfonso Torres-Rua",
+      "affiliation": "Utah State University",
+      "country": "United States",
+      "role": "Associate Professor",
+      "interests": "Irrigation water management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.usu.edu/irrigation/directory",
+      "sourceUrl": "https://extension.usu.edu/irrigation/directory",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "alfonso.torres@usu.edu",
+      "photoUrl": "https://extension.usu.edu/images/alfonso-torres-rua.jpg"
+    },
+    {
+      "id": "matt-yost",
+      "name": "Matt Yost",
+      "affiliation": "Utah State University",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Crop and irrigation management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.usu.edu/irrigation/directory",
+      "sourceUrl": "https://extension.usu.edu/irrigation/directory",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "matt.yost@usu.edu"
+    },
+    {
+      "id": "guy-fipps",
+      "name": "Guy Fipps",
+      "affiliation": "Texas A&M University / AgriLife",
+      "country": "United States",
+      "role": "Professor",
+      "interests": "Irrigation and water management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Irrigation",
+      "sourceUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Irrigation",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "guy.fipps@ag.tamu.edu"
+    },
+    {
+      "id": "dana-porter",
+      "name": "Dana Porter",
+      "affiliation": "Texas A&M University / AgriLife",
+      "country": "United States",
+      "role": "Professor",
+      "interests": "Agricultural water management and salinity",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Irrigation",
+      "sourceUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Irrigation",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "dana.porter@ag.tamu.edu"
+    },
+    {
+      "id": "jaehak-jeong",
+      "name": "Jaehak Jeong",
+      "affiliation": "Texas A&M AgriLife Research",
+      "country": "United States",
+      "role": "Professor",
+      "interests": "Water availability, efficient water use and climate extremes",
+      "topics": [
+        "Water resources",
+        "Irrigation"
+      ],
+      "profileUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Water%20Management",
+      "sourceUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Water%20Management",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "jaehak.jeong@brc.tamus.edu"
+    },
+    {
+      "id": "seth-murray",
+      "name": "Seth Murray",
+      "affiliation": "Texas A&M University / AgriLife",
+      "country": "United States",
+      "role": "Professor",
+      "interests": "Drought and maize breeding",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations",
+        "Water resources"
+      ],
+      "profileUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Water",
+      "sourceUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Water",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "seth.murray@ag.tamu.edu"
+    },
+    {
+      "id": "genhua-niu",
+      "name": "Genhua Niu",
+      "affiliation": "Texas A&M University / AgriLife",
+      "country": "United States",
+      "role": "Professor",
+      "interests": "Drought and salt tolerance, water use efficiency",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations",
+        "Water resources"
+      ],
+      "profileUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Water",
+      "sourceUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Water",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "genhua.niu@ag.tamu.edu"
+    },
+    {
+      "id": "vanessa-corriher-olson",
+      "name": "Vanessa Corriher-Olson",
+      "affiliation": "Texas A&M University / AgriLife",
+      "country": "United States",
+      "role": "Professor",
+      "interests": "Forage crop management and drought",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations",
+        "Water resources"
+      ],
+      "profileUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Water",
+      "sourceUrl": "https://agrilifepeople.tamu.edu/people/browse/specialization/Water",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "vanessa.corriher@ag.tamu.edu"
+    },
+    {
+      "id": "derek-heeren",
+      "name": "Derek Heeren",
+      "affiliation": "University of Nebraska–Lincoln",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Irrigation and agricultural water management",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://cropwatch.unl.edu/contacts/",
+      "sourceUrl": "https://cropwatch.unl.edu/contacts/",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "derek.heeren@unl.edu",
+      "photoUrl": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/4_3_720x540/public/media/image/cropwatch-authors-ID-heeren-derek.png?itok=8Zh_3L00"
+    },
+    {
+      "id": "xin-qiao",
+      "name": "Xin Qiao",
+      "affiliation": "University of Nebraska–Lincoln",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Irrigation and agricultural water management",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://cropwatch.unl.edu/contacts/",
+      "sourceUrl": "https://cropwatch.unl.edu/contacts/",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "xin.qiao@unl.edu",
+      "photoUrl": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/4_3_720x540/public/media/image/cropwatch-authors-ID-qiao-xin.png?itok=rz65xnbL"
+    },
+    {
+      "id": "saleh-taghvaeian",
+      "name": "Saleh Taghvaeian",
+      "affiliation": "University of Nebraska–Lincoln",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Irrigation water management",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://cropwatch.unl.edu/contacts/",
+      "sourceUrl": "https://cropwatch.unl.edu/contacts/",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "saleh.taghvaeian@unl.edu",
+      "photoUrl": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/4_3_720x540/public/media/image/cropwatch-authors-ID-taghvaeian-saleh.png?itok=cdZ8sRUu"
+    },
+    {
+      "id": "joe-luck",
+      "name": "Joe Luck",
+      "affiliation": "University of Nebraska–Lincoln",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Precision agriculture and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://cropwatch.unl.edu/contacts/",
+      "sourceUrl": "https://cropwatch.unl.edu/contacts/",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "jluck2@unl.edu",
+      "photoUrl": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/styles/4_3_720x540/public/media/image/cropwatch-authors-ID-luck-joe.png?itok=qGgu4ZM-"
+    },
+    {
+      "id": "william-jaeger",
+      "name": "William Jaeger",
+      "affiliation": "Oregon State University",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Irrigation water economics",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.oregonstate.edu/people/william-jaeger",
+      "sourceUrl": "https://extension.oregonstate.edu/people/william-jaeger",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "photoUrl": "https://extension.oregonstate.edu/sites/extd8/files/styles/square_teaser_thumbnail/public/images/2019-02/myphotopeggyv10.jpg?h=245a04dc&itok=dYr9AJ4H"
+    },
+    {
+      "id": "gordon-b-jones",
+      "name": "Gordon B. Jones",
+      "affiliation": "Oregon State University",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Irrigated agriculture",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
+      "sourceUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "gordon.jones@oregonstate.edu"
+    },
+    {
+      "id": "alec-levin",
+      "name": "Alec Levin",
+      "affiliation": "Oregon State University",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Irrigation and viticulture",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.oregonstate.edu/people/alexander-levin",
+      "sourceUrl": "https://extension.oregonstate.edu/people/alexander-levin",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "photoUrl": "https://extension.oregonstate.edu/sites/extd8/files/styles/square_teaser_thumbnail/public/images/2023-01/alecstill007.jpg?itok=GewWqiqb"
+    },
+    {
+      "id": "clint-m-taylor",
+      "name": "Clint M. Taylor",
+      "affiliation": "Oregon State University",
+      "country": "United States",
+      "role": "Faculty member",
+      "interests": "Irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
+      "sourceUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "maria-isabel-zamora-re",
+      "name": "María Isabel Zamora Re",
+      "affiliation": "Oregon State University",
+      "country": "United States",
+      "role": "Assistant Professor",
+      "interests": "Irrigation and agricultural production",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
+      "sourceUrl": "https://extension.oregonstate.edu/topic/water/irrigation/experts",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "maria.zamorare@oregonstate.edu"
+    },
+    {
+      "id": "pothula-srinivasa-brahmanand",
+      "name": "Pothula Srinivasa Brahmanand",
+      "affiliation": "ICAR–Indian Agricultural Research Institute",
+      "country": "India",
+      "role": "Principal Scientist",
+      "interests": "Agronomy and agricultural water management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=Rng3OC9aNWtTei9HUEJqREtsWlRHQT09",
+      "sourceUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=Rng3OC9aNWtTei9HUEJqREtsWlRHQT09",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "photoUrl": "https://www.iari.res.in/sci_db/photo/11260.jpg",
+      "email": "pd_wtc@iari.res.in"
+    },
+    {
+      "id": "ravinder-kaur",
+      "name": "Ravinder Kaur",
+      "affiliation": "ICAR–Indian Agricultural Research Institute",
+      "country": "India",
+      "role": "Principal Scientist",
+      "interests": "Soil physics and soil-water conservation",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://iari.res.in/sci_db/sci_details.php?scid=OVgrOHZxSFh0OXM4Q1ZuaVdMWWdEZz09",
+      "sourceUrl": "https://iari.res.in/sci_db/sci_details.php?scid=OVgrOHZxSFh0OXM4Q1ZuaVdMWWdEZz09",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "photoUrl": "https://iari.res.in/sci_db/photo/10561.jpg",
+      "email": "rk132.iari@gmail.com"
+    },
+    {
+      "id": "murtaza-hasan",
+      "name": "Murtaza Hasan",
+      "affiliation": "ICAR–Indian Agricultural Research Institute",
+      "country": "India",
+      "role": "Principal Scientist",
+      "interests": "Soil and water conservation engineering",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://iari.res.in/sci_db/sci_details.php?scid=N0RXUjRLWERxdDVvSG5pRFh1UXNIUT09",
+      "sourceUrl": "https://iari.res.in/sci_db/sci_details.php?scid=N0RXUjRLWERxdDVvSG5pRFh1UXNIUT09",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "photoUrl": "https://iari.res.in/sci_db/photo/10513.jpg",
+      "email": "murtaza.hasan@icar.gov.in"
+    },
+    {
+      "id": "neeta-dwivedi",
+      "name": "Neeta Dwivedi",
+      "affiliation": "ICAR–Indian Agricultural Research Institute",
+      "country": "India",
+      "role": "Senior Scientist",
+      "interests": "Plant physiology and abiotic stress",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=KytObHVZTGxoamVsVSt1cUk5QTRhUT09",
+      "sourceUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=KytObHVZTGxoamVsVSt1cUk5QTRhUT09",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "photoUrl": "https://www.iari.res.in/sci_db/photo/13.jpg",
+      "email": "neeta.iari@gmail.com"
+    },
+    {
+      "id": "d-s-gurjar",
+      "name": "D. S. Gurjar",
+      "affiliation": "ICAR–Indian Agricultural Research Institute",
+      "country": "India",
+      "role": "Senior Scientist",
+      "interests": "Soil physics and water conservation",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
+      "sourceUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "dsgurjar79@gmail.com"
+    },
+    {
+      "id": "monalisha-pramanik",
+      "name": "Monalisha Pramanik",
+      "affiliation": "ICAR–Indian Agricultural Research Institute",
+      "country": "India",
+      "role": "Scientist",
+      "interests": "Surface irrigation and watershed management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=bXZZNlYwVWpYc1NBbndRaC9RUzVRQT09",
+      "sourceUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=bXZZNlYwVWpYc1NBbndRaC9RUzVRQT09",
+      "profileIsDirectory": false,
+      "avatar": "female",
+      "photoUrl": "https://www.iari.res.in/sci_db/photo/11248.jpg",
+      "email": "monalishapramanik@icar.org.in"
+    },
+    {
+      "id": "vijay-kumar-prajapati",
+      "name": "Vijay Kumar Prajapati",
+      "affiliation": "ICAR–Indian Agricultural Research Institute",
+      "country": "India",
+      "role": "Scientist",
+      "interests": "Drought monitoring and micro-irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=NkswVDZmMDlwR1ZTcUN0VTRjMDdLZz09",
+      "sourceUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=NkswVDZmMDlwR1ZTcUN0VTRjMDdLZz09",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "photoUrl": "https://www.iari.res.in/sci_db/photo/11154.jpg",
+      "email": "prajapati114@gmail.com"
+    },
+    {
+      "id": "truptimayee-suna",
+      "name": "Truptimayee Suna",
+      "affiliation": "ICAR–Indian Agricultural Research Institute",
+      "country": "India",
+      "role": "Scientist",
+      "interests": "Land and water management engineering",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=Q0lTOE44R1c3UHZXeVVuNzJOZE90QT09",
+      "sourceUrl": "https://www.iari.res.in/sci_db/sci_details.php?scid=Q0lTOE44R1c3UHZXeVVuNzJOZE90QT09",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "photoUrl": "https://www.iari.res.in/sci_db/photo/11234.jpg",
+      "email": "truptimayee.suna@icar.gov.in"
+    },
+    {
+      "id": "zhang-zhiliang",
+      "name": "Zhang Zhiliang",
+      "affiliation": "Sichuan Agricultural University",
+      "country": "China",
+      "role": "Professor",
+      "interests": "Water-saving irrigation and irrigation technology",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
+      "sourceUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "zhiliang818@163.com"
+    },
+    {
+      "id": "wang-ying",
+      "name": "Wang Ying",
+      "affiliation": "Sichuan Agricultural University",
+      "country": "China",
+      "role": "Professor",
+      "interests": "Water treatment and irrigation reuse",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
+      "sourceUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "52621463@qq.com"
+    },
+    {
+      "id": "kang-yinghong",
+      "name": "Kang Yinghong",
+      "affiliation": "Sichuan Agricultural University",
+      "country": "China",
+      "role": "Associate Professor",
+      "interests": "Crop water-use efficiency and soil water movement",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
+      "sourceUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
+      "profileIsDirectory": true,
+      "avatar": "female",
+      "email": "kangyinhong@sicau.edu.cn"
+    },
+    {
+      "id": "huang-chengyi",
+      "name": "Huang Chengyi",
+      "affiliation": "Sichuan Agricultural University",
+      "country": "China",
+      "role": "Associate Professor",
+      "interests": "Agricultural water and soil resources",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
+      "sourceUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "chengyihuang@sicau.edu.cn"
+    },
+    {
+      "id": "rutgerd-boelens",
+      "name": "Rutgerd Boelens",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Professor",
+      "interests": "Water governance and irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "sourceUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "kees-blok",
+      "name": "Kees Blok",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Lecturer",
+      "interests": "Water engineering",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "sourceUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "bert-bruins",
+      "name": "Bert Bruins",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Lecturer",
+      "interests": "International land and water management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "sourceUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "gerardo-van-halsema",
+      "name": "Gerardo van Halsema",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Associate Professor",
+      "interests": "Water resources management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "sourceUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "juan-hidalgo-bastidas",
+      "name": "Juan Hidalgo Bastidas",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Researcher",
+      "interests": "Water resources management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "sourceUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "jaime-hoogesteger-van-dijk",
+      "name": "Jaime Hoogesteger van Dijk",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Associate Professor",
+      "interests": "Water commons and collectives",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "sourceUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "saskia-van-der-kooij",
+      "name": "Saskia van der Kooij",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Lecturer",
+      "interests": "International land and water management",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "sourceUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "profileIsDirectory": true,
+      "avatar": "female"
+    },
+    {
+      "id": "pieter-van-oel",
+      "name": "Pieter van Oel",
+      "affiliation": "Wageningen University & Research",
+      "country": "Netherlands",
+      "role": "Associate Professor",
+      "interests": "Sociohydrology",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "sourceUrl": "https://www.wur.nl/en/chair-groups/water-resources-management/people",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "alberto-san-bautista-primo",
+      "name": "Alberto San Bautista Primo",
+      "affiliation": "Polytechnic University of Valencia",
+      "country": "Spain",
+      "role": "Professor",
+      "interests": "Agronomy and Mediterranean irrigation research",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "sourceUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "mar-ortega-reig",
+      "name": "Mar Ortega Reig",
+      "affiliation": "Polytechnic University of Valencia",
+      "country": "Spain",
+      "role": "Lecturer",
+      "interests": "Water governance in Mediterranean irrigation",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "sourceUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "profileIsDirectory": true,
+      "avatar": "female"
+    },
+    {
+      "id": "marta-garcia-molla",
+      "name": "Marta García Mollá",
+      "affiliation": "Polytechnic University of Valencia",
+      "country": "Spain",
+      "role": "Associate Professor",
+      "interests": "Irrigation economics and sustainability",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "sourceUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "profileIsDirectory": true,
+      "avatar": "female"
+    },
+    {
+      "id": "carles-sanchis-ibor",
+      "name": "Carles Sanchis Ibor",
+      "affiliation": "University of Valencia",
+      "country": "Spain",
+      "role": "Associate Professor",
+      "interests": "Irrigation and water governance",
+      "topics": [
+        "Irrigation",
+        "Water resources"
+      ],
+      "profileUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "sourceUrl": "https://www.upv.es/entidades/ciram/en/team/",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "helena-a-gomez-macpherson",
+      "name": "Helena A. Gómez Macpherson",
+      "affiliation": "Institute for Sustainable Agriculture (CSIC)",
+      "country": "Spain",
+      "role": "Senior Scientist",
+      "interests": "Agronomy, crop responses and soil-water conservation",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.ias.csic.es/departments/agronomy/soil-and-water-management-and-conservation/?lang=en",
+      "sourceUrl": "https://www.ias.csic.es/departments/agronomy/soil-and-water-management-and-conservation/?lang=en",
+      "profileIsDirectory": true,
+      "avatar": "female"
+    },
+    {
+      "id": "jose-a-jimenez-berni",
+      "name": "José A. Jiménez Berni",
+      "affiliation": "Institute for Sustainable Agriculture (CSIC)",
+      "country": "Spain",
+      "role": "Senior Scientist",
+      "interests": "Crop monitoring and water management",
+      "topics": [
+        "Irrigation",
+        "Water resources",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.ias.csic.es/departments/agronomy/soil-and-water-management-and-conservation/?lang=en",
+      "sourceUrl": "https://www.ias.csic.es/departments/agronomy/soil-and-water-management-and-conservation/?lang=en",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "elias-fereres-castiel",
+      "name": "Elías Fereres Castiel",
+      "affiliation": "University of Córdoba",
+      "country": "Spain",
+      "role": "Professor",
+      "interests": "Crop water relations and irrigation",
+      "topics": [
+        "Irrigation",
+        "Crop water relations",
+        "Drought and heat"
+      ],
+      "profileUrl": "https://www.ias.csic.es/departments/agronomy/soil-and-water-management-and-conservation/?lang=en",
+      "sourceUrl": "https://www.ias.csic.es/departments/agronomy/soil-and-water-management-and-conservation/?lang=en",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "eva-rosenqvist",
+      "name": "Eva Rosenqvist",
+      "affiliation": "University of Copenhagen",
+      "country": "Denmark",
+      "role": "Associate Professor",
+      "interests": "Crop stress physiology",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations",
+        "Irrigation"
+      ],
+      "profileUrl": "https://plen.ku.dk/english/research/crop_sciences/csp/",
+      "sourceUrl": "https://plen.ku.dk/english/research/crop_sciences/csp/",
+      "profileIsDirectory": true,
+      "avatar": "female"
+    },
+    {
+      "id": "fulai-liu",
+      "name": "Fulai Liu",
+      "affiliation": "University of Copenhagen",
+      "country": "Denmark",
+      "role": "Professor",
+      "interests": "Crop stress physiology and water relations",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations",
+        "Irrigation"
+      ],
+      "profileUrl": "https://plen.ku.dk/english/research/crop_sciences/csp/",
+      "sourceUrl": "https://plen.ku.dk/english/research/crop_sciences/csp/",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "email": "fl@plen.ku.dk"
+    },
+    {
+      "id": "xizi-wang",
+      "name": "Xizi Wang",
+      "affiliation": "University of Copenhagen",
+      "country": "Denmark",
+      "role": "Assistant Professor",
+      "interests": "Crop stress physiology",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations",
+        "Irrigation"
+      ],
+      "profileUrl": "https://plen.ku.dk/english/research/crop_sciences/csp/",
+      "sourceUrl": "https://plen.ku.dk/english/research/crop_sciences/csp/",
+      "profileIsDirectory": true,
+      "avatar": "female"
+    },
+    {
+      "id": "john-ferguson",
+      "name": "John Ferguson",
+      "affiliation": "University of Essex",
+      "country": "United Kingdom",
+      "role": "Lecturer",
+      "interests": "Plant productivity and resource use",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.essex.ac.uk/departments/life-sciences/research/plant-productivity-group",
+      "sourceUrl": "https://www.essex.ac.uk/departments/life-sciences/research/plant-productivity-group",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "tracy-lawson",
+      "name": "Tracy Lawson",
+      "affiliation": "University of Essex",
+      "country": "United Kingdom",
+      "role": "Professor",
+      "interests": "Plant productivity and water use",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.essex.ac.uk/departments/life-sciences/research/plant-productivity-group",
+      "sourceUrl": "https://www.essex.ac.uk/departments/life-sciences/research/plant-productivity-group",
+      "profileIsDirectory": true,
+      "avatar": "female"
+    },
+    {
+      "id": "christine-raines",
+      "name": "Christine Raines",
+      "affiliation": "University of Essex",
+      "country": "United Kingdom",
+      "role": "Professor",
+      "interests": "Plant productivity and photosynthesis",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.essex.ac.uk/departments/life-sciences/research/plant-productivity-group",
+      "sourceUrl": "https://www.essex.ac.uk/departments/life-sciences/research/plant-productivity-group",
+      "profileIsDirectory": true,
+      "avatar": "female"
+    },
+    {
+      "id": "andrew-simkin",
+      "name": "Andrew Simkin",
+      "affiliation": "University of Essex",
+      "country": "United Kingdom",
+      "role": "Research group member",
+      "interests": "Plant productivity and resource use",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.essex.ac.uk/departments/life-sciences/research/plant-productivity-group",
+      "sourceUrl": "https://www.essex.ac.uk/departments/life-sciences/research/plant-productivity-group",
+      "profileIsDirectory": true,
+      "avatar": "male"
+    },
+    {
+      "id": "pallavi-singh",
+      "name": "Pallavi Singh",
+      "affiliation": "University of Essex",
+      "country": "United Kingdom",
+      "role": "Lecturer",
+      "interests": "Plant productivity and environmental stress",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations"
+      ],
+      "profileUrl": "https://www.essex.ac.uk/departments/life-sciences/research/plant-productivity-group",
+      "sourceUrl": "https://www.essex.ac.uk/departments/life-sciences/research/plant-productivity-group",
+      "profileIsDirectory": true,
+      "avatar": "female"
+    },
+    {
+      "id": "andrew-j-thompson",
+      "name": "Andrew J. Thompson",
+      "affiliation": "Cranfield University",
+      "country": "United Kingdom",
+      "role": "Professor",
+      "interests": "Molecular plant science and crop water use",
+      "topics": [
+        "Drought and heat",
+        "Crop water relations",
+        "Irrigation"
+      ],
+      "profileUrl": "https://www.cranfield.ac.uk/centres/centre-for-soil-agrifood-and-biosciences/research-groups/crop-water-use-group",
+      "sourceUrl": "https://www.cranfield.ac.uk/centres/centre-for-soil-agrifood-and-biosciences/research-groups/crop-water-use-group",
+      "profileIsDirectory": true,
+      "avatar": "male",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/774215.ashx?w=200"
     },
     {
       "id": "zoltan-kevei",
