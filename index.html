@@ -114,7 +114,51 @@
           </form>
           <p id="admin-status" role="status" aria-live="polite"></p>
         </section>
-        <section id="analytics-panel" class="admin-settings-section site-analytics" aria-labelledby="analytics-title" hidden><p class="eyebrow">Site usage</p><h2 id="analytics-title">Traffic analytics</h2><p class="analytics-privacy">Usage data is stored as hourly counts. A random short-lived session key estimates the online count; analytics events include no names, account emails, search phrases, exact page addresses, or IP addresses.</p><div class="analytics-toolbar"><label>Date range <select id="analytics-period"><option value="24h">Last 24 hours</option><option value="7d" selected>Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option></select></label><button id="analytics-refresh" class="secondary-button" type="button">Refresh</button><button id="analytics-export" class="secondary-button" type="button">Export CSV</button><span id="analytics-updated" class="analytics-updated"></span></div><div class="analytics-kpis" aria-live="polite"><article><span>Page views</span><strong id="analytics-pageviews">—</strong><small>screen loads and app switches</small></article><article><span>Visits</span><strong id="analytics-visits">—</strong><small>temporary browser sessions</small></article><article><span>Online now</span><strong id="analytics-online">—</strong><small>active in the last 90 seconds</small></article><article><span>Link clicks</span><strong id="analytics-clicks">—</strong><small>external and listing links</small></article><article><span>Searches</span><strong id="analytics-searches">—</strong><small>search actions, without search text</small></article><article><span>Filter changes</span><strong id="analytics-filters">—</strong><small>positions and professor filters</small></article></div><div class="analytics-chart-card"><div class="analytics-chart-heading"><div><h3>Activity over time</h3><p>Hourly totals; longer ranges are grouped by day.</p></div><div class="analytics-legend"><span><i class="legend-views"></i>Views</span><span><i class="legend-visits"></i>Visits</span><span><i class="legend-clicks"></i>Clicks</span></div></div><div class="analytics-chart-wrap"><svg id="analytics-chart" viewBox="0 0 720 220" role="img" aria-label="Site activity chart"></svg></div></div><div class="analytics-breakdown-grid"><div class="analytics-chart-card"><h3>Interaction breakdown</h3><div id="analytics-events" class="analytics-breakdown"></div></div><div class="analytics-chart-card"><h3>Link click categories</h3><div id="analytics-links" class="analytics-breakdown"></div></div></div><details class="analytics-settings"><summary>Analytics controls and data retention</summary><label class="analytics-enabled"><input id="analytics-enabled" type="checkbox" checked /> Collect anonymous aggregate usage statistics</label><label>Keep hourly summaries for <select id="analytics-retention"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="365">365 days</option></select></label><button id="analytics-save" class="primary-button" type="button">Save analytics settings</button><p id="analytics-status" role="status" aria-live="polite"></p></details></section> <section id="source-manager" class="admin-settings-section" hidden>
+        <section id="analytics-panel" class="admin-settings-section site-analytics" aria-labelledby="analytics-title" hidden>
+          <p class="eyebrow">Site usage</p>
+          <h2 id="analytics-title">Traffic analytics</h2>
+          <p class="analytics-privacy">Usage data is stored as hourly counts. A random short-lived session key estimates the online count; analytics events include no names, account emails, search phrases, exact page addresses, or IP addresses.</p>
+          <div class="analytics-toolbar">
+            <label>Date range
+              <select id="analytics-period">
+                <option value="24h">Last 24 hours</option>
+                <option value="7d" selected>Last 7 days</option>
+                <option value="30d">Last 30 days</option>
+                <option value="90d">Last 90 days</option>
+              </select>
+            </label>
+            <button id="analytics-refresh" class="secondary-button" type="button">Refresh</button>
+            <button id="analytics-export" class="secondary-button" type="button">Export CSV</button>
+            <span id="analytics-updated" class="analytics-updated"></span>
+          </div>
+          <div class="analytics-kpis" aria-live="polite">
+            <article><span>Page views</span><strong id="analytics-pageviews">—</strong><small>screen loads and app switches</small></article>
+            <article><span>Visits</span><strong id="analytics-visits">—</strong><small>temporary browser sessions</small></article>
+            <article><span>Online now</span><strong id="analytics-online">—</strong><small>active in the last 90 seconds</small></article>
+            <article><span>Link clicks</span><strong id="analytics-clicks">—</strong><small>external and listing links</small></article>
+            <article><span>Searches</span><strong id="analytics-searches">—</strong><small>search actions, without search text</small></article>
+            <article><span>Filter changes</span><strong id="analytics-filters">—</strong><small>positions and professor filters</small></article>
+          </div>
+          <div class="analytics-chart-card">
+            <div class="analytics-chart-heading"><div><h3>Activity over time</h3><p>Hourly totals; longer ranges are grouped by day.</p></div>
+              <div class="analytics-legend"><span><i class="legend-views"></i>Views</span><span><i class="legend-visits"></i>Visits</span><span><i class="legend-clicks"></i>Clicks</span></div>
+            </div>
+            <div class="analytics-chart-wrap"><svg id="analytics-chart" viewBox="0 0 720 220" role="img" aria-label="Site activity chart"></svg></div>
+          </div>
+          <div class="analytics-breakdown-grid">
+            <div class="analytics-chart-card"><h3>Interaction breakdown</h3><div id="analytics-events" class="analytics-breakdown"></div></div>
+            <div class="analytics-chart-card"><h3>Link click categories</h3><div id="analytics-links" class="analytics-breakdown"></div></div>
+          </div>
+          <details class="analytics-settings"><summary>Analytics controls and data retention</summary>
+            <label class="analytics-enabled"><input id="analytics-enabled" type="checkbox" checked /> Collect anonymous aggregate usage statistics</label>
+            <label>Keep hourly summaries for
+              <select id="analytics-retention"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="365">365 days</option></select>
+            </label>
+            <button id="analytics-save" class="primary-button" type="button">Save analytics settings</button>
+            <p id="analytics-status" role="status" aria-live="polite"></p>
+          </details>
+        </section>
+        <section id="source-manager" class="admin-settings-section" hidden>
           <p class="eyebrow">Scanner settings</p>
           <h2>Sources and keywords</h2>
           <p>Changes apply to the next scan.</p>
@@ -341,7 +385,7 @@
       <span>Listings are collected automatically. Visit the original posting and verify details before contacting professors. The site is currently free; report issues through Contact.</span>
     </footer>
     <script src="scan-config.js?v=14" defer></script>
-    <script src="app.js?v=20" defer></script>
+    <script src="app.js?v=21" defer></script>
     <script src="account.js?v=15" defer></script>
     <script src="admin.js?v=17" defer></script>
   </body>

@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "updated_at": "2026-12-17",
   "researchers": [
     {
@@ -33,7 +33,8 @@
       ],
       "profileUrl": "https://bae.ucdavis.edu/people/isaya-kisekka",
       "sourceUrl": "https://ucanr.edu/site/ciwr/uc-drought-experts",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://bae.ucdavis.edu/sites/g/files/dgvnsk5841/files/styles/sf_profile/public/images/article/kisekka.jpg?h=c2b4d980&itok=ETVZRYNd"
     },
     {
       "id": "andre-daccache",
@@ -393,7 +394,8 @@
       "profileUrl": "https://www.umanitoba.ca/agricultural-food-sciences/soil-science/hailong-he",
       "sourceUrl": "https://www.umanitoba.ca/agricultural-food-sciences/soil-science/hailong-he",
       "email": "hailong.he@umanitoba.ca",
-      "avatar": "male"
+      "avatar": "male",
+      "photoUrl": "https://umanitoba.ca/agricultural-food-sciences/sites/agricultural-food-sciences/files/styles/3x2_900w/public/2026-12/hailong-he-v2.jpg?itok=vfGLXBQ0"
     },
     {
       "id": "zhiming-qi",
@@ -408,7 +410,9 @@
       ],
       "profileUrl": "https://www.mcgill.ca/macdonald/zhiming-qi",
       "sourceUrl": "https://www.mcgill.ca/macdonald/zhiming-qi",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "zhiming.qi@mcgill.ca",
+      "photoUrl": "https://www.mcgill.ca/macdonald/files/macdonald/styles/medium_focal__220_x_220_/public/zhiming_qi-mcgill_bravo-square_2.jpg?itok=baeLVKSR"
     },
     {
       "id": "chandra-madramootoo",
@@ -425,7 +429,9 @@
       ],
       "profileUrl": "https://www.mcgill.ca/bioeng/madramootoo-chandra",
       "sourceUrl": "https://www.mcgill.ca/bioeng/madramootoo-chandra",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "chandra.madramootoo@mcgill.ca",
+      "photoUrl": "https://www.mcgill.ca/bioeng/files/bioeng/styles/medium_focal__220_x_220_/public/camadramootoo.jpg?itok=XcIGmG_W"
     },
     {
       "id": "haibo-niu",
@@ -442,7 +448,9 @@
       ],
       "profileUrl": "https://www.dal.ca/faculty/agriculture/faculty/eng/haibo-niu.html",
       "sourceUrl": "https://www.dal.ca/faculty/agriculture/faculty/eng/haibo-niu.html",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "haibo.niu@dal.ca",
+      "photoUrl": "https://cdn.dal.ca/faculty/agriculture/faculty/eng/haibo-niu/_jcr_content/contentPar/profile/bgBanner.adaptive.214.high.jpg/1755623297432.jpg"
     },
     {
       "id": "hugh-earl",
@@ -457,7 +465,8 @@
       ],
       "profileUrl": "https://www.plant.uoguelph.ca/node/114",
       "sourceUrl": "https://www.plant.uoguelph.ca/node/114",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "hjearl@uoguelph.ca"
     },
     {
       "id": "john-pomeroy",
@@ -507,7 +516,9 @@
       ],
       "profileUrl": "https://www.cranfield.ac.uk/people/professor-ian-holman-787215",
       "sourceUrl": "https://www.cranfield.ac.uk/people/professor-ian-holman-787215",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "i.holman@cranfield.ac.uk",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/787215.ashx?w=200"
     },
     {
       "id": "keith-weatherhead",
@@ -523,7 +534,9 @@
       ],
       "profileUrl": "https://www.cranfield.ac.uk/people/professor-keith-weatherhead-840915",
       "sourceUrl": "https://www.cranfield.ac.uk/people/professor-keith-weatherhead-840915",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "k.weatherhead@cranfield.ac.uk",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/840915.ashx?w=200"
     },
     {
       "id": "tim-hess",
@@ -539,7 +552,9 @@
       ],
       "profileUrl": "https://www.cranfield.ac.uk/people/professor-tim-hess-719615",
       "sourceUrl": "https://www.cranfield.ac.uk/people/professor-tim-hess-719615",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "t.hess@cranfield.ac.uk",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/719615.ashx?w=200"
     },
     {
       "id": "ian-dodd",
@@ -916,7 +931,7 @@
       ],
       "profileUrl": "https://sru.edu.in/faculty/FacultyProfile/138-m-mohana-keerthi",
       "sourceUrl": "https://sru.edu.in/faculty/FacultyProfile/138-m-mohana-keerthi",
-      "avatar": ""
+      "avatar": "male"
     },
     {
       "id": "samuel-ortega-farias",
@@ -948,7 +963,8 @@
       ],
       "profileUrl": "https://www.jkuat.ac.ke/school/sobee/?page_id=19365",
       "sourceUrl": "https://www.jkuat.ac.ke/school/sobee/?page_id=19365",
-      "avatar": "male"
+      "avatar": "male",
+      "email": "b.mati@jkuat.ac.ke"
     },
     {
       "id": "megersa-dinka",
@@ -1784,7 +1800,7 @@
       "profileUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
       "sourceUrl": "https://www.iari.res.in/sci_db/search.php?dv=bEhhaVVZWDY2ZGl5L0ptWnhKeXEvRldXMU5WclhKMkJ3UlYwUzdYQjBTZz0%3D",
       "profileIsDirectory": true,
-      "avatar": ""
+      "avatar": "male"
     },
     {
       "id": "monalisha-pramanik",
@@ -1867,7 +1883,7 @@
       "profileUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
       "sourceUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
       "profileIsDirectory": true,
-      "avatar": "",
+      "avatar": "female",
       "email": "52621463@qq.com"
     },
     {
@@ -1885,7 +1901,7 @@
       "profileUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
       "sourceUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
       "profileIsDirectory": true,
-      "avatar": "",
+      "avatar": "female",
       "email": "kangyinhong@sicau.edu.cn"
     },
     {
@@ -1903,7 +1919,7 @@
       "profileUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
       "sourceUrl": "https://slsden.sicau.edu.cn/szdw/Agricultural_Water_Conservancy_Engineering.htm",
       "profileIsDirectory": true,
-      "avatar": "",
+      "avatar": "male",
       "email": "chengyihuang@sicau.edu.cn"
     },
     {
@@ -2199,7 +2215,7 @@
       "profileUrl": "https://plen.ku.dk/english/research/crop_sciences/csp/",
       "sourceUrl": "https://plen.ku.dk/english/research/crop_sciences/csp/",
       "profileIsDirectory": true,
-      "avatar": ""
+      "avatar": "female"
     },
     {
       "id": "john-ferguson",
@@ -2313,7 +2329,9 @@
       "profileUrl": "https://www.cranfield.ac.uk/centres/centre-for-soil-agrifood-and-biosciences/research-groups/crop-water-use-group",
       "sourceUrl": "https://www.cranfield.ac.uk/centres/centre-for-soil-agrifood-and-biosciences/research-groups/crop-water-use-group",
       "profileIsDirectory": true,
-      "avatar": "male"
+      "avatar": "male",
+      "email": "z.l.kevei@cranfield.ac.uk",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/337915.ashx?w=200"
     },
     {
       "id": "millicent-smith",

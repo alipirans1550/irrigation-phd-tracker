@@ -803,6 +803,15 @@ function applyProfilePreview(person, card, profile) {
 }
 
 
+function professorPhotoProxyUrl(person) {
+  const profileUrl = officialProfileUrl(person);
+  if (!profileUrl) return "";
+  const proxy = new URL("https://scan.irrig8.ir/api/professor-photo");
+  proxy.searchParams.set("profile", profileUrl);
+  proxy.searchParams.set("name", person.name);
+  return proxy.href;
+}
+
 function setProfessorPhoto(container, person, url) {
   const avatar = () => {
     delete container.dataset.realPhoto;
@@ -814,12 +823,21 @@ function setProfessorPhoto(container, person, url) {
   };
   avatar();
   if (!/^https:\/\//i.test(url || "")) return;
-  const image = new Image();
-  image.alt = person.name;
-  image.referrerPolicy = "no-referrer";
-  image.onload = () => { container.dataset.realPhoto = "yes"; container.replaceChildren(image); };
-  image.onerror = () => { if (!container.dataset.realPhoto) avatar(); };
-  image.src = url;
+  const proxyUrl = professorPhotoProxyUrl(person);
+  const load = (source, proxied = false) => {
+    const image = new Image();
+    image.alt = person.name;
+    image.referrerPolicy = proxied ? "no-referrer" : "strict-origin-when-cross-origin";
+    if (proxied) image.crossOrigin = "anonymous";
+    image.onload = () => { container.dataset.realPhoto = "yes"; container.replaceChildren(image); };
+    image.onerror = () => {
+      if (container.dataset.realPhoto) return;
+      if (!proxied && proxyUrl) load(proxyUrl, true);
+      else avatar();
+    };
+    image.src = source;
+  };
+  load(url);
 }
 
 function renderProfessorEmail(container, person) {
@@ -998,7 +1016,7 @@ async function loadProfessorDirectory({ refresh = false } = {}) {
     }
     let seed = [];
     try {
-      const response = await fetch("researchers.json?v=5", { cache: "force-cache", signal: AbortSignal.timeout(7000) });
+      const response = await fetch("researchers.json?v=6", { cache: "force-cache", signal: AbortSignal.timeout(7000) });
       if (response.ok) {
         const data = await response.json();
         seed = (Array.isArray(data.researchers) ? data.researchers : []).map(person => normalizeProfessorRecord(person, true)).filter(Boolean);
