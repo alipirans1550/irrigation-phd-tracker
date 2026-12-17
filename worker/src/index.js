@@ -157,7 +157,7 @@ function ensureSchema(db) {
       db.prepare("CREATE TABLE IF NOT EXISTS account_flags (email TEXT PRIMARY KEY, disabled INTEGER NOT NULL DEFAULT 0)"),
       db.prepare("CREATE TABLE IF NOT EXISTS researcher_cache (cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS researcher_directory (researcher_id TEXT PRIMARY KEY, profile_url TEXT NOT NULL DEFAULT '', payload TEXT NOT NULL, source_kind TEXT NOT NULL DEFAULT 'seed', updated_at INTEGER NOT NULL)"),
-      db.prepare("CREATE INDEX IF NOT EXISTS researcher_directory_profile ON researcher_directory(profile_url)"),
+      db.prepare("CREATE INDEX IF NOT EXISTS researcher_directory_profile ON researcher_directory(profile_url)"), db.prepare("CREATE TABLE IF NOT EXISTS researcher_profile_enrichment (researcher_id TEXT PRIMARY KEY, profile_url TEXT NOT NULL, name TEXT NOT NULL, affiliation TEXT NOT NULL, photo_url TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS researcher_directory_meta (id INTEGER PRIMARY KEY CHECK (id = 1), seed_version TEXT NOT NULL DEFAULT '', checked_at INTEGER NOT NULL DEFAULT 0, last_scan_at INTEGER NOT NULL DEFAULT 0, last_scan_count INTEGER NOT NULL DEFAULT 0)"),
       db.prepare("CREATE TABLE IF NOT EXISTS publication_health (id INTEGER PRIMARY KEY CHECK (id = 1), status TEXT NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS publication_sync (id INTEGER PRIMARY KEY CHECK (id = 1), checked_at INTEGER NOT NULL)"),
@@ -477,14 +477,14 @@ async function loadProfessorDirectory(db) {
     db.prepare("SELECT payload, source_kind FROM researcher_directory WHERE source_kind IN ('seed', 'scan') ORDER BY updated_at DESC LIMIT 5000").all(),
     db.prepare("SELECT last_scan_at, last_scan_count FROM researcher_directory_meta WHERE id = 1").first(),
   ]);
-  const researchers = mergeDirectoryRows(records.results || []);
+  const enrichmentRows = await db.prepare("SELECT name, affiliation, photo_url, email FROM researcher_profile_enrichment ORDER BY updated_at DESC LIMIT 5000").all(); const enriched = new Map((enrichmentRows.results || []).map(row => [researchWords(row.name).join(" ") + "|" + researchWords(row.affiliation).join(" "), row])); const researchers = mergeDirectoryRows(records.results || []).map(person => { const profile = enriched.get(researchWords(person.name).join(" ") + "|" + researchWords(person.affiliation).join(" ")); return profile ? { ...person, photoUrl: profile.photo_url || person.photoUrl, email: profile.email || person.email } : person; });
   const sourceCount = new Set(researchers.map(person => person.links?.["Official source"] || person.links?.University).filter(Boolean).map(value => {
     try { return new URL(value).hostname; } catch { return value; }
   })).size;
   return { researchers, count: researchers.length, sourceCount,
     lastScanAt: Number(meta?.last_scan_at || 0), lastScanCount: Number(meta?.last_scan_count || 0) };
 }
-async function saveScannedResearchers(db, people) {
+async function saveResearcherProfileEnrichment(db, person, profileUrl, profile) { if (!person?.name || !person?.affiliation) return; const photoUrl = publicListingUrl(profile?.image || "") || ""; const email = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(profile?.email || "") ? profile.email : ""; if (!photoUrl && !email) return; const researcherId = researchWords(person.name).join(" ") + "|" + researchWords(person.affiliation).join(" "); const existing = await db.prepare("SELECT photo_url, email FROM researcher_profile_enrichment WHERE researcher_id = ?").bind(researcherId).first(); await db.prepare("INSERT OR REPLACE INTO researcher_profile_enrichment (researcher_id, profile_url, name, affiliation, photo_url, email, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(researcherId, profileUrl, person.name, person.affiliation, photoUrl || existing?.photo_url || "", email || existing?.email || "", Math.floor(Date.now() / 1000)).run(); } async function saveScannedResearchers(db, people) {
   const now = Math.floor(Date.now() / 1000);
   const rows = [];
   for (const person of people) {
@@ -766,10 +766,10 @@ async function professorProfilePreview(request, env, origin) {
   if (!allowedProfile) return reply({ message: "Official profile is not available." }, 404, origin);
   if (!await allowAuthAttempt(request, env.DB, env, "professor_image", 220))
     return reply({ message: "Profile lookups are temporarily limited." }, 429, origin);
-  const cacheKey = "profile-page-v4:" + await digest(profileUrl + "|" + personName);
+  const cacheKey = "profile-page-v5:" + await digest(profileUrl + "|" + personName);
   const now = Math.floor(Date.now() / 1000);
   const cached = await env.DB.prepare("SELECT payload FROM researcher_cache WHERE cache_key = ? AND expires_at > ?").bind(cacheKey, now).first();
-  if (cached) return reply(JSON.parse(cached.payload), 200, origin);
+  if (cached) { const profile = JSON.parse(cached.payload); await saveResearcherProfileEnrichment(env.DB, allowedProfile, profileUrl, profile); return reply(profile, 200, origin); }
   try {
     let profilePageUrl = profileUrl, response = null;
     for (let redirects = 0; redirects <= 3; redirects++) {
@@ -822,7 +822,7 @@ async function professorProfilePreview(request, env, origin) {
       try { image = publicListingUrl(new URL(src.replace(/&amp;/g, "&"), profilePageUrl).href) || ""; } catch {}
       if (image) break;
     }
-    const rawImage = meta["og:image"] || meta["twitter:image"] || meta.image || "";
+    if (!image) { const pageNamesPerson = matchesName(pageTitle + " " + meta["og:title"] + " " + meta.title); for (const match of html.matchAll(/<img\b[^>]*>/gi)) { const tag = match[0], index = match.index || 0; const raw = attribute(tag, "data-src") || attribute(tag, "data-original") || attribute(tag, "data-lazy-src") || attribute(tag, "src") || attribute(tag, "data-srcset") || attribute(tag, "srcset"); const imagePath = raw.replace(/&amp;/g, "&").split(",")[0].trim().split(/\s+/)[0]; if (!imagePath || /^data:/i.test(imagePath)) continue; const labels = ["alt", "title", "aria-label", "class", "id", "data-name", "data-title"].map(key => attribute(tag, key)).join(" "); const nearby = listingText(html.slice(Math.max(0, index - 320), Math.min(html.length, index + tag.length + 320))).join(" "); const named = matchesName(labels + " " + imagePath) || matchesName(nearby); const portrait = /portrait|profile|headshot|faculty|staff|person|researcher|avatar|team-member/i.test(labels + " " + imagePath); if (!named && !(pageNamesPerson && portrait)) continue; if (/logo|placeholder|default-avatar|banner|social|favicon|sprite|icon|background/i.test(labels + " " + imagePath)) continue; try { image = publicListingUrl(new URL(imagePath, profilePageUrl).href) || ""; } catch {} if (image) break; } } const rawImage = meta["og:image"] || meta["twitter:image"] || meta.image || "";
     const titleAndDescription = [meta["og:title"], meta.title, meta["og:description"], meta.description].join(" ");
     const looksLikePortrait = /logo|placeholder|default|banner|social|favicon|sprite|icon/i;
     if (!image && rawImage && matchesName(titleAndDescription || pageTitle) && !looksLikePortrait.test(rawImage)) {
@@ -860,7 +860,7 @@ async function professorProfilePreview(request, env, origin) {
         (firstName && local.startsWith(firstName.slice(0, 1)) ? 1 : 0);
       emailCandidates.push({ addr, score });
     }
-    const bestEmail = [...emailCandidates].sort((a, b) => b.score - a.score)[0];
+    for (const match of html.replace(/(?:\[\s*at\s*\]|\(\s*at\s*\)|\s+at\s+)/gi, "@").replace(/(?:\[\s*dot\s*\]|\(\s*dot\s*\)|\s+dot\s+)/gi, ".").replace(/&commat;|&#64;/gi, "@").replace(/&period;|&#46;/gi, ".").matchAll(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)) { const addr = match[0]; const local = researchWords(addr.split("@")[0]).join(""); const surname = words.at(-1) || "", firstName = words[0] || ""; const score = (surname && local.includes(surname) ? 3 : 0) + (firstName && local.includes(firstName) ? 2 : 0) + (firstName && local.startsWith(firstName.slice(0, 1)) ? 1 : 0); emailCandidates.push({ addr, score }); } const bestEmail = [...emailCandidates].sort((a, b) => b.score - a.score)[0];
     if (!email && bestEmail?.score > 0) email = bestEmail.addr;
     if (!email && matchesName(pageTitle) && emailCandidates.length === 1) email = emailCandidates[0].addr;
     const profileLinks = {};
@@ -872,7 +872,7 @@ async function professorProfilePreview(request, env, origin) {
       } catch {}
     }
     const role = (pageTitle + " " + description).match(/\b(?:full|associate|assistant|adjunct|emeritus|distinguished)?\s*(?:professor|lecturer|reader|researcher|scientist|chair)\b/i)?.[0] || "";
-    const result = { profileUrl, personName, email, image, pageTitle, description, role, links: profileLinks };
+    const result = { profileUrl, personName, email, image, pageTitle, description, role, links: profileLinks }; await saveResearcherProfileEnrichment(env.DB, allowedProfile, profileUrl, result);
     await env.DB.prepare("INSERT OR REPLACE INTO researcher_cache (cache_key, payload, expires_at) VALUES (?, ?, ?)")
       .bind(cacheKey, JSON.stringify(result), now + 604800).run();
     return reply(result, 200, origin);
@@ -897,9 +897,9 @@ async function professorPhotoProxy(request, env, origin) {
   }).find(row => row?.name === personName);
   if (!person) return reply({ message: "Official profile photo is not available." }, 404, origin);
 
-  let imageUrl = publicListingUrl(person.photoUrl || "");
+  let imageUrl = ""; const storedImageUrl = publicListingUrl(person.photoUrl || "");
   if (!imageUrl) {
-    const key = "profile-page-v4:" + await digest(profileUrl + "|" + personName);
+    const key = "profile-page-v5:" + await digest(profileUrl + "|" + personName);
     const cachedProfile = await env.DB.prepare("SELECT payload FROM researcher_cache WHERE cache_key = ? AND expires_at > ?")
       .bind(key, Math.floor(Date.now() / 1000)).first();
     if (cachedProfile) {
@@ -909,7 +909,7 @@ async function professorPhotoProxy(request, env, origin) {
       } catch {}
     }
   }
-  if (!imageUrl) return reply({ message: "Official profile photo is not available." }, 404, origin);
+  imageUrl = imageUrl || storedImageUrl; if (!imageUrl) return reply({ message: "Official profile photo is not available." }, 404, origin);
   if (!await allowAuthAttempt(request, env.DB, env, "professor_photo_proxy", 180))
     return reply({ message: "Profile photos are temporarily limited." }, 429, origin);
 
@@ -917,7 +917,7 @@ async function professorPhotoProxy(request, env, origin) {
     let response = null;
     for (let redirects = 0; redirects <= 3; redirects++) {
       response = await fetch(imageUrl, { redirect: "manual", signal: AbortSignal.timeout(8000),
-        headers: { Accept: "image/avif,image/webp,image/png,image/jpeg" } });
+        headers: { Accept: "image/avif,image/webp,image/png,image/jpeg", Referer: profileUrl } });
       if (![301, 302, 303, 307, 308].includes(response.status)) break;
       const location = response.headers.get("Location");
       if (!location || redirects === 3) return reply({ message: "Official profile photo is not available." }, 404, origin);
