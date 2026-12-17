@@ -7,10 +7,17 @@
   let admin = false, selectedEmail = "", sources = [], keywords = [], configLoaded = false;
   let configExtras = {}, siteAppearance = { color: "default", pattern: "default" };
   async function request(path, data) {
-    const res = await fetch(api + path, {
-      method: data === undefined ? "GET" : "POST", credentials: "include", cache: "no-store",
-      ...(data === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }),
-    });
+    let res;
+    try {
+      res = await fetch(api + path, {
+        method: data === undefined ? "GET" : "POST", credentials: "include", cache: "no-store", signal: AbortSignal.timeout(12000),
+        ...(data === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }),
+      });
+    } catch (error) {
+      if (error?.name === "AbortError" || error?.name === "TimeoutError") throw new Error("The administrator service is taking too long. Please try again.");
+      if (error instanceof TypeError) throw new Error("Could not reach the Irrig8 administrator service. Check your connection and try again.");
+      throw error;
+    }
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(json.message || "Service unavailable.");
     return json;
@@ -90,9 +97,9 @@
       el("admin-password").value = "";
       window.irrig8SetSession(true, true);
       status("admin-login-status", "");
-      await loadData();
       el("admin-settings-panel").showModal();
       el("settings-toggle").setAttribute("aria-expanded", "true");
+      void loadData({ force: true });
     } catch (e) {
       if (/incorrect|credentials/i.test(e.message || "")) showLoginHelp("admin-login-status", e.message);
       else status("admin-login-status", e.message, true);
