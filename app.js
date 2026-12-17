@@ -1016,7 +1016,7 @@ async function loadProfessorDirectory({ refresh = false } = {}) {
     }
     let seed = [];
     try {
-      const response = await fetch("researchers.json?v=6", { cache: "force-cache", signal: AbortSignal.timeout(7000) });
+      const response = await fetch("researchers.json?v=7", { cache: "force-cache", signal: AbortSignal.timeout(7000) });
       if (response.ok) {
         const data = await response.json();
         seed = (Array.isArray(data.researchers) ? data.researchers : []).map(person => normalizeProfessorRecord(person, true)).filter(Boolean);
