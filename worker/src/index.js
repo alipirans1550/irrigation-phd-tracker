@@ -394,7 +394,11 @@ function directoryPerson(person, id, requireOfficialProfile = true) {
   const score = Number(person?.matchPercent);
   return {
     id: String(id || person.id || "").slice(0, 180), name, affiliation, country: country || "Not specified", role, interests,
-    summary: interests, topics, links, photoUrl: publicListingUrl(person?.photoUrl || "") || "",
+    summary: interests, topics, links,
+    email: /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(person?.email || "") ? person.email : "",
+    avatar: ["male", "female"].includes(person?.avatar) ? person.avatar : "",
+    profileIsDirectory: Boolean(person?.profileIsDirectory),
+    photoUrl: publicListingUrl(person?.photoUrl || "") || "",
     confidence: person?.confidence === "listed" ? "listed" : "related",
     matchPercent: Number.isFinite(score) ? Math.min(100, Math.max(20, Math.round(score))) : Math.min(90, 60 + topics.length * 6),
     opportunities: Array.isArray(person?.opportunities) ? person.opportunities.slice(0, 30) : [],
@@ -403,7 +407,7 @@ function directoryPerson(person, id, requireOfficialProfile = true) {
 async function syncResearcherSeed(db) {
   const now = Math.floor(Date.now() / 1000);
   const meta = await db.prepare("SELECT seed_version, checked_at FROM researcher_directory_meta WHERE id = 1").first();
-  if (meta?.seed_version && now - Number(meta.checked_at || 0) < 86400) return;
+  if (meta?.seed_version && now - Number(meta.checked_at || 0) < 900) return;
   try {
     const response = await fetch("https://irrig8.ir/researchers.json?v=" + now, {
       signal: AbortSignal.timeout(5000), headers: { Accept: "application/json" },
@@ -748,11 +752,13 @@ async function professorProfilePreview(request, env, origin) {
   const profileUrl = publicListingUrl(requested);
   if (!profileUrl) return reply({ message: "Official profile is not available." }, 404, origin);
   await syncResearcherSeed(env.DB);
-  const allowedProfile = await env.DB.prepare("SELECT researcher_id FROM researcher_directory WHERE profile_url = ? LIMIT 1").bind(profileUrl).first();
+  const personName = new URL(request.url).searchParams.get("name") || "";
+  const matches = await env.DB.prepare("SELECT payload FROM researcher_directory WHERE profile_url = ? LIMIT 100").bind(profileUrl).all();
+  const allowedProfile = (matches.results || []).map(row => JSON.parse(row.payload)).find(row => row.name === personName);
   if (!allowedProfile) return reply({ message: "Official profile is not available." }, 404, origin);
   if (!await allowAuthAttempt(request, env.DB, env, "professor_image", 120))
     return reply({ message: "Profile lookups are temporarily limited." }, 429, origin);
-  const cacheKey = "profile-page:" + await digest(profileUrl);
+  const cacheKey = "profile-page-v3:" + await digest(profileUrl + "|" + personName);
   const now = Math.floor(Date.now() / 1000);
   const cached = await env.DB.prepare("SELECT payload FROM researcher_cache WHERE cache_key = ? AND expires_at > ?").bind(cacheKey, now).first();
   if (cached) return reply(JSON.parse(cached.payload), 200, origin);
@@ -780,9 +786,30 @@ async function professorProfilePreview(request, env, origin) {
       const value = tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
       if (key && value && !meta[key]) meta[key] = value;
     }
-    const rawImage = meta["og:image"] || meta["twitter:image"] || meta.image || "";
+    const words = researchWords(personName).filter(word => word.length > 1);
+    const first = words[0], last = words[words.length - 1];
+    const matchesName = str => {
+      const value = researchWords(String(str || "")).join("");
+      return first && last && value.includes(first) && value.includes(last);
+    };
+    const attribute = (tag, key) => tag.match(new RegExp(String.raw`\b${key}\s*=\s*["']([^"']+)["']`, "i"))?.[1] || "";
     let image = "";
-    try { image = publicListingUrl(new URL(rawImage, profileUrl).href) || ""; } catch {}
+    for (const tag of html.match(/<img\b[^>]*>/gi) || []) {
+      const src = attribute(tag, "data-src") || attribute(tag, "src");
+      if (!src || !matchesName(attribute(tag, "alt") + " " + attribute(tag, "title") + " " + src)) continue;
+      if (/logo|placeholder|default-avatar|sprite/i.test(src)) continue;
+      try { image = publicListingUrl(new URL(src.replace(/&amp;/g, "&"), profileUrl).href) || ""; } catch {}
+      if (image) break;
+    }
+    const rawImage = meta["og:image"] || meta["twitter:image"] || meta.image || "";
+    if (!image && rawImage && matchesName(rawImage) && !/logo|placeholder/i.test(rawImage)) {
+      try { image = publicListingUrl(new URL(rawImage, profileUrl).href) || ""; } catch {}
+    }
+    let email = allowedProfile.email || "";
+    for (const match of html.matchAll(/mailto:([^"'?<>\s]+)/gi)) {
+      const addr = match[1];
+      if (matchesName(addr.split("@")[0]) && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(addr)) { email ||= addr; break; }
+    }
     const profileLinks = {};
     for (const anchor of html.matchAll(/<a\b[^>]*href\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a>/gi)) {
       const raw = (anchor[1] || anchor[2] || anchor[3] || "").replace(/&amp;/gi, "&");
@@ -795,7 +822,7 @@ async function professorProfilePreview(request, env, origin) {
     const pageTitle = clean(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, " "));
     const description = clean(meta.description || meta["og:description"] || "");
     const role = (pageTitle + " " + description).match(/\b(?:full|associate|assistant|adjunct|emeritus|distinguished)?\s*(?:professor|lecturer|reader|researcher|scientist|chair)\b/i)?.[0] || "";
-    const result = { profileUrl, image, pageTitle, description, role, links: profileLinks };
+    const result = { profileUrl, personName, email, image, pageTitle, description, role, links: profileLinks };
     await env.DB.prepare("INSERT OR REPLACE INTO researcher_cache (cache_key, payload, expires_at) VALUES (?, ?, ?)")
       .bind(cacheKey, JSON.stringify(result), now + 604800).run();
     return reply(result, 200, origin);
