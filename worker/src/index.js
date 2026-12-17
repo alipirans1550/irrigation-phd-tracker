@@ -160,7 +160,12 @@ function ensureSchema(db) {
       db.prepare("CREATE INDEX IF NOT EXISTS researcher_directory_profile ON researcher_directory(profile_url)"),
       db.prepare("CREATE TABLE IF NOT EXISTS researcher_directory_meta (id INTEGER PRIMARY KEY CHECK (id = 1), seed_version TEXT NOT NULL DEFAULT '', checked_at INTEGER NOT NULL DEFAULT 0, last_scan_at INTEGER NOT NULL DEFAULT 0, last_scan_count INTEGER NOT NULL DEFAULT 0)"),
       db.prepare("CREATE TABLE IF NOT EXISTS publication_health (id INTEGER PRIMARY KEY CHECK (id = 1), status TEXT NOT NULL)"),
-      db.prepare("CREATE TABLE IF NOT EXISTS publication_sync (id INTEGER PRIMARY KEY CHECK (id = 1), checked_at INTEGER NOT NULL)"), db.prepare("CREATE TABLE IF NOT EXISTS analytics_hourly (hour_start INTEGER NOT NULL, metric TEXT NOT NULL, dimension TEXT NOT NULL DEFAULT '', count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (hour_start, metric, dimension))"), db.prepare("CREATE INDEX IF NOT EXISTS analytics_hourly_time ON analytics_hourly(hour_start)"), db.prepare("CREATE TABLE IF NOT EXISTS analytics_online (session_hash TEXT PRIMARY KEY, last_seen INTEGER NOT NULL)"), db.prepare("CREATE TABLE IF NOT EXISTS analytics_config (id INTEGER PRIMARY KEY CHECK (id = 1), enabled INTEGER NOT NULL DEFAULT 1, retention_days INTEGER NOT NULL DEFAULT 90)"), db.prepare("INSERT OR IGNORE INTO analytics_config (id, enabled, retention_days) VALUES (1, 1, 90)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS publication_sync (id INTEGER PRIMARY KEY CHECK (id = 1), checked_at INTEGER NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS analytics_hourly (hour_start INTEGER NOT NULL, metric TEXT NOT NULL, dimension TEXT NOT NULL DEFAULT '', count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (hour_start, metric, dimension))"),
+      db.prepare("CREATE INDEX IF NOT EXISTS analytics_hourly_time ON analytics_hourly(hour_start)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS analytics_online (session_hash TEXT PRIMARY KEY, last_seen INTEGER NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS analytics_config (id INTEGER PRIMARY KEY CHECK (id = 1), enabled INTEGER NOT NULL DEFAULT 1, retention_days INTEGER NOT NULL DEFAULT 90)"),
+      db.prepare("INSERT OR IGNORE INTO analytics_config (id, enabled, retention_days) VALUES (1, 1, 90)"),
     ]).then(() => { schemaReady = true; });
   }
   return Promise.resolve();
@@ -452,6 +457,9 @@ function mergeDirectoryRows(rows) {
       role: item.role || existing.role,
       interests: item.interests || existing.interests,
       summary: item.summary || existing.summary,
+      email: item.email || existing.email,
+      photoUrl: item.photoUrl || existing.photoUrl,
+      avatar: item.avatar || existing.avatar,
       topics: [...new Set([...(existing.topics || []), ...(item.topics || [])])],
       links: { ...(existing.links || {}), ...(item.links || {}) },
       opportunities: [...new Map([...(existing.opportunities || []), ...(item.opportunities || [])].map(opportunity => [opportunity.url, opportunity])).values()],
@@ -763,7 +771,17 @@ async function professorProfilePreview(request, env, origin) {
   const cached = await env.DB.prepare("SELECT payload FROM researcher_cache WHERE cache_key = ? AND expires_at > ?").bind(cacheKey, now).first();
   if (cached) return reply(JSON.parse(cached.payload), 200, origin);
   try {
-    const response = await fetch(profileUrl, { redirect: "error", signal: AbortSignal.timeout(8000), headers: { Accept: "text/html" } });
+    let profilePageUrl = profileUrl, response = null;
+    for (let redirects = 0; redirects <= 3; redirects++) {
+      response = await fetch(profilePageUrl, { redirect: "manual", signal: AbortSignal.timeout(8000), headers: { Accept: "text/html" } });
+      if (![301, 302, 303, 307, 308].includes(response.status)) break;
+      const location = response.headers.get("Location");
+      if (!location || redirects === 3) return reply({ profileUrl }, 200, origin);
+      const nextUrl = publicListingUrl(new URL(location, profilePageUrl).href);
+      if (!nextUrl) return reply({ profileUrl }, 200, origin);
+      profilePageUrl = nextUrl;
+    }
+    if (!response) return reply({ profileUrl }, 200, origin);
     if (!response.ok || !response.headers.get("Content-Type")?.toLowerCase().includes("text/html"))
       return reply({ profileUrl }, 200, origin);
     const reader = response.body?.getReader();
@@ -786,6 +804,9 @@ async function professorProfilePreview(request, env, origin) {
       const value = tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
       if (key && value && !meta[key]) meta[key] = value;
     }
+    const clean = value => listingText(String(value || "").replace(/&quot;/gi, '"').replace(/&#x27;/gi, "'")).join(" ").slice(0, 500);
+    const pageTitle = clean(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, " "));
+    const description = clean(meta.description || meta["og:description"] || "");
     const words = researchWords(personName).filter(word => word.length > 1);
     const first = words[0], last = words[words.length - 1];
     const matchesName = str => {
@@ -798,34 +819,58 @@ async function professorProfilePreview(request, env, origin) {
       const src = attribute(tag, "data-src") || attribute(tag, "src");
       if (!src || !matchesName(attribute(tag, "alt") + " " + attribute(tag, "title") + " " + src)) continue;
       if (/logo|placeholder|default-avatar|sprite/i.test(src)) continue;
-      try { image = publicListingUrl(new URL(src.replace(/&amp;/g, "&"), profileUrl).href) || ""; } catch {}
+      try { image = publicListingUrl(new URL(src.replace(/&amp;/g, "&"), profilePageUrl).href) || ""; } catch {}
       if (image) break;
     }
-    const rawImage = meta["og:image"] || meta["twitter:image"] || meta.image || ""; const pageTitleHint = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, " ") || meta["og:title"] || ""; 
-    if (!image && rawImage && (matchesName(rawImage) || matchesName(pageTitleHint)) && !/logo|placeholder|default|banner|social|favicon|sprite|icon/i.test(rawImage)) {
-      try { image = publicListingUrl(new URL(rawImage, profileUrl).href) || ""; } catch {}
+    const rawImage = meta["og:image"] || meta["twitter:image"] || meta.image || "";
+    const titleAndDescription = [meta["og:title"], meta.title, meta["og:description"], meta.description].join(" ");
+    const looksLikePortrait = /logo|placeholder|default|banner|social|favicon|sprite|icon/i;
+    if (!image && rawImage && matchesName(titleAndDescription || pageTitle) && !looksLikePortrait.test(rawImage)) {
+      try { image = publicListingUrl(new URL(rawImage, profilePageUrl).href) || ""; } catch {}
     }
-    if (!image && matchesName(pageTitleHint)) {
-      const portrait = (html.match(/<img\b[^>]*(?:class|id)\s*=\s*["'][^"']*(?:portrait|profile|faculty|staff|person|headshot)[^"']*["'][^>]*>/gi) || []).map(tag => attribute(tag, "data-src") || attribute(tag, "src")).find(src => src && !/logo|placeholder|default|banner|social|favicon|sprite|icon/i.test(src));
-      if (portrait) { try { image = publicListingUrl(new URL(portrait.replace(/&amp;/g, "&"), profileUrl).href) || ""; } catch {} }
+    if (!image && rawImage && matchesName(pageTitle) && !looksLikePortrait.test(rawImage)) {
+      try { image = publicListingUrl(new URL(rawImage, profilePageUrl).href) || ""; } catch {}
     }
-
+    if (!image) {
+      for (const script of html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+        try {
+          const root = JSON.parse(script[1].replace(/&quot;/g, '"').trim());
+          const items = Array.isArray(root) ? root : [root, ...(Array.isArray(root?.["@graph"]) ? root["@graph"] : [])];
+          const person = items.find(item => item && /person/i.test(String(item["@type"] || "")) && matchesName(item.name));
+          const value = typeof person?.image === "string" ? person.image : person?.image?.url || person?.image?.[0]?.url || "";
+          if (value && !looksLikePortrait.test(value)) { image = publicListingUrl(new URL(value, profilePageUrl).href) || ""; if (image) break; }
+        } catch {}
+      }
+    }
+    if (!image && matchesName(pageTitle)) {
+      const profileImage = (html.match(/<img\b[^>]*(?:class|id)\s*=\s*["'][^"']*(?:portrait|profile|faculty|staff|person|headshot)[^"']*["'][^>]*>/gi) || [])
+        .map(tag => attribute(tag, "data-src") || attribute(tag, "src")).find(src => src && !looksLikePortrait.test(src));
+      if (profileImage) { try { image = publicListingUrl(new URL(profileImage.replace(/&amp;/g, "&"), profilePageUrl).href) || ""; } catch {} }
+    }
     let email = allowedProfile.email || "";
+    const emailCandidates = [];
     for (const match of html.matchAll(/mailto:([^"'?<>\s]+)/gi)) {
-      const addr = match[1];
-      if ((matchesName(addr.split("@")[0]) || (last && researchWords(addr.split("@")[0]).join("").includes(last) && (!first || researchWords(addr.split("@")[0]).join("").startsWith(first[0])))) && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(addr)) { email ||= addr; break; }
+      let addr = match[1].replace(/&amp;.*$/i, "").trim();
+      try { addr = decodeURIComponent(addr); } catch {}
+      if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(addr)) continue;
+      const local = researchWords(addr.split("@")[0]).join("");
+      const surname = words.at(-1) || "", firstName = words[0] || "";
+      const score = (surname && local.includes(surname) ? 3 : 0) +
+        (firstName && local.includes(firstName) ? 2 : 0) +
+        (firstName && local.startsWith(firstName.slice(0, 1)) ? 1 : 0);
+      emailCandidates.push({ addr, score });
     }
+    const bestEmail = [...emailCandidates].sort((a, b) => b.score - a.score)[0];
+    if (!email && bestEmail?.score > 0) email = bestEmail.addr;
+    if (!email && matchesName(pageTitle) && emailCandidates.length === 1) email = emailCandidates[0].addr;
     const profileLinks = {};
     for (const anchor of html.matchAll(/<a\b[^>]*href\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a>/gi)) {
       const raw = (anchor[1] || anchor[2] || anchor[3] || "").replace(/&amp;/gi, "&");
       try {
-        const link = publicProfileLink(new URL(raw, profileUrl).href);
+        const link = publicProfileLink(new URL(raw, profilePageUrl).href);
         if (link && !profileLinks[link[0]]) profileLinks[link[0]] = link[1];
       } catch {}
     }
-    const clean = value => listingText(String(value || "").replace(/&quot;/gi, '"').replace(/&#x27;/gi, "'")).join(" ").slice(0, 500);
-    const pageTitle = clean(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, " "));
-    const description = clean(meta.description || meta["og:description"] || "");
     const role = (pageTitle + " " + description).match(/\b(?:full|associate|assistant|adjunct|emeritus|distinguished)?\s*(?:professor|lecturer|reader|researcher|scientist|chair)\b/i)?.[0] || "";
     const result = { profileUrl, personName, email, image, pageTitle, description, role, links: profileLinks };
     await env.DB.prepare("INSERT OR REPLACE INTO researcher_cache (cache_key, payload, expires_at) VALUES (?, ?, ?)")
@@ -834,19 +879,109 @@ async function professorProfilePreview(request, env, origin) {
   } catch {
     return reply({ profileUrl }, 200, origin);
   }
-}const ANALYTICS_EVENTS = new Map([
+}
+
+async function professorPhotoProxy(request, env, origin) {
+  const params = new URL(request.url).searchParams;
+  const profileUrl = publicListingUrl(params.get("profile") || "");
+  const personName = String(params.get("name") || "").trim().slice(0, 150);
+  if (!profileUrl || !personName) return reply({ message: "Official profile photo is not available." }, 404, origin);
+
+  const cachedResponse = await caches.default.match(request);
+  if (cachedResponse) return cachedResponse;
+  await syncResearcherSeed(env.DB);
+  const matches = await env.DB.prepare("SELECT payload FROM researcher_directory WHERE profile_url = ? AND source_kind IN ('seed', 'scan') LIMIT 100")
+    .bind(profileUrl).all();
+  const person = (matches.results || []).map(row => {
+    try { return JSON.parse(row.payload); } catch { return null; }
+  }).find(row => row?.name === personName);
+  if (!person) return reply({ message: "Official profile photo is not available." }, 404, origin);
+
+  let imageUrl = publicListingUrl(person.photoUrl || "");
+  if (!imageUrl) {
+    const key = "profile-page-v4:" + await digest(profileUrl + "|" + personName);
+    const cachedProfile = await env.DB.prepare("SELECT payload FROM researcher_cache WHERE cache_key = ? AND expires_at > ?")
+      .bind(key, Math.floor(Date.now() / 1000)).first();
+    if (cachedProfile) {
+      try {
+        const profile = JSON.parse(cachedProfile.payload);
+        if (profile.personName === personName) imageUrl = publicListingUrl(profile.image || "");
+      } catch {}
+    }
+  }
+  if (!imageUrl) return reply({ message: "Official profile photo is not available." }, 404, origin);
+  if (!await allowAuthAttempt(request, env.DB, env, "professor_photo_proxy", 180))
+    return reply({ message: "Profile photos are temporarily limited." }, 429, origin);
+
+  try {
+    let response = null;
+    for (let redirects = 0; redirects <= 3; redirects++) {
+      response = await fetch(imageUrl, { redirect: "manual", signal: AbortSignal.timeout(8000),
+        headers: { Accept: "image/avif,image/webp,image/png,image/jpeg" } });
+      if (![301, 302, 303, 307, 308].includes(response.status)) break;
+      const location = response.headers.get("Location");
+      if (!location || redirects === 3) return reply({ message: "Official profile photo is not available." }, 404, origin);
+      const nextUrl = publicListingUrl(new URL(location, imageUrl).href);
+      if (!nextUrl) return reply({ message: "Official profile photo is not available." }, 404, origin);
+      imageUrl = nextUrl;
+    }
+    const contentType = response?.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() || "";
+    if (!response?.ok || !/^image\/(?:jpeg|png|webp|avif|gif)$/.test(contentType))
+      return reply({ message: "Official profile photo is not available." }, 404, origin);
+    const advertisedLength = Number(response.headers.get("Content-Length") || 0);
+    if (advertisedLength > 3_000_000) return reply({ message: "Official profile photo is too large." }, 413, origin);
+    const reader = response.body?.getReader();
+    if (!reader) return reply({ message: "Official profile photo is temporarily unavailable." }, 502, origin);
+    const chunks = [];
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 3_000_000) {
+        await reader.cancel();
+        return reply({ message: "Official profile photo is too large." }, 413, origin);
+      }
+      chunks.push(value);
+    }
+    if (!size) return reply({ message: "Official profile photo is temporarily unavailable." }, 502, origin);
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    const headers = new Headers({
+      "Content-Type": contentType,
+      "Cache-Control": "public, max-age=86400, s-maxage=86400",
+      "Cross-Origin-Resource-Policy": "cross-origin",
+      "X-Content-Type-Options": "nosniff",
+      "Vary": "Origin",
+      "Access-Control-Allow-Origin": origin,
+    });
+    const result = new Response(bytes, { status: 200, headers });
+    await caches.default.put(request, result.clone());
+    return result;
+  } catch {
+    return reply({ message: "Official profile photo is temporarily unavailable." }, 502, origin);
+  }
+}
+
+const ANALYTICS_EVENTS = new Map([
   ["page_view", new Set(["positions", "professors"])],
   ["visit", new Set(["positions", "professors"])],
   ["link_click", new Set(["position", "professor", "navigation", "contact", "external", "internal", "other"])],
   ["search", new Set(["positions", "professors"])],
   ["filter_change", new Set(["positions:country", "positions:topic", "positions:funding", "positions:sort", "positions:scope", "positions:match", "professors:country", "professors:topic", "professors:sort", "professors:scope", "professors:match", "professors:search"])],
   ["app_choice", new Set(["phd", "professors", "profile"])],
-  ["position_open", new Set(["positions"])], ["professor_profile_open", new Set(["professors"])],
-  ["scan_start", new Set(["positions"])], ["account_action", new Set(["account_panel", "sign_out"])],
+  ["position_open", new Set(["positions"])],
+  ["professor_profile_open", new Set(["professors"])],
+  ["scan_start", new Set(["positions"])],
+  ["account_action", new Set(["account_panel", "sign_out"])],
 ]);
+
 async function recordAnalyticsEvent(request, env, origin) {
-  if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) return reply({ message: "JSON required." }, 415, origin);
-  let body; try { body = await readJson(request, 2048); } catch { return reply({ message: "Invalid event." }, 400, origin); }
+  if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json"))
+    return reply({ message: "JSON required." }, 415, origin);
+  let body;
+  try { body = await readJson(request, 2048); } catch { return reply({ message: "Invalid event." }, 400, origin); }
   const sessionId = typeof body.sessionId === "string" ? body.sessionId : "";
   if (!/^[A-Za-z0-9_-]{22,64}$/.test(sessionId)) return reply({ message: "Invalid event." }, 400, origin);
   const config = await env.DB.prepare("SELECT enabled FROM analytics_config WHERE id = 1").first();
@@ -854,38 +989,79 @@ async function recordAnalyticsEvent(request, env, origin) {
   const event = body.event === "heartbeat" ? "heartbeat" : String(body.event || "");
   const dimension = typeof body.dimension === "string" ? body.dimension : "";
   if (event !== "heartbeat" && !ANALYTICS_EVENTS.get(event)?.has(dimension)) return reply({ message: "Unsupported event." }, 400, origin);
-  const now = Math.floor(Date.now() / 1000), hash = await digest("irrig8-analytics-session:" + sessionId);
-  await env.DB.prepare("INSERT INTO analytics_online (session_hash, last_seen) VALUES (?, ?) ON CONFLICT(session_hash) DO UPDATE SET last_seen = excluded.last_seen").bind(hash, now).run();
+  const now = Math.floor(Date.now() / 1000);
+  const hash = await digest("irrig8-analytics-session:" + sessionId);
+  await env.DB.prepare("INSERT INTO analytics_online (session_hash, last_seen) VALUES (?, ?) ON CONFLICT(session_hash) DO UPDATE SET last_seen = excluded.last_seen")
+    .bind(hash, now).run();
   if (event !== "heartbeat") {
     const hour = Math.floor(now / 3600) * 3600;
-    await env.DB.prepare("INSERT INTO analytics_hourly (hour_start, metric, dimension, count) VALUES (?, ?, ?, 1) ON CONFLICT(hour_start, metric, dimension) DO UPDATE SET count = count + 1").bind(hour, event, dimension).run();
+    await env.DB.prepare("INSERT INTO analytics_hourly (hour_start, metric, dimension, count) VALUES (?, ?, ?, 1) ON CONFLICT(hour_start, metric, dimension) DO UPDATE SET count = count + 1")
+      .bind(hour, event, dimension).run();
   }
   if (event === "heartbeat") await env.DB.prepare("DELETE FROM analytics_online WHERE last_seen < ?").bind(now - 180).run();
   return reply({ ok: true }, 202, origin);
 }
+
 async function readSiteAnalytics(db, periodValue) {
-  const periods = { "24h": 86400, "7d": 604800, "30d": 2592000, "90d": 7776000 }, period = periods[periodValue] ? periodValue : "7d", seconds = periods[period];
-  const now = Math.floor(Date.now() / 1000), config = await db.prepare("SELECT enabled, retention_days FROM analytics_config WHERE id = 1").first();
+  const periods = { "24h": 86400, "7d": 604800, "30d": 2592000, "90d": 7776000 };
+  const period = periods[periodValue] ? periodValue : "7d";
+  const seconds = periods[period];
+  const now = Math.floor(Date.now() / 1000);
+  const config = await db.prepare("SELECT enabled, retention_days FROM analytics_config WHERE id = 1").first();
   const retentionDays = [7, 30, 90, 180, 365].includes(Number(config?.retention_days)) ? Number(config.retention_days) : 90;
   await db.prepare("DELETE FROM analytics_hourly WHERE hour_start < ?").bind(now - retentionDays * 86400).run();
   await db.prepare("DELETE FROM analytics_online WHERE last_seen < ?").bind(now - 90).run();
-  const from = Math.floor((now - seconds) / 3600) * 3600, groupSeconds = seconds <= 86400 ? 3600 : 86400;
-  const totalsResult = await db.prepare("SELECT metric, SUM(count) AS total FROM analytics_hourly WHERE hour_start >= ? GROUP BY metric").bind(from).all();
+  const from = Math.floor((now - seconds) / 3600) * 3600;
+  const groupSeconds = seconds <= 86400 ? 3600 : 86400;
+  const totalsResult = await db.prepare("SELECT metric, SUM(count) AS total FROM analytics_hourly WHERE hour_start >= ? GROUP BY metric")
+    .bind(from).all();
   const totals = Object.fromEntries((totalsResult.results || []).map(row => [row.metric, Number(row.total || 0)]));
-  const seriesResult = await db.prepare("SELECT CAST(hour_start / ? AS INTEGER) * ? AS bucket, metric, SUM(count) AS total FROM analytics_hourly WHERE hour_start >= ? GROUP BY bucket, metric ORDER BY bucket").bind(groupSeconds, groupSeconds, from).all();
+  const seriesResult = await db.prepare("SELECT CAST(hour_start / ? AS INTEGER) * ? AS bucket, metric, SUM(count) AS total FROM analytics_hourly WHERE hour_start >= ? GROUP BY bucket, metric ORDER BY bucket")
+    .bind(groupSeconds, groupSeconds, from).all();
   const seriesMap = new Map();
-  for (const row of seriesResult.results || []) { const bucket = Number(row.bucket); if (!seriesMap.has(bucket)) seriesMap.set(bucket, { time: bucket, views: 0, visits: 0, clicks: 0 }); const item = seriesMap.get(bucket); if (row.metric === "page_view") item.views += Number(row.total || 0); if (row.metric === "visit") item.visits += Number(row.total || 0); if (row.metric === "link_click") item.clicks += Number(row.total || 0); }
-  const breakdownResult = await db.prepare("SELECT metric, dimension, SUM(count) AS total FROM analytics_hourly WHERE hour_start >= ? GROUP BY metric, dimension ORDER BY total DESC LIMIT 40").bind(from).all();
-  const online = await db.prepare("SELECT COUNT(*) AS total FROM analytics_online WHERE last_seen >= ?").bind(now - 90).first(), rows = breakdownResult.results || [];
-  return { period, from, now, enabled: config?.enabled !== 0, retentionDays, onlineNow: Number(online?.total || 0), totals: { pageViews: totals.page_view || 0, visits: totals.visit || 0, linkClicks: totals.link_click || 0, searches: totals.search || 0, filterChanges: totals.filter_change || 0, positionOpens: totals.position_open || 0, professorProfileOpens: totals.professor_profile_open || 0, scanStarts: totals.scan_start || 0, appChoices: totals.app_choice || 0 }, series: [...seriesMap.values()], breakdown: rows.filter(row => !["link_click", "heartbeat"].includes(row.metric)).map(row => ({ metric: row.metric, dimension: row.dimension, count: Number(row.total || 0) })), linkClicks: rows.filter(row => row.metric === "link_click").map(row => ({ dimension: row.dimension, count: Number(row.total || 0) })) };
+  for (const row of seriesResult.results || []) {
+    const bucket = Number(row.bucket);
+    if (!seriesMap.has(bucket)) seriesMap.set(bucket, { time: bucket, views: 0, visits: 0, clicks: 0 });
+    const item = seriesMap.get(bucket);
+    if (row.metric === "page_view") item.views += Number(row.total || 0);
+    if (row.metric === "visit") item.visits += Number(row.total || 0);
+    if (row.metric === "link_click") item.clicks += Number(row.total || 0);
+  }
+  const breakdownResult = await db.prepare("SELECT metric, dimension, SUM(count) AS total FROM analytics_hourly WHERE hour_start >= ? GROUP BY metric, dimension ORDER BY total DESC LIMIT 40")
+    .bind(from).all();
+  const online = await db.prepare("SELECT COUNT(*) AS total FROM analytics_online WHERE last_seen >= ?").bind(now - 90).first();
+  const rows = breakdownResult.results || [];
+  return {
+    period, from, now, enabled: config?.enabled !== 0, retentionDays,
+    onlineNow: Number(online?.total || 0),
+    totals: {
+      pageViews: totals.page_view || 0,
+      visits: totals.visit || 0,
+      linkClicks: totals.link_click || 0,
+      searches: totals.search || 0,
+      filterChanges: totals.filter_change || 0,
+      positionOpens: totals.position_open || 0,
+      professorProfileOpens: totals.professor_profile_open || 0,
+      scanStarts: totals.scan_start || 0,
+      appChoices: totals.app_choice || 0,
+    },
+    series: [...seriesMap.values()],
+    breakdown: rows.filter(row => !["link_click", "heartbeat"].includes(row.metric))
+      .map(row => ({ metric: row.metric, dimension: row.dimension, count: Number(row.total || 0) })),
+    linkClicks: rows.filter(row => row.metric === "link_click")
+      .map(row => ({ dimension: row.dimension, count: Number(row.total || 0) })),
+  };
 }
+
 async function pruneAnalytics(db) {
-  const now = Math.floor(Date.now() / 1000), config = await db.prepare("SELECT retention_days FROM analytics_config WHERE id = 1").first();
-  const days = [7, 30, 90, 180, 365].includes(Number(config?.retention_days)) ? Number(config.retention_days) : 90;
-  await db.batch([db.prepare("DELETE FROM analytics_online WHERE last_seen < ?").bind(now - 180), db.prepare("DELETE FROM analytics_hourly WHERE hour_start < ?").bind(now - days * 86400)]);
+  const now = Math.floor(Date.now() / 1000);
+  const config = await db.prepare("SELECT retention_days FROM analytics_config WHERE id = 1").first();
+  const retentionDays = [7, 30, 90, 180, 365].includes(Number(config?.retention_days)) ? Number(config.retention_days) : 90;
+  await db.batch([
+    db.prepare("DELETE FROM analytics_online WHERE last_seen < ?").bind(now - 180),
+    db.prepare("DELETE FROM analytics_hourly WHERE hour_start < ?").bind(now - retentionDays * 86400),
+  ]);
 }
-
-
 
 async function handleAccess(request, env) {
   const url = new URL(request.url);
@@ -901,9 +1077,11 @@ async function handleAccess(request, env) {
   if (request.method === "OPTIONS") return reply({}, 204, origin);
   if (!env.DB) return reply({ message: "Account service unavailable" }, 503, origin);
   await ensureSchema(env.DB);
-  const path = url.pathname; if (request.method === "POST" && path === "/api/analytics/event") return recordAnalyticsEvent(request, env, origin);
+  const path = url.pathname;
+  if (request.method === "POST" && path === "/api/analytics/event") return recordAnalyticsEvent(request, env, origin);
   if (request.method === "GET" && path === "/api/researchers") return findResearchers(request, env, origin);
   if (request.method === "GET" && path === "/api/professor-profile") return professorProfilePreview(request, env, origin);
+  if (request.method === "GET" && path === "/api/professor-photo") return professorPhotoProxy(request, env, origin);
   if (request.method === "GET" && path === "/api/professors") return reply(await loadProfessorDirectory(env.DB), 200, origin);
   if (request.method === "POST" && path === "/api/professors/search") return findProfessors(request, env, origin);
   if (request.method === "GET" && path === "/api/session") {
@@ -1035,12 +1213,12 @@ async function handleAdminOrContact(request, env, origin) {
   const db = env.DB;
   const path = new URL(request.url).pathname;
   const session = await currentSession(request, db);
-  const isAdmin = session?.email === ADMIN_ID;  if (path === "/api/admin/analytics" && request.method === "GET") {
+  const isAdmin = session?.email === ADMIN_ID;
+  if (path === "/api/admin/analytics" && request.method === "GET") {
     if (!isAdmin) return reply({ message: "Administrator sign-in required." }, 401, origin);
     const period = new URL(request.url).searchParams.get("period") || "7d";
     return reply(await readSiteAnalytics(db, period), 200, origin);
   }
-
   if (path === "/api/admin/config" && request.method === "GET") {
     if (!isAdmin) return reply({ message: "Administrator sign-in required." }, 401, origin);
     const row = await db.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
@@ -1093,15 +1271,16 @@ async function handleAdminOrContact(request, env, origin) {
     return reply({ ok: true, admin: true }, 200, origin, await newSession(db, ADMIN_ID, ADMIN_SESSION_SECONDS));
   }
   if (!isAdmin) return reply({ message: "Administrator sign-in required." }, 401, origin);
-  
   if (path === "/api/admin/analytics/settings") {
     const retentionDays = Number(body.retentionDays);
-    if (typeof body.enabled !== "boolean" || ![7, 30, 90, 180, 365].includes(retentionDays)) return reply({ message: "Choose a valid analytics setting." }, 400, origin);
-    await db.prepare("INSERT INTO analytics_config (id, enabled, retention_days) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET enabled = excluded.enabled, retention_days = excluded.retention_days").bind(body.enabled ? 1 : 0, retentionDays).run();
+    if (typeof body.enabled !== "boolean" || ![7, 30, 90, 180, 365].includes(retentionDays))
+      return reply({ message: "Choose a valid analytics setting." }, 400, origin);
+    await db.prepare("INSERT INTO analytics_config (id, enabled, retention_days) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET enabled = excluded.enabled, retention_days = excluded.retention_days")
+      .bind(body.enabled ? 1 : 0, retentionDays).run();
     await db.prepare("DELETE FROM analytics_hourly WHERE hour_start < ?").bind(Math.floor(Date.now() / 1000) - retentionDays * 86400).run();
     return reply({ ok: true, enabled: body.enabled, retentionDays }, 200, origin);
   }
-if (path === "/api/admin/appearance") {
+  if (path === "/api/admin/appearance") {
     const appearance = body.siteAppearance;
     if (!appearance || !(appearance.color === "default" || SITE_COLOR_IDS.has(appearance.color)) ||
         !(appearance.pattern === "default" || SITE_PATTERN_IDS.has(appearance.pattern)))
@@ -1207,6 +1386,9 @@ export default {
     ctx.waitUntil(runScheduledScan(env).catch((error) => {
       console.error("Hourly scan dispatch failed:", error?.message || "Unknown error.");
       throw error;
+    }));
+    if (env.DB) ctx.waitUntil(ensureSchema(env.DB).then(() => pruneAnalytics(env.DB)).catch(error => {
+      console.warn("Analytics cleanup failed:", error?.message || "Unknown error.");
     }));
   },
   async fetch(request, env, ctx) {
