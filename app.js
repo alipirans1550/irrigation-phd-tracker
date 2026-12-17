@@ -93,6 +93,62 @@ function countryCode(value) {
 }
 
 
+function makeCountryFlag(country) {
+  const code = countryCode(country);
+  const flag = document.createElement("span");
+  flag.className = "country-flag-badge";
+  flag.textContent = code || "🌐";
+  flag.setAttribute("aria-hidden", "true");
+  if (code) {
+    const image = document.createElement("img");
+    image.src = `https://flagcdn.com/w80/${code.toLowerCase()}.png`;
+    image.alt = "";
+    image.addEventListener("error", () => image.remove(), { once: true });
+    flag.append(image);
+  }
+  return flag;
+}
+
+function refreshCountryPicker(select) {
+  let picker = select.nextElementSibling;
+  if (!picker?.classList.contains("country-picker")) {
+    picker = document.createElement("details");
+    picker.className = "country-picker";
+    const summary = document.createElement("summary");
+    summary.setAttribute("aria-label", "Filter by country");
+    const options = document.createElement("div");
+    options.className = "country-picker-options";
+    picker.append(summary, options);
+    select.after(picker);
+    select.hidden = true;
+    select.addEventListener("change", () => refreshCountryPicker(select));
+    picker.addEventListener("keydown", event => {
+      if (event.key === "Escape") { picker.open = false; summary.focus(); }
+    });
+    document.addEventListener("pointerdown", event => {
+      if (!picker.contains(event.target)) picker.open = false;
+    });
+  }
+  const summary = picker.querySelector("summary");
+  const options = picker.querySelector(".country-picker-options");
+  const current = select.selectedOptions[0];
+  summary.replaceChildren(makeCountryFlag(current?.value), document.createTextNode(current?.value || "All countries"));
+  options.replaceChildren(...Array.from(select.options, option => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(option.selected));
+    button.append(makeCountryFlag(option.value), document.createTextNode(option.value || "All countries"));
+    button.addEventListener("click", event => {
+      event.preventDefault();
+      select.value = option.value;
+      picker.open = false;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      summary.focus();
+    });
+    return button;
+  }));
+}
+
 function safeDate(value) {
   if (!value) return null;
   const parsed = new Date(value);
@@ -136,6 +192,7 @@ function updateCountryOptions() {
     option.value = country; option.textContent = [countryFlag(country), country].filter(Boolean).join(" "); select.append(option);
   }
   select.value = state.country;
+  refreshCountryPicker(select);
 }
 
 function matchPercent(job) {
@@ -187,25 +244,7 @@ function renderJob(job) {
   organization.className = "job-org";
   const country = countryName(job.country);
   organization.textContent = [job.organization, country].filter(Boolean).join(" · ") || "Institution details on source page";
-  if (country) {
-    const flag = document.createElement("span");
-    flag.className = "country-flag-badge";
-    flag.textContent = countryFlag(country) || "🌐";
-    flag.setAttribute("role", "img");
-    flag.setAttribute("aria-label", "Flag of " + country);
-    const code = countryCode(country);
-    if (code) {
-      const image = document.createElement("img");
-      image.src = `https://flagcdn.com/w40/${code.toLowerCase()}.png`;
-      image.alt = "";
-      image.setAttribute("aria-hidden", "true");
-      image.loading = "lazy";
-      image.decoding = "async";
-      image.addEventListener("error", () => image.remove(), { once: true });
-      flag.append(image);
-    }
-    organization.prepend(flag);
-  }
+  if (country) organization.prepend(makeCountryFlag(country));
   const title = document.createElement("h3");
   title.className = "job-title";
   const titleLink = document.createElement("a");
@@ -694,26 +733,25 @@ function officialProfileUrl(person) {
 function loadOfficialProfile(person, card) {
   if (!person || !card?.isConnected) return;
   const url = officialProfileUrl(person);
-  if (!url || professorProfileCache.has(url)) {
-    if (url && professorProfileCache.has(url)) professorProfileCache.get(url).then(result => applyProfilePreview(person, card, result));
+  if (!url || professorProfileCache.has(url + "|" + person.name)) {
+    if (url && professorProfileCache.has(url + "|" + person.name)) professorProfileCache.get(url + "|" + person.name).then(result => applyProfilePreview(person, card, result));
     return;
   }
-  const request = fetch("https://scan.irrig8.ir/api/professor-profile?url=" + encodeURIComponent(url), { credentials: "include", cache: "force-cache" })
+  const request = fetch("https://scan.irrig8.ir/api/professor-profile?url=" + encodeURIComponent(url) + "&name=" + encodeURIComponent(person.name), { credentials: "include", cache: "force-cache" })
     .then(response => response.ok ? response.json() : null).catch(() => null);
-  professorProfileCache.set(url, request);
+  professorProfileCache.set(url + "|" + person.name, request);
   request.then(result => applyProfilePreview(person, card, result));
 }
 
 function applyProfilePreview(person, card, profile) {
   if (!profile || !card.isConnected) return;
   const photo = card.querySelector(".professor-photo");
-  const source = profile.image || person.photoUrl;
-  if (source && photo && !photo.querySelector("img")) {
-    const image = document.createElement("img");
-    image.src = source; image.alt = person.name; image.loading = "lazy";
-    image.onerror = () => { photo.textContent = initials(person.name); };
-    photo.replaceChildren(image);
+  if (profile.personName === person.name && profile.image && photo && !photo.dataset.realPhoto) setProfessorPhoto(photo, person, profile.image);
+  if (profile.personName === person.name && profile.email && !person.email) {
+    person.email = profile.email;
+    renderProfessorEmail(card.querySelector(".professor-email"), person);
   }
+  if (person.profileIsDirectory) return;
   const role = card.querySelector(".professor-role");
   if (role && profile.role && (!person.role || !person.role.trim())) role.textContent = profile.role;
   for (const [label, url] of Object.entries(profile.links || {})) {
@@ -739,21 +777,47 @@ function applyProfilePreview(person, card, profile) {
   }
 }
 
+
+function setProfessorPhoto(container, person, url) {
+  const avatar = () => {
+    delete container.dataset.realPhoto;
+    const image = document.createElement("img");
+    const hair = person.avatar === "female" ? '<path d="M27 55V35a23 25 0 0 1 46 0v20H60V36H40v19Z" fill="#355165"/>' : person.avatar === "male" ? '<path d="M29 34a21 23 0 0 1 42 0v5C59 37 51 24 42 30l-13 9Z" fill="#355165"/>' : '';
+    image.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="10" fill="#e2eef0"/><path d="M12 100c1-26 17-40 38-40s37 14 38 40" fill="#557f91"/>' + hair + '<circle cx="50" cy="40" r="18" fill="#c2d4d8"/><path d="M36 65l14 12 14-12" fill="#f4f8f8"/></svg>');
+    image.alt = "Illustrated placeholder avatar (not an actual photograph)";
+    container.replaceChildren(image);
+  };
+  avatar();
+  if (!/^https:\/\//i.test(url || "")) return;
+  const image = new Image();
+  image.alt = person.name;
+  image.referrerPolicy = "no-referrer";
+  image.onload = () => { container.dataset.realPhoto = "yes"; container.replaceChildren(image); };
+  image.onerror = () => { if (!container.dataset.realPhoto) avatar(); };
+  image.src = url;
+}
+
+function renderProfessorEmail(container, person) {
+  if (!container) return;
+  container.replaceChildren();
+  if (/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(person.email || "")) {
+    const link = document.createElement("a");
+    link.href = "mailto:" + person.email;
+    link.textContent = person.email;
+    container.append(link);
+  } else container.textContent = "Email not yet verified";
+}
 function renderProfessorCard(person) {
   const card = document.createElement("article"); card.className = "professor-card";
   const photo = document.createElement("div"); photo.className = "professor-photo"; photo.setAttribute("aria-label", "Profile photo of " + person.name);
-  photo.textContent = initials(person.name);
-  if (person.photoUrl) {
-    const image = document.createElement("img"); image.src = person.photoUrl; image.alt = person.name; image.loading = "lazy";
-    image.onerror = () => { photo.textContent = initials(person.name); }; photo.replaceChildren(image);
-  }
+  setProfessorPhoto(photo, person, person.photoUrl);
   const main = document.createElement("div"); main.className = "professor-card-main";
   const name = document.createElement("h3"); name.textContent = person.name;
   const role = document.createElement("p"); role.className = "professor-role"; role.textContent = person.role || "Academic role not stated in the source";
   const institution = document.createElement("p"); institution.className = "professor-institution";
   const country = countryName(person.country || person.opportunities.map(item => item.country).find(Boolean)) || "";
-  const countryFlagText = country ? countryFlag(country) : "";
-  institution.textContent = [countryFlagText, person.affiliation, country].filter(Boolean).join(" · ") || "Institution not stated";
+  institution.textContent = [person.affiliation, country].filter(Boolean).join(" · ") || "Institution not stated";
+  if (country) institution.prepend(makeCountryFlag(country));
   const tags = document.createElement("div"); tags.className = "professor-tags";
   const confidence = document.createElement("span"); confidence.className = "tag confidence";
   confidence.textContent = person.confidence === "related" ? "Related researcher · supervision unconfirmed"
@@ -764,7 +828,9 @@ function renderProfessorCard(person) {
     const contextLabel = document.createElement("span"); contextLabel.className = "professor-context-label"; contextLabel.textContent = "Research-interest areas"; tags.append(contextLabel);
     person.topics.forEach(topic => { const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = topic; tags.append(tag); });
   }
-  main.append(name, role, institution, tags);
+  const email = document.createElement("p"); email.className = "professor-email";
+  renderProfessorEmail(email, person);
+  main.append(name, role, institution, email, tags);
   const interests = document.createElement("p"); interests.className = "professor-bio";
   interests.textContent = person.interests || person.summary || "Research interests are described on the official profile.";
   main.append(interests);
@@ -826,6 +892,7 @@ function setProfessorCountryOptions() {
   select.replaceChildren(new Option("🌍 All countries", ""));
   countries.forEach(country => select.append(new Option([countryFlag(country), country].filter(Boolean).join(" "), country)));
   if (countries.includes(professorState.country)) select.value = professorState.country; else professorState.country = "";
+  refreshCountryPicker(select);
 }
 
 function normalizeProfessorRecord(person, seed = false) {
@@ -880,6 +947,9 @@ function mergeProfessorDirectory(primary, secondary) {
       affiliation: person.affiliation || previous.affiliation,
       country: person.country || previous.country,
       role: person.role || previous.role,
+      email: person.email || previous.email,
+      photoUrl: person.photoUrl || previous.photoUrl,
+      avatar: person.avatar || previous.avatar,
       interests: person.interests || previous.interests,
       summary: person.summary || previous.summary,
       topics: [...new Set([...previous.topics, ...person.topics])],
@@ -903,7 +973,7 @@ async function loadProfessorDirectory({ refresh = false } = {}) {
     }
     let seed = [];
     try {
-      const response = await fetch("researchers.json?v=2", { cache: "force-cache", signal: AbortSignal.timeout(7000) });
+      const response = await fetch("researchers.json?v=3", { cache: "force-cache", signal: AbortSignal.timeout(7000) });
       if (response.ok) {
         const data = await response.json();
         seed = (Array.isArray(data.researchers) ? data.researchers : []).map(person => normalizeProfessorRecord(person, true)).filter(Boolean);
