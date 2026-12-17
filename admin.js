@@ -4,7 +4,7 @@
   const defaultKeywords = ["irrigat", "drainage", "water resources", "water management", "agricultural water",
     "drought", "heat stress", "crop water", "soil moisture", "water productivity",
     "agrohydrology", "rainfed agriculture", "water use efficiency"];
-  let admin = false, selectedEmail = "", sources = [], keywords = [], configLoaded = false;
+  let admin = false, selectedEmail = "", sources = [], keywords = [], configLoaded = false, analyticsData = null;
   let configExtras = {}, siteAppearance = { color: "default", pattern: "default" };
   async function request(path, data) {
     let res;
@@ -33,6 +33,7 @@
     el("admin-toggle").hidden = admin;
     el("settings-toggle").hidden = !admin;
     el("admin-panel").hidden = !admin;
+    el("analytics-panel").hidden = !admin;
     el("source-manager").hidden = !admin;
     el("site-appearance-section").hidden = !admin;
     if (!admin && el("admin-settings-panel").open) el("admin-settings-panel").close();
@@ -41,6 +42,7 @@
     if (admin) {
       if (el("admin-login-panel").open) el("admin-login-panel").close();
       loadUsers();
+      loadAnalytics();
       if (!configLoaded) loadConfig();
     } else {
       configLoaded = false;
@@ -162,6 +164,122 @@
       }
     } catch (e) { status("admin-status", e.message, true); }
   }
+  const number = value => Number(value || 0).toLocaleString();
+  const metricName = metric => ({
+    page_view: "Page views", visit: "Visits", app_choice: "Site choice", position_open: "Position details opened", professor_profile_open: "Professor profiles opened",
+    scan_start: "Manual scans started", account_action: "Account actions", search: "Search actions", filter_change: "Filter changes",
+  })[metric] || metric.replaceAll("_", " ");
+  const clickName = value => ({ position: "Position links", professor: "Professor profile and research links",
+    navigation: "Site navigation", contact: "Contact links", external: "Other external links",
+    internal: "Other site links", other: "Other links" })[value] || value;
+  function breakdown(container, rows, labelFor) {
+    container.replaceChildren();
+    if (!rows?.length) {
+      const empty = document.createElement("p"); empty.className = "analytics-breakdown-empty"; empty.textContent = "No activity in this range yet.";
+      container.append(empty); return;
+    }
+    for (const item of rows) {
+      const row = document.createElement("div"); row.className = "analytics-breakdown-row";
+      const label = document.createElement("span"); label.textContent = labelFor(item);
+      const count = document.createElement("strong"); count.textContent = number(item.count);
+      row.append(label, count); container.append(row);
+    }
+  }
+  function drawAnalyticsChart(rows) {
+    const svg = el("analytics-chart"), ns = "http://www.w3.org/2000/svg";
+    const make = (tag, attrs = {}, text = "") => {
+      const node = document.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+      if (text) node.textContent = text;
+      return node;
+    };
+    svg.replaceChildren();
+    const data = [...(rows || [])].sort((a, b) => a.time - b.time);
+    const W = 720, H = 220, left = 44, right = 12, top = 15, bottom = 30;
+    const plotW = W - left - right, plotH = H - top - bottom;
+    const peak = Math.max(1, ...data.flatMap(point => [point.views, point.visits, point.clicks].map(Number)));
+    for (let i = 0; i <= 4; i++) {
+      const y = top + plotH * i / 4, value = Math.round(peak * (4 - i) / 4);
+      svg.append(make("line", { x1: left, y1: y, x2: W - right, y2: y, class: "chart-grid" }));
+      svg.append(make("text", { x: left - 7, y: y + 3, "text-anchor": "end", class: "chart-label" }, number(value)));
+    }
+    if (!data.length) {
+      svg.append(make("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "chart-label" }, "No activity recorded for this range yet"));
+      return;
+    }
+    const series = [["views", "chart-views"], ["visits", "chart-visits"], ["clicks", "chart-clicks"]];
+    for (const [key, className] of series) {
+      const points = data.map((point, i) => {
+        const x = data.length === 1 ? left + plotW / 2 : left + plotW * i / (data.length - 1);
+        const y = top + plotH - (Number(point[key] || 0) / peak) * plotH;
+        return `${x},${y}`;
+      }).join(" ");
+      svg.append(make("polyline", { points, class: className }));
+    }
+    const dateLabel = seconds => {
+      const date = new Date(Number(seconds) * 1000);
+      return data.length <= 25
+        ? date.toLocaleTimeString([], { hour: "numeric" })
+        : date.toLocaleDateString([], { month: "short", day: "numeric" });
+    };
+    [0, Math.floor((data.length - 1) / 2), data.length - 1].filter((v, i, a) => a.indexOf(v) === i).forEach(index => {
+      const x = data.length === 1 ? left + plotW / 2 : left + plotW * index / (data.length - 1);
+      svg.append(make("text", { x, y: H - 7, "text-anchor": index === 0 ? "start" : index === data.length - 1 ? "end" : "middle", class: "chart-label" }, dateLabel(data[index].time)));
+    });
+  }
+  async function loadAnalytics() {
+    if (!admin) return;
+    const period = el("analytics-period").value || "7d";
+    status("analytics-status", "Loading aggregate site activity…");
+    try {
+      const data = await request("/admin/analytics?period=" + encodeURIComponent(period));
+      analyticsData = data;
+      el("analytics-pageviews").textContent = number(data.totals?.pageViews);
+      el("analytics-visits").textContent = number(data.totals?.visits);
+      el("analytics-online").textContent = number(data.onlineNow);
+      el("analytics-clicks").textContent = number(data.totals?.linkClicks);
+      el("analytics-searches").textContent = number(data.totals?.searches);
+      el("analytics-filters").textContent = number(data.totals?.filterChanges);
+      drawAnalyticsChart(data.series);
+      breakdown(el("analytics-events"), data.breakdown, item => {
+        const detail = item.dimension ? " · " + item.dimension.replaceAll(":", " · ") : "";
+        return metricName(item.metric) + detail;
+      });
+      breakdown(el("analytics-links"), data.linkClicks, item => clickName(item.dimension));
+      el("analytics-enabled").checked = data.enabled !== false;
+      el("analytics-retention").value = String(data.retentionDays || 90);
+      el("analytics-updated").textContent = "Updated " + new Date(data.now * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      status("analytics-status", "Settings saved · hourly summaries retained for " + (data.retentionDays || 90) + " days.");
+    } catch (error) { status("analytics-status", error.message, true); }
+  }
+  el("analytics-period").addEventListener("change", loadAnalytics);
+  el("analytics-refresh").addEventListener("click", () => withBusy(el("analytics-refresh"), "Refreshing…", loadAnalytics));
+  el("analytics-save").addEventListener("click", () => withBusy(el("analytics-save"), "Saving…", async () => {
+    try {
+      const result = await request("/admin/analytics/settings", {
+        enabled: el("analytics-enabled").checked,
+        retentionDays: Number(el("analytics-retention").value),
+      });
+      status("analytics-status", "Analytics settings saved. Stored summaries older than " + result.retentionDays + " days were cleared.");
+      await loadAnalytics();
+    } catch (error) { status("analytics-status", error.message, true); }
+  }));
+  el("analytics-export").addEventListener("click", () => {
+    if (!analyticsData) return status("analytics-status", "Load analytics before exporting.", true);
+    const rows = [["time", "page_views", "visits", "link_clicks"], ...(analyticsData.series || []).map(item => [
+      new Date(item.time * 1000).toISOString(), item.views || 0, item.visits || 0, item.clicks || 0,
+    ]), [], ["interaction", "site_or_category", "count"], ...(analyticsData.breakdown || []).map(item => [
+      metricName(item.metric), item.dimension || "", item.count || 0,
+    ]), ...((analyticsData.linkClicks || []).map(item => ["Link click", item.dimension || "", item.count || 0]))];
+    const csv = rows.map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob), anchor = document.createElement("a");
+    anchor.href = url; anchor.download = "irrig8-site-analytics-" + analyticsData.period + ".csv";
+    anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  window.setInterval(() => {
+    if (admin && el("admin-settings-panel").open) void loadAnalytics();
+  }, 30000);
   el("admin-refresh").addEventListener("click", () => withBusy(el("admin-refresh"), "Refreshing…", loadUsers));
   el("cancel-user-reset").addEventListener("click", () => {
     el("user-password-form").reset(); el("user-password-form").hidden = true; selectedEmail = "";

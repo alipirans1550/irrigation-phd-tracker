@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Agricultural irrigation research profile</title>
+  <desc id="desc">A polished illustration of crop rows, soil moisture measurements, irrigation water, and research data.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102c35"/><stop offset=".52" stop-color="#16566a"/><stop offset="1" stop-color="#367d71"/></linearGradient>
+    <linearGradient id="field" x2="0" y2="1"><stop stop-color="#7bb15a"/><stop offset="1" stop-color="#274d3b"/></linearGradient>
+    <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#d9eeed" stop-opacity=".82"/></linearGradient>
+    <linearGradient id="stream" x2="1"><stop stop-color="#48c4ce"/><stop offset="1" stop-color="#96e4dc"/></linearGradient>
+    <filter id="soft" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#081b21" flood-opacity=".28"/></filter>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#e8ffff" opacity=".22"/></pattern>
+  </defs>
+  <rect width="1200" height="700" fill="url(#bg)"/>
+  <rect width="1200" height="700" fill="url(#dots)"/>
+  <circle cx="1050" cy="100" r="160" fill="#70d4c5" opacity=".08"/>
+  <circle cx="1020" cy="520" r="270" fill="#ffbd68" opacity=".08"/>
+  <path d="M0 360q200-110 416-8t370 0 414-61v409H0Z" fill="url(#field)"/>
+  <path d="M0 490q172-50 360 0t370 0 470-6v216H0Z" fill="#624e3c"/>
+  <path d="M0 488h1200v14H0Z" fill="#8bc766"/>
+  <g fill="none" stroke="#c69a68" stroke-width="2.5" opacity=".45">
+    <path d="M0 547q180-38 360 0t360 0 480 0M0 602q180-38 360 0t360 0 480 0M0 658q180-38 360 0t360 0 480 0"/>
+  </g>
+  <g fill="#b4dc78">
+    <path d="M52 476q5-53 22-83 21 29 10 70 17-42 41-52-2 42-34 69zM240 463q7-52 24-82 18 27 9 70 19-44 42-52-1 43-34 70zM450 466q5-51 22-81 21 27 11 70 17-44 41-51-1 42-34 68zM670 463q7-53 24-81 18 28 9 69 19-43 42-50-2 42-34 69z"/>
+  </g>
+  <g stroke="url(#stream)" stroke-width="7" fill="none" stroke-linecap="round" opacity=".98">
+    <path d="M22 486q160-45 327 0t333 0 333 0 190-20"/>
+    <path d="M114 479v50m92-57v56m105-51v52m105-41v39m111-49v48m111-42v43m117-46v46m114-46v42" stroke-width="4"/>
+  </g>
+  <g fill="#9ce2df"><circle cx="114" cy="532" r="5"/><circle cx="206" cy="534" r="5"/><circle cx="311" cy="531" r="5"/><circle cx="416" cy="521" r="5"/><circle cx="527" cy="521" r="5"/><circle cx="638" cy="521" r="5"/><circle cx="755" cy="521" r="5"/><circle cx="869" cy="521" r="5"/></g>
+  <g filter="url(#soft)">
+    <rect x="692" y="94" width="435" height="333" rx="22" fill="url(#glass)"/>
+    <rect x="716" y="119" width="387" height="48" rx="11" fill="#143d48"/>
+    <circle cx="741" cy="143" r="7" fill="#80d2b6"/>
+    <text x="760" y="149" fill="#edfafa" font-family="system-ui,sans-serif" font-size="15" font-weight="700" letter-spacing="1.6">IRRIGATION RESEARCH</text>
+    <text x="720" y="203" fill="#274e50" font-family="system-ui,sans-serif" font-size="13" font-weight="700">ROOT-ZONE WATER STATUS</text>
+    <rect x="720" y="218" width="344" height="125" rx="10" fill="#eff8f4"/>
+    <path d="M744 319h300M744 319v-80" stroke="#b7ccc3" stroke-width="2"/>
+    <path d="M752 299c43-4 55-34 91-31s44 12 73-10 38-34 69-23 35-12 52-16" fill="none" stroke="#2a9eaf" stroke-width="5" stroke-linecap="round"/>
+    <path d="M752 301c40-12 55-19 92-16s46-25 72-27 44-24 72-22 42-20 51-17" fill="none" stroke="#e6a352" stroke-width="4" stroke-dasharray="7 8" stroke-linecap="round"/>
+    <circle cx="843" cy="268" r="5" fill="#2a9eaf"/><circle cx="915" cy="258" r="5" fill="#2a9eaf"/><circle cx="988" cy="237" r="5" fill="#2a9eaf"/>
+    <rect x="720" y="361" width="104" height="44" rx="9" fill="#d8ebe3"/>
+    <text x="733" y="379" fill="#638075" font-family="system-ui,sans-serif" font-size="9" font-weight="700">SOIL MOISTURE</text>
+    <text x="733" y="396" fill="#244d42" font-family="system-ui,sans-serif" font-size="15" font-weight="800">0.24 m³/m³</text>
+    <rect x="835" y="361" width="104" height="44" rx="9" fill="#e8e6d8"/>
+    <text x="848" y="379" fill="#857459" font-family="system-ui,sans-serif" font-size="9" font-weight="700">IRRIGATION</text>
+    <text x="848" y="396" fill="#5e533e" font-family="system-ui,sans-serif" font-size="15" font-weight="800">−20% water</text>
+    <rect x="950" y="361" width="114" height="44" rx="9" fill="#d9edf0"/>
+    <text x="963" y="379" fill="#61818a" font-family="system-ui,sans-serif" font-size="9" font-weight="700">CROP RESPONSE</text>
+    <text x="963" y="396" fill="#245567" font-family="system-ui,sans-serif" font-size="15" font-weight="800">Field tested</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="73" y="78" width="438" height="190" rx="24" fill="#f8fbf4" fill-opacity=".97"/>
+    <path d="M104 119h48" stroke="#d9974c" stroke-width="5" stroke-linecap="round"/>
+    <text x="104" y="161" fill="#173f43" font-family="system-ui,sans-serif" font-size="35" font-weight="800" letter-spacing=".4">ALI AKBARZADEH</text>
+    <text x="105" y="196" fill="#2c776b" font-family="system-ui,sans-serif" font-size="15" font-weight="700" letter-spacing="2.2">IRRIGATION · DRAINAGE · CROP WATER</text>
+    <text x="105" y="228" fill="#647771" font-family="system-ui,sans-serif" font-size="13">Field research for productive, water-smart agriculture</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="897" y="483" width="227" height="104" rx="17" fill="#f9fcf5" fill-opacity=".96"/>
+    <path d="M923 551q31-28 56 0 29-38 69-5" fill="none" stroke="#3897a0" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="923" cy="551" r="6" fill="#e6a352"/><circle cx="979" cy="551" r="6" fill="#e6a352"/><circle cx="1048" cy="546" r="6" fill="#e6a352"/>
+    <text x="923" y="519" fill="#315752" font-family="system-ui,sans-serif" font-size="12" font-weight="800" letter-spacing="1.2">FIELD DATA → BETTER WATER USE</text>
+  </g>
+  <g transform="translate(584 402)">
+    <rect x="0" y="0" width="52" height="116" rx="12" fill="#f4f5e9" stroke="#d2e0ce" stroke-width="3"/>
+    <rect x="12" y="19" width="28" height="55" rx="5" fill="#d2e9d2"/>
+    <path d="M26 25v43m-8-18q8-9 16 0" fill="none" stroke="#348fa2" stroke-width="4" stroke-linecap="round"/>
+    <rect x="16" y="86" width="20" height="7" rx="3" fill="#96b96e"/>
+    <path d="M26 116v63" stroke="#f1ead5" stroke-width="5"/>
+    <path d="M26 145q-35 9-37 35m37-30q27 5 34 30" fill="none" stroke="#96c477" stroke-width="4"/>
+  </g>
+</svg>

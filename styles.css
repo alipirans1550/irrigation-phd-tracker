@@ -227,6 +227,49 @@ footer span:first-child { color: var(--green); font-weight: 700; }
 }
 .admin-user-row span { flex: 1; overflow-wrap: anywhere; }
 #user-password-form { margin-top: 1rem; }
+.site-analytics { display: grid; gap: 14px; }
+.site-analytics[hidden] { display: none; }
+.site-analytics > .eyebrow, .site-analytics > h2, .site-analytics > p { margin: 0; }
+.analytics-privacy { max-width: 760px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.analytics-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 9px; }
+.analytics-toolbar label, .analytics-settings > label { display: grid; gap: 5px; font-size: 12px; font-weight: 700; }
+.analytics-toolbar select, .analytics-settings select { min-width: 150px; padding: 9px 11px; border: 1px solid #bdcbc4; border-radius: 9px; background: #fff; color: var(--ink); font: inherit; }
+.analytics-updated { margin-left: auto; color: var(--muted); font-size: 11px; }
+.analytics-kpis { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.analytics-kpis article { display: grid; gap: 4px; min-height: 100px; padding: 14px; border: 1px solid #e0e8e1; border-radius: 12px; background: #fff; }
+.analytics-kpis article > span { color: var(--muted); font-size: 12px; font-weight: 700; }
+.analytics-kpis strong { color: #183b30; font-size: 27px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.analytics-kpis small { color: #75837b; font-size: 10px; }
+.analytics-chart-card { min-width: 0; padding: 15px; border: 1px solid #e0e8e1; border-radius: 13px; background: #fff; }
+.analytics-chart-card h3 { margin: 0 0 10px; font-size: 15px; }
+.analytics-chart-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.analytics-chart-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+.analytics-legend { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 10px; }
+.analytics-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.analytics-legend i { width: 8px; height: 8px; border-radius: 50%; background: #2c7a5b; }
+.analytics-legend .legend-visits { background: #4c8eb1; }
+.analytics-legend .legend-clicks { background: #e79b4a; }
+.analytics-chart-wrap { width: 100%; overflow: hidden; }
+#analytics-chart { display: block; width: 100%; min-height: 180px; }
+#analytics-chart .chart-grid { stroke: #e8eeea; stroke-width: 1; }
+#analytics-chart .chart-label { fill: #76847d; font: 10px system-ui,sans-serif; }
+#analytics-chart .chart-views { stroke: #2c7a5b; }
+#analytics-chart .chart-visits { stroke: #4c8eb1; }
+#analytics-chart .chart-clicks { stroke: #e79b4a; }
+#analytics-chart polyline { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.analytics-breakdown-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.analytics-breakdown { display: grid; gap: 7px; }
+.analytics-breakdown-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; font-size: 11px; }
+.analytics-breakdown-row span { color: #5e7066; overflow-wrap: anywhere; }
+.analytics-breakdown-row strong { color: #183b30; font-variant-numeric: tabular-nums; }
+.analytics-breakdown-empty { color: var(--muted); font-size: 12px; }
+.analytics-settings { display: grid; gap: 12px; padding: 13px; border: 1px solid #e0e8e1; border-radius: 12px; background: #fff; }
+.analytics-settings summary { color: #244b3b; cursor: pointer; font-size: 12px; font-weight: 800; }
+.analytics-settings[open] summary { margin-bottom: 2px; }
+.analytics-settings .analytics-enabled { display: flex; align-items: center; gap: 8px; }
+.analytics-settings input[type=checkbox] { width: auto; }
+#analytics-status { margin: 0; color: var(--muted); font-size: 12px; }
+#analytics-status.error { color: #9f2e2e; }
 .brand-logo { width: 43px; height: 43px; }
 .brand { font-size: 27px; letter-spacing: -.06em; }
 .site-nav { display: flex; gap: 14px; align-items: center; }
@@ -602,6 +645,9 @@ select { padding-top: 8px; padding-bottom: 8px; }
 @media (max-width: 760px) {
   .settings-dialog { padding: 18px 14px; }
   .admin-settings-section { padding: 13px; }
+  .analytics-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .analytics-breakdown-grid { grid-template-columns: 1fr; }
+  .analytics-updated { width: 100%; margin-left: 0; }
   .scanner-row {
     grid-template-columns: minmax(0, 1fr) max-content;
     grid-template-areas: "name active" "url url" "status status" "remove remove";

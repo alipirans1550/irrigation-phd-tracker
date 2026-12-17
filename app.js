@@ -6,6 +6,28 @@ const state = { jobs: [], sources: [], registry: [], draftSources: [], search: "
 
 const $ = (id) => document.getElementById(id);
 
+let analyticsSessionId = "";
+try {
+  analyticsSessionId = sessionStorage.getItem("irrig8-usage-session") || "";
+  if (!/^[A-Za-z0-9_-]{22,64}$/.test(analyticsSessionId)) {
+    const bytes = crypto.getRandomValues(new Uint8Array(18));
+    analyticsSessionId = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    sessionStorage.setItem("irrig8-usage-session", analyticsSessionId);
+  }
+} catch {
+  const bytes = crypto.getRandomValues(new Uint8Array(18));
+  analyticsSessionId = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+}
+function recordUsage(event, dimension) {
+  if (!analyticsSessionId || !navigator.sendBeacon && !window.fetch) return;
+  const body = JSON.stringify({ sessionId: analyticsSessionId, event, dimension });
+  fetch("https://scan.irrig8.ir/api/analytics/event", {
+    method: "POST", mode: "cors", credentials: "omit", cache: "no-store", keepalive: true,
+    headers: { "Content-Type": "application/json" }, body,
+  }).catch(() => {});
+}
+function appAnalyticsName() { return document.body.dataset.app === "professors" ? "professors" : "positions"; }
+
 const SITE_COLORS = [
   { id: "mist", label: "Misty sage", value: "#f1f5f0" },
   { id: "linen", label: "Warm linen", value: "#faf5eb" },
@@ -654,11 +676,12 @@ if ("IntersectionObserver" in window) {
     if (!entry.isIntersecting) return;
     professorProfileObserver.unobserve(entry.target);
     loadOfficialProfile(entry.target.__researcher, entry.target);
-  }), { rootMargin: "220px 0px" });
+  }), { rootMargin: "600px 0px" });
 }
 
 function setAppView(app, updateUrl = true) {
   const active = app === "professors" ? "professors" : "phd";
+  const previous = document.body.dataset.app;
   document.body.dataset.app = active;
   document.querySelectorAll("[data-app-view]").forEach(view => { view.hidden = view.dataset.appView !== active; });
   document.querySelectorAll("[data-phd-nav]").forEach(link => { link.hidden = active === "professors"; });
@@ -670,6 +693,7 @@ function setAppView(app, updateUrl = true) {
     ? "Browse a saved directory of researchers whose published interests match Irrig8 topics. Their connection to an open PhD position is shown separately; confirm details on the institution’s official profile."
     : "Listings are collected automatically. Visit the original posting and verify details, funding, eligibility, and deadlines. The site is currently free; report issues through Contact.";
   document.title = active === "professors" ? "Irrig8 · Professor Finder" : "Irrig8 · PhD Finder";
+  if (updateUrl && previous !== active) recordUsage("page_view", active === "professors" ? "professors" : "positions");
   if (updateUrl) {
     const url = new URL(location.href);
     if (active === "professors") url.searchParams.set("app", "professors");
@@ -688,6 +712,7 @@ function setupAppChooser() {
   dialog.addEventListener("click", event => { if (event.target === dialog) close(); });
   dialog.querySelectorAll("[data-app-choice]").forEach(button => button.addEventListener("click", () => {
     const choice = button.dataset.appChoice;
+    recordUsage("app_choice", choice);
     if (choice === "profile") {
       location.href = "https://aliakbarzadeh.faculty.bio";
       return;
@@ -973,7 +998,7 @@ async function loadProfessorDirectory({ refresh = false } = {}) {
     }
     let seed = [];
     try {
-      const response = await fetch("researchers.json?v=4", { cache: "force-cache", signal: AbortSignal.timeout(7000) });
+      const response = await fetch("researchers.json?v=5", { cache: "force-cache", signal: AbortSignal.timeout(7000) });
       if (response.ok) {
         const data = await response.json();
         seed = (Array.isArray(data.researchers) ? data.researchers : []).map(person => normalizeProfessorRecord(person, true)).filter(Boolean);
@@ -1053,6 +1078,73 @@ function setupProfessorFinder() {
   $("professor-match-max").addEventListener("input", () => changeRange("max"));
 }
 
+function setupUsageAnalytics() {
+  const app = appAnalyticsName();
+  let filterTimer = 0, pendingFilter = "";
+  const scheduleFilterEvent = dimension => {
+    pendingFilter = dimension;
+    clearTimeout(filterTimer);
+    filterTimer = window.setTimeout(() => { if (pendingFilter) recordUsage("filter_change", pendingFilter); }, 700);
+  };
+  let countedVisit = false;
+  try {
+    countedVisit = sessionStorage.getItem("irrig8-visit-counted") === "yes";
+    if (!countedVisit) sessionStorage.setItem("irrig8-visit-counted", "yes");
+  } catch {}
+  if (!countedVisit) recordUsage("visit", app);
+  recordUsage("page_view", app);
+  const heartbeat = () => { if (document.visibilityState === "visible") recordUsage("heartbeat", ""); };
+  heartbeat();
+  window.setInterval(heartbeat, 30000);
+  document.addEventListener("visibilitychange", heartbeat);
+
+  document.addEventListener("click", event => {
+    if (!(event.target instanceof Element)) return;
+    const scanButton = event.target.closest("#manual-scan");
+    if (scanButton) recordUsage("scan_start", "positions");
+    if (event.target.closest("#account-toggle")) recordUsage("account_action", "account_panel");
+    if (event.target.closest("#account-logout")) recordUsage("account_action", "sign_out");
+    const scope = event.target.closest("#phd-app-view .scope button, #professor-app-view [data-professor-scope]");
+    if (scope) recordUsage("filter_change", scope.closest("#professor-app-view") ? "professors:scope" : "positions:scope");
+    const anchor = event.target.closest("a[href]");
+    if (!anchor) return;
+    let category = "other";
+    const professorCard = anchor.closest(".professor-card");
+    if (anchor.closest("#contact") || /^mailto:/i.test(anchor.getAttribute("href") || "")) category = "contact";
+    else if (professorCard) category = "professor";
+    else if (anchor.closest(".job-card")) category = "position";
+    else if (anchor.closest("nav") || (anchor.getAttribute("href") || "").startsWith("#")) category = "navigation";
+    else {
+      try { category = new URL(anchor.href, location.href).origin === location.origin ? "internal" : "external"; }
+      catch { category = "other"; }
+    }
+    recordUsage("link_click", category);
+    if (category === "position") recordUsage("position_open", "positions");
+    if (category === "professor" && !anchor.closest(".professor-opportunity-links"))
+      recordUsage("professor_profile_open", "professors");
+  });
+
+  const filterFields = {
+    "country-filter": "positions:country", "topic-filter": "positions:topic", "funding-filter": "positions:funding",
+    "sort-select": "positions:sort", "professor-country": "professors:country", "professor-topic": "professors:topic",
+    "professor-sort": "professors:sort",
+  };
+  document.addEventListener("change", event => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
+    const dimension = filterFields[target.id];
+    if (dimension) recordUsage("filter_change", dimension);
+    if (target.id === "search-input") recordUsage("search", "positions");
+    if (target.id === "professor-search-input") recordUsage("search", "professors");
+  });
+  document.addEventListener("input", event => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement) || target.type !== "range") return;
+    if (["match-min", "match-max"].includes(target.id)) scheduleFilterEvent("positions:match");
+    if (["professor-match-min", "professor-match-max"].includes(target.id)) scheduleFilterEvent("professors:match");
+  });
+}
+
 const scanChallenge = createSecurityChallenge("turnstile-container", "manual_scan");
 
 async function startManualScan(event) {
@@ -1123,6 +1215,7 @@ if (new URL(location.href).searchParams.get("app") !== "professors") loadData();
 
 setupAppChooser();
 setupProfessorFinder();
+setupUsageAnalytics();
 
 function showLoginHelp(id, message) {
   const node = $(id);

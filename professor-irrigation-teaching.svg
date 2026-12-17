@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Irrigation professor teaching in a research field</title>
+  <desc id="desc">An agricultural water researcher explains drip irrigation beside crop rows, a water flow diagram, and a soil cross section.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d9f0f0"/><stop offset="1" stop-color="#f5edcf"/></linearGradient>
+    <linearGradient id="soil" x2="0" y2="1"><stop stop-color="#b87d52"/><stop offset="1" stop-color="#684b3c"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#6dd4d3"/><stop offset="1" stop-color="#2987a1"/></linearGradient>
+    <linearGradient id="board" x2="1" y2="1"><stop stop-color="#eef7e9"/><stop offset="1" stop-color="#c8dfc6"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="13" flood-color="#143d42" flood-opacity=".2"/></filter>
+  </defs>
+  <rect width="1200" height="700" fill="url(#sky)"/>
+  <circle cx="1000" cy="112" r="48" fill="#ffd587" opacity=".8"/>
+  <path d="M0 313Q184 241 359 308T724 280t476 16v150H0Z" fill="#b3d095"/>
+  <path d="M0 375Q220 305 455 377t389-20 356 0v150H0Z" fill="#85ad70"/>
+  <path d="M0 444Q215 402 455 446t388-13 357-3v126H0Z" fill="#578967"/>
+  <path d="M0 502h1200v198H0Z" fill="url(#soil)"/>
+  <path d="M0 502h1200v13H0Z" fill="#6ca04f"/>
+  <g fill="none" stroke="#d4a474" stroke-width="3" opacity=".52">
+    <path d="M0 558q200-48 400 0t400 0 400 0M0 614q200-48 400 0t400 0 400 0M0 668q200-48 400 0t400 0 400 0"/>
+  </g>
+  <g stroke="#d1ece3" stroke-width="5" fill="none" opacity=".8">
+    <path d="M0 472Q190 436 380 475t380 0 440-1"/>
+    <path d="M52 481v22m96-28v27m102-27v27m105-22v22m115-26v26m120-22v23m125-27v25m128-24v24m120-20v19"/>
+  </g>
+  <g fill="#477d46" opacity=".92">
+    <path d="M42 470q8-43 22-65 17 22 10 57 15-41 37-47-1 35-28 57zM252 451q7-47 22-69 16 23 8 59 17-39 38-45-2 35-29 57zM478 455q8-45 22-66 16 21 9 57 16-39 37-45-2 35-28 55zM737 448q6-44 20-67 19 22 12 58 15-39 36-45-1 35-28 55zM1016 451q7-46 21-68 17 22 10 58 16-39 37-45-2 35-29 56z"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="690" y="145" width="435" height="287" rx="18" fill="#213e42"/>
+    <rect x="707" y="162" width="401" height="251" rx="8" fill="url(#board)"/>
+    <path d="M747 339h315M747 339v-126" fill="none" stroke="#9bb5a0" stroke-width="3"/>
+    <path d="M754 319c48-11 67-12 97-35s53-13 78-53 50-28 66-47" fill="none" stroke="#2f9bb0" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="851" cy="284" r="7" fill="#f09b48"/><circle cx="929" cy="231" r="7" fill="#f09b48"/>
+    <path d="M1016 211v122m-36-96h72m-72 36h72m-72 36h72" fill="none" stroke="#598e55" stroke-width="5" stroke-linecap="round"/>
+    <path d="M1008 337q8 12 16 0m-52-54q9 12 17 0m55 36q8 12 16 0" fill="none" stroke="#3099ab" stroke-width="4" stroke-linecap="round"/>
+    <rect x="856" y="432" width="103" height="15" rx="7" fill="#40544a"/>
+    <path d="M883 447v39m50-39v39" stroke="#40544a" stroke-width="10"/>
+  </g>
+  <g filter="url(#shadow)">
+    <path d="M427 323q-2-36 17-55 20-20 47-8 24 11 22 47l-9 39-68 1Z" fill="#302d30"/>
+    <circle cx="470" cy="306" r="38" fill="#bd7956"/>
+    <path d="M435 301q2-49 40-51 34 1 40 34-18-6-27-23-13 19-53 26Z" fill="#33413f"/>
+    <path d="M445 340h57l30 24-8 103-109-1-2-86Z" fill="#f1f2e8"/>
+    <path d="M442 354 402 375l-25 70 20 9 34-60m66-38 32 19 24 63-18 8-36-51" fill="#bd7956"/>
+    <path d="M448 459h79l-6 83-5 54-29 1-4-81-10 81-31-1-1-61Z" fill="#344f5a"/>
+    <path d="M478 360v84m-12-67 13 17 14-17" fill="none" stroke="#60979a" stroke-width="5"/>
+    <path d="M483 375q80-27 176 16" fill="none" stroke="#bd7956" stroke-width="11" stroke-linecap="round"/>
+    <path d="M653 387l32-54" stroke="#bd7956" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="685" cy="329" r="8" fill="#bd7956"/>
+    <path d="M430 597h43q13 0 14 13l-1 12h-70q-5-17 14-25Zm76 0h43q20 7 17 25h-70l-2-12q1-11 12-13Z" fill="#172c35"/>
+  </g>
+  <g opacity=".92">
+    <rect x="62" y="81" width="293" height="77" rx="16" fill="#fff" fill-opacity=".74"/>
+    <circle cx="103" cy="120" r="20" fill="#2f94a3"/>
+    <path d="M103 103q-15 19 0 29 15-10 0-29m-12 23q12-8 24 0" fill="none" stroke="#e4ffff" stroke-width="3"/>
+    <text x="139" y="116" fill="#254c43" font-family="system-ui,sans-serif" font-size="18" font-weight="700">FIELD CLASS · IRRIGATION</text>
+    <text x="139" y="139" fill="#587067" font-family="system-ui,sans-serif" font-size="13">Soil moisture · drip flow · crop response</text>
+  </g>
+  <path d="M0 500q230-36 420 0t390 0 390 0" fill="none" stroke="#e4d09c" stroke-width="3" opacity=".8"/>
+</svg>

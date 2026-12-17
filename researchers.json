@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updated_at": "2026-12-17",
   "researchers": [
     {
@@ -490,6 +490,7 @@
       "profileUrl": "https://www.cranfield.ac.uk/people/professor-jerry-knox-794115",
       "sourceUrl": "https://www.cranfield.ac.uk/people/professor-jerry-knox-794115",
       "email": "j.knox@cranfield.ac.uk",
+      "photoUrl": "https://www.cranfield.ac.uk/-/media/people/794115.ashx?w=200",
       "avatar": "male"
     },
     {
