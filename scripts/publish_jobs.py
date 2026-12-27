@@ -1,4 +1,4 @@
-"""Build an encrypted full publication and a public two-position preview."""
+"""Build an encrypted Worker publication and a full public listing."""
 from __future__ import annotations
 
 import json
@@ -8,10 +8,6 @@ from pathlib import Path
 import update_jobs
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def public_preview(payload):
-    return {**payload, "jobs": payload["jobs"][:2]}
 
 
 def migrate_sources(settings, defaults):
@@ -87,8 +83,8 @@ def main():
         stdout=subprocess.PIPE, check=True,
     ).stdout
     (ROOT / "sealed.json").write_bytes(sealed)
-    update_jobs.DATA_FILE.write_text(json.dumps(public_preview(payload), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("Prepared", len(payload["jobs"]), "encrypted positions and at most two public previews.")
+    update_jobs.DATA_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("Prepared", len(payload["jobs"]), "public positions and encrypted Worker data.")
 
 
 if __name__ == "__main__":
