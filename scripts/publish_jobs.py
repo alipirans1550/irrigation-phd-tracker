@@ -54,7 +54,12 @@ def migrate_sources(settings, defaults):
             if source.get("pack_version") == 4 and source["url"] not in known:
                 sources.append(source)
                 known.add(source["url"])
-    settings["sourcePackVersion"] = max(version, 4)
+    if version < 5:
+        for source in defaults:
+            if source.get("pack_version") == 5 and source["url"] not in known:
+                sources.append(source)
+                known.add(source["url"])
+    settings["sourcePackVersion"] = max(version, 5)
     return sources
 
 
