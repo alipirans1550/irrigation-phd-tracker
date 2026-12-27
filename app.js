@@ -446,7 +446,7 @@ function applyListingPayload(data, privateServiceAvailable, revision) {
   render();
 }
 
-async function readPublicPreview() {
+function readEmbeddedListing() { const element = $("initial-listing"); if (!element?.textContent?.trim()) return null; try { const data = JSON.parse(element.textContent); return Array.isArray(data.jobs) ? data : null; } catch { return null; } } async function readPublicPreview() {
   const response = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
   if (!response.ok) throw new Error("Listing data is not available yet");
   const data = await response.json();
@@ -456,7 +456,7 @@ async function readPublicPreview() {
 
 async function loadData({ force = false } = {}) {
   if (activeListingLoad && !force) return activeListingLoad;
-  const revision = ++listingLoadRevision;
+  const revision = ++listingLoadRevision; const embedded = readEmbeddedListing(); if (embedded) applyListingPayload(embedded, null, revision);
   const task = (async () => {
     const previewPromise = readPublicPreview().then(data => ({ data, source: "preview" })).catch(error => ({ error, source: "preview" }));
     const privatePromise = fetch("https://scan.irrig8.ir/api/jobs", {
@@ -484,7 +484,7 @@ async function loadData({ force = false } = {}) {
     }
   })().catch(error => {
     if (revision !== listingLoadRevision) return;
-    state.jobs = []; state.sources = []; state.updatedAt = "";
+    if (embedded) { applyListingPayload(embedded, false, revision); return; } state.jobs = []; state.sources = []; state.updatedAt = "";
     $("last-updated").textContent = "Waiting for the first successful scan";
     $("status-note").hidden = false;
     $("status-note").textContent = "The site is online, but its listing data has not been published yet.";
