@@ -65,7 +65,8 @@ jobs:
       - name: Prepare public website
         run: |
           mkdir -p dist
-          cp index.html app.js styles.css logo.svg landscape.svg faculty-profile.svg irrigation-research-profile.svg professor-irrigation-teaching.svg scan-config.js sources.json jobs.json sealed.json researchers.json dist/
+                              cp index.html app.js styles.css logo.svg landscape.svg faculty-profile.svg irrigation-research-profile.svg professor-irrigation-teaching.svg scan-config.js sources.json jobs.json sealed.json researchers.json dist/ && python -c 'import json,pathlib; p=pathlib.Path("dist/index.html"); d=json.loads(pathlib.Path("dist/jobs.json").read_text(encoding="utf-8")); payload=json.dumps(d,ensure_ascii=False,separators=(",",":")).replace("</", "<" + chr(92) + "/"); html=p.read_text(encoding="utf-8"); old="<script src=\"app.js?v=25\" defer></script>"; new="<script id=\"initial-listing\" type=\"application/json\">"+payload+"</script>"+chr(10)+"    <script src=\"app.js?v=26\" defer></script>"; assert old in html; p.write_text(html.replace(old,new),encoding="utf-8")'
+
           find . -maxdepth 1 -name '*.webp' -exec cp {} dist/ \;
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
