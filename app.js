@@ -225,7 +225,7 @@ function matchingJobs() {
   if (state.sort === "added") return jobs.sort((a,b) =>
     (b.added_at || "").localeCompare(a.added_at || "") || (b.score || 0) - (a.score || 0) || byDeadline(a,b));
   if (state.sort === "newest") return jobs.sort((a,b) => (b.posted_at || "").localeCompare(a.posted_at || ""));
-  return jobs.sort((a,b) => (b.score || 0) - (a.score || 0) || byDeadline(a,b));
+  return jobs.sort((a,b) => matchPercent(b) - matchPercent(a) || (b.score || 0) - (a.score || 0) || byDeadline(a,b));
 }
 
 function makeTag(text, extra = "") {
