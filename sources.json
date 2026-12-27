@@ -959,5 +959,513 @@
     "organization": "Universiti Teknologi Malaysia",
     "details": 4,
     "pack_version": 4
+  },
+  {
+    "name": "University of Hohenheim — job portal",
+    "url": "https://www.uni-hohenheim.de/en/job-openings",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Germany",
+    "organization": "University of Hohenheim",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Bonn — researcher and PhD vacancies",
+    "url": "https://www.uni-bonn.de/en/university/working-at-the-university/job-opportunities/vacancies-for-researchers",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Germany",
+    "organization": "University of Bonn",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Göttingen — jobs and PhD students",
+    "url": "https://www.uni-goettingen.de/en/636456.html",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Germany",
+    "organization": "University of Göttingen",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Tübingen — job vacancies",
+    "url": "https://uni-tuebingen.de/en/university/careers/job-vacancies/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Germany",
+    "organization": "University of Tübingen",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Hamburg — job opportunities",
+    "url": "https://www.uni-hamburg.de/en/stellenangebote.html",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Germany",
+    "organization": "University of Hamburg",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "Kiel University — academic vacancies",
+    "url": "https://www.uni-kiel.de/personal/de/stellen/extern/wiss/aktuelle-ausschreibungen-wissenschaftlicher-dienst",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Germany",
+    "organization": "Kiel University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "Leibniz University Hannover — job exchange",
+    "url": "https://www.uni-hannover.de/en/universitaet/stellenangebote-arbeit-an-der-uni/jobboerse/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Germany",
+    "organization": "Leibniz University Hannover",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Oulu — careers and vacancies",
+    "url": "https://www.oulu.fi/en/university/careers",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Finland",
+    "organization": "University of Oulu",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Eastern Finland — open positions",
+    "url": "https://www.uef.fi/en/open-positions",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Finland",
+    "organization": "University of Eastern Finland",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Jyväskylä — current vacancies",
+    "url": "https://www.jyu.fi/en/about-us/work-with-us/current-vacancies-at-the-university-of-jyvaskyla",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Finland",
+    "organization": "University of Jyväskylä",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "Tampere University — open positions",
+    "url": "https://www.tuni.fi/en/about-us/come-work-us/open-positions",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Finland",
+    "organization": "Tampere University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Bern — job openings",
+    "url": "https://www.unibe.ch/university/working_at_the_university/job_openings/index_eng.html",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Switzerland",
+    "organization": "University of Bern",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Lausanne — job opportunities",
+    "url": "https://www.unil.ch/central/en/home/menuinst/emplois.html",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Switzerland",
+    "organization": "University of Lausanne",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Geneva — jobs",
+    "url": "https://jobs.unige.ch/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Switzerland",
+    "organization": "University of Geneva",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Padua — researcher opportunities",
+    "url": "https://www.unipd.it/en/opportunita-ricercatori",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Italy",
+    "organization": "University of Padua",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Bologna — research assignments",
+    "url": "https://www.unibo.it/en/university/work-with-us/research-assignments-incarichi-di-ricerca",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Italy",
+    "organization": "University of Bologna",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "Spanish National Research Council — research career opportunities",
+    "url": "https://www.csic.es/en/training-and-employment/research-career-oportunities",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Spain",
+    "organization": "Spanish National Research Council (CSIC)",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "CIRAD — jobs and research careers",
+    "url": "https://www.cirad.fr/en/work-with-us/join-us",
+    "enabled": true,
+    "mode": "auto",
+    "country": "France",
+    "organization": "CIRAD",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "CIRAD — internships and PhD opportunities",
+    "url": "https://www.cirad.fr/en/work-with-us/join-us/internship-phd-opportunities",
+    "enabled": true,
+    "mode": "auto",
+    "country": "France",
+    "organization": "CIRAD",
+    "details": 4,
+    "pack_version": 5,
+    "phd_only": true
+  },
+  {
+    "name": "University of Montpellier — current job offers",
+    "url": "https://umontpellier.nous-recrutons.fr/offres-emploi/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "France",
+    "organization": "University of Montpellier",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Valencia — research staff recruitment",
+    "url": "https://www.uv.es/uvweb/research-service/en/human-resources-r-d-i/research-staff-recruitment-1285907247790.html",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Spain",
+    "organization": "University of Valencia",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Bordeaux — teaching and research vacancies",
+    "url": "https://www.u-bordeaux.fr/en/about-us/university-employment/teaching-and-research-staff",
+    "enabled": true,
+    "mode": "auto",
+    "country": "France",
+    "organization": "University of Bordeaux",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "CNRS — research job offers",
+    "url": "https://emploi.cnrs.fr/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "France",
+    "organization": "French National Centre for Scientific Research (CNRS)",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "IRD — research and doctoral job offers",
+    "url": "https://ird-career.talent-soft.com/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "France",
+    "organization": "French National Research Institute for Sustainable Development (IRD)",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "Texas A&M Natural Resources — graduate opportunities and jobs",
+    "url": "https://jobs.rwfm.tamu.edu/search/?PageNum=1&PageSize=10&sort-by=Date",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "Texas A&M University, Department of Rangeland, Wildlife and Fisheries Management",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "Texas Tech Precision Agriculture Lab — vacancies",
+    "url": "https://www.depts.ttu.edu/pss/PrecisionAg/includes/Vacancies.php",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "Texas Tech University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Florida B-SAIL — graduate opportunities",
+    "url": "https://uflbsail.net/opportunities/graduate/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "University of Florida",
+    "details": 4,
+    "pack_version": 5,
+    "phd_only": true
+  },
+  {
+    "name": "Cornell Graduate School — open assistantship positions",
+    "url": "https://gradschool.cornell.edu/financial-support/assistantships/open-assistantship-positions/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "Cornell University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "Iowa State University — employment opportunities",
+    "url": "https://jobs.iastate.edu/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "Iowa State University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Minnesota — jobs",
+    "url": "https://hr.umn.edu/jobs",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "University of Minnesota",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "Colorado State University — employment opportunities",
+    "url": "https://jobs.colostate.edu/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "Colorado State University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "UC Davis — jobs",
+    "url": "https://www.ucdavis.edu/about/jobs",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "University of California, Davis",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "Purdue University — open jobs",
+    "url": "https://careers.purdue.edu/viewalljobs/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "Purdue University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "Penn State — browse positions",
+    "url": "https://hr.psu.edu/careers/browse-positions",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "The Pennsylvania State University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Nebraska–Lincoln — employment postings",
+    "url": "https://employment.unl.edu/postings/search",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "University of Nebraska–Lincoln",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "Michigan State University — job search",
+    "url": "https://careers.msu.edu/jobs/search",
+    "enabled": true,
+    "mode": "auto",
+    "country": "United States",
+    "organization": "Michigan State University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "McGill University — careers",
+    "url": "https://www.mcgill.ca/hr/careers",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Canada",
+    "organization": "McGill University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Manitoba — careers",
+    "url": "https://umanitoba.ca/careers/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Canada",
+    "organization": "University of Manitoba",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Tasmania — available research degree projects",
+    "url": "https://www.utas.edu.au/research/degrees/available-projects",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "University of Tasmania",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "UWA Centre for Water and Spatial Science — research opportunities",
+    "url": "https://www.uwa.edu.au/centre-for-water-and-spatial-science/research/opportunities",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "The University of Western Australia",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "UWA Centre for Engineering Innovation — PhD opportunities",
+    "url": "https://www.uwa-cei.org/phd-opportunities",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "The University of Western Australia",
+    "details": 4,
+    "pack_version": 5,
+    "phd_only": true
+  },
+  {
+    "name": "La Trobe University — project-based PhD scholarships",
+    "url": "https://www.latrobe.edu.au/research/graduate-research/fees-and-scholarships/scholarships/project",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "La Trobe University",
+    "details": 4,
+    "pack_version": 5,
+    "phd_only": true
+  },
+  {
+    "name": "Murdoch University — agricultural research training opportunities",
+    "url": "https://www.murdoch.edu.au/schools/agricultural-sciences/research/research-training-opportunities",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "Murdoch University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Melbourne — agriculture, food and ecosystem graduate research",
+    "url": "https://safes.unimelb.edu.au/study/graduate-research",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "The University of Melbourne",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Canterbury — freshwater ecology student opportunities",
+    "url": "https://www.canterbury.ac.nz/research/about-uc-research/research-groups-and-centres/freshwater-ecology-research-group/opportunities",
+    "enabled": true,
+    "mode": "auto",
+    "country": "New Zealand",
+    "organization": "University of Canterbury",
+    "details": 4,
+    "pack_version": 5,
+    "phd_only": true
+  },
+  {
+    "name": "Lincoln University — research and doctoral scholarships",
+    "url": "https://www.lincoln.ac.nz/study/scholarships/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "New Zealand",
+    "organization": "Lincoln University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "CSIRO — Industry PhD opportunities",
+    "url": "https://research.csiro.au/iphd-opportunities/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "CSIRO",
+    "details": 4,
+    "pack_version": 5,
+    "phd_only": true
+  },
+  {
+    "name": "RMIT University — environmental science PhD scholarship",
+    "url": "https://www.rmit.edu.au/scholarships/research/phd-scholarship-in-environmental-science",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "RMIT University",
+    "details": 4,
+    "pack_version": 5,
+    "phd_only": true
+  },
+  {
+    "name": "Hokkaido University — employment opportunities",
+    "url": "https://www.global.hokudai.ac.jp/jobs/",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Japan",
+    "organization": "Hokkaido University",
+    "details": 4,
+    "pack_version": 5
+  },
+  {
+    "name": "University of Sydney — agriculture and water research scholarship",
+    "url": "https://www.sydney.edu.au/scholarships/b/francis-henry-stipend-and-supplementary-scholarships.html",
+    "enabled": true,
+    "mode": "auto",
+    "country": "Australia",
+    "organization": "The University of Sydney",
+    "details": 4,
+    "pack_version": 5,
+    "phd_only": true
   }
 ]
