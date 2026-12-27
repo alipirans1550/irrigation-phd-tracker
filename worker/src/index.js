@@ -118,7 +118,7 @@ const scanWorker = {
   },
 };
 
-// Account and private listing endpoints. All browser responses are never cached.
+// Public listing and research endpoints. All browser responses are never cached.
 const SESSION_COOKIE = "__Host-irrig8_session";
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const encoder = new TextEncoder();
@@ -144,17 +144,10 @@ function reply(data, status, origin, cookie) {
 function ensureSchema(db) {
   if (!schemaReady) {
     return db.batch([
-      db.prepare("CREATE TABLE IF NOT EXISTS accounts (email TEXT PRIMARY KEY, salt TEXT NOT NULL, password_hash TEXT NOT NULL, created_at INTEGER NOT NULL)"),
-      db.prepare("CREATE TABLE IF NOT EXISTS password_resets (email TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, expires_at INTEGER NOT NULL)"),
-      db.prepare("CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
-      db.prepare("CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at)"),
       db.prepare("CREATE TABLE IF NOT EXISTS rate_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS encryption_keys (id INTEGER PRIMARY KEY CHECK (id = 1), public_jwk TEXT NOT NULL, private_jwk TEXT NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS sealed_cache (id INTEGER PRIMARY KEY CHECK (id = 1), digest TEXT NOT NULL, payload TEXT NOT NULL)"),
-      db.prepare("CREATE TABLE IF NOT EXISTS access_grants (email TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS scanner_settings (id INTEGER PRIMARY KEY CHECK (id = 1), config TEXT NOT NULL)"),
-      db.prepare("CREATE TABLE IF NOT EXISTS administrator (id INTEGER PRIMARY KEY CHECK (id = 1), salt TEXT NOT NULL, password_hash TEXT NOT NULL)"),
-      db.prepare("CREATE TABLE IF NOT EXISTS account_flags (email TEXT PRIMARY KEY, disabled INTEGER NOT NULL DEFAULT 0)"),
       db.prepare("CREATE TABLE IF NOT EXISTS researcher_cache (cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS researcher_directory (researcher_id TEXT PRIMARY KEY, profile_url TEXT NOT NULL DEFAULT '', payload TEXT NOT NULL, source_kind TEXT NOT NULL DEFAULT 'seed', updated_at INTEGER NOT NULL)"),
       db.prepare("CREATE INDEX IF NOT EXISTS researcher_directory_profile ON researcher_directory(profile_url)"), db.prepare("CREATE TABLE IF NOT EXISTS researcher_profile_enrichment (researcher_id TEXT PRIMARY KEY, profile_url TEXT NOT NULL, name TEXT NOT NULL, affiliation TEXT NOT NULL, photo_url TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL)"),
@@ -661,12 +654,9 @@ async function discoverListedSupervisors(job) {
   return [];
 }
 async function findResearchers(request, env, origin) {
-  const session = await currentSession(request, env.DB);
   const data = await syncPublication(env.DB);
-  const full = await accessExpiry(env.DB, session) > Math.floor(Date.now() / 1000);
-  const visible = full ? data.jobs : data.jobs.slice(0, 2);
   const jobUrl = new URL(request.url).searchParams.get("url");
-  const job = visible.find(j => j.url === jobUrl);
+  const job = data.jobs.find(j => j.url === jobUrl);
   if (!job) return reply({ message: "Position unavailable." }, 404, origin);
   if (!env.TURNSTILE_SECRET || !await allowAuthAttempt(request, env.DB, env, "researchers", 60))
     return reply({ message: "Researcher search is temporarily limited. Try again later." }, 429, origin);
@@ -696,12 +686,10 @@ async function findProfessors(request, env, origin) {
   if (!await verifyAccountChallenge(body.turnstileToken, request, env, "professor_search"))
     return reply({ message: "The security check failed. Please try again." }, 403, origin);
 
-  const session = await currentSession(request, env.DB);
-  const full = await accessExpiry(env.DB, session) > Math.floor(Date.now() / 1000);
   const data = await syncPublication(env.DB);
   const settings = await env.DB.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
   const savedProfiles = settings ? JSON.parse(settings.config).professors || [] : [];
-  const jobs = attachSavedResearchers(full ? data.jobs : data.jobs.slice(0, 2), savedProfiles);
+  const jobs = attachSavedResearchers(data.jobs, savedProfiles);
   const found = new Map();
   const acceptedLinks = new Set(["University", "Institution", "Website", "ORCID", "LinkedIn", "Scholar", "Publication", "Related publication", "Source offer", "Official project", "Official call"]);
   for (const job of jobs) {
@@ -1075,37 +1063,19 @@ async function handleAccess(request, env) {
   }
   if (origin !== allowed) return reply({ message: "Origin not allowed" }, 403);
   if (request.method === "OPTIONS") return reply({}, 204, origin);
-  if (!env.DB) return reply({ message: "Account service unavailable" }, 503, origin);
-  await ensureSchema(env.DB);
   const path = url.pathname;
-  if (request.method === "POST" && path === "/api/analytics/event") return recordAnalyticsEvent(request, env, origin);
+  const disabledPaths = ["/api/session", "/api/register", "/api/login", "/api/logout", "/api/forgot-password", "/api/reset-password", "/api/analytics/event"];
+  if (path === "/api/admin" || path.startsWith("/api/admin/") || disabledPaths.includes(path))
+    return reply({ message: "Account and admin features are disabled." }, 410, origin);
+  if (!env.DB) return reply({ message: "Site data service unavailable." }, 503, origin);
+  await ensureSchema(env.DB);
   if (request.method === "GET" && path === "/api/researchers") return findResearchers(request, env, origin);
   if (request.method === "GET" && path === "/api/professor-profile") return professorProfilePreview(request, env, origin);
   if (request.method === "GET" && path === "/api/professor-photo") return professorPhotoProxy(request, env, origin);
   if (request.method === "GET" && path === "/api/professors") return reply(await loadProfessorDirectory(env.DB), 200, origin);
   if (request.method === "POST" && path === "/api/professors/search") return findProfessors(request, env, origin);
-  if (request.method === "GET" && path === "/api/session") {
-    const session = await currentSession(request, env.DB);
-    const expires = await accessExpiry(env.DB, session);
-    return reply({ authenticated: !!session, admin: session?.email === ADMIN_ID,
-      fullAccess: expires > Math.floor(Date.now() / 1000), expiresAt: session?.email === ADMIN_ID ? null : expires }, 200, origin);
-  }
   if (request.method === "GET" && path === "/api/jobs") {
-    const session = await currentSession(request, env.DB);
     const data = await syncPublication(env.DB);
-    const expires = await accessExpiry(env.DB, session);
-    const fullAccess = expires > Math.floor(Date.now() / 1000);
-    let sourceCounts;
-    if (session?.email === ADMIN_ID) {
-      const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tehran" }).format(new Date());
-      sourceCounts = Object.create(null);
-      for (const job of data.jobs) {
-        if (job.deadline_date && job.deadline_date.slice(0, 10) < day) continue;
-        const name = job.source || "Original listing";
-        sourceCounts[name] = (sourceCounts[name] || 0) + 1;
-      }
-    }
-    if (!fullAccess) data.jobs = data.jobs.slice(0, 2);
     const settings = await env.DB.prepare("SELECT config FROM scanner_settings WHERE id = 1").first();
     const savedConfig = settings ? JSON.parse(settings.config) : null;
     const profiles = savedConfig?.professors || [];
@@ -1120,7 +1090,7 @@ async function handleAccess(request, env) {
       });
       if (people.length) job.professors = people;
     }
-    return reply({ ...data, ...(sourceCounts ? { sourceCounts } : {}), siteAppearance, authenticated: !!session, fullAccess, expiresAt: session?.email === ADMIN_ID ? null : expires }, 200, origin);
+    return reply({ ...data, siteAppearance, authenticated: false, fullAccess: true, expiresAt: null }, 200, origin);
   }
   if (path.startsWith("/api/admin/") || path === "/api/contact")
     return handleAdminOrContact(request, env, origin);
@@ -1212,8 +1182,7 @@ async function adminPasswordMatches(password, row) {
 async function handleAdminOrContact(request, env, origin) {
   const db = env.DB;
   const path = new URL(request.url).pathname;
-  const session = await currentSession(request, db);
-  const isAdmin = session?.email === ADMIN_ID;
+  const isAdmin = false;
   if (path === "/api/admin/analytics" && request.method === "GET") {
     if (!isAdmin) return reply({ message: "Administrator sign-in required." }, 401, origin);
     const period = new URL(request.url).searchParams.get("period") || "7d";
@@ -1400,8 +1369,6 @@ export default {
       if (request.method === "OPTIONS") return responseJson({}, 204, origin);
       if (!env.DB) return responseJson({ message: "Unavailable." }, 503, origin);
       await ensureSchema(env.DB);
-      if ((await currentSession(request, env.DB))?.email !== ADMIN_ID)
-        return responseJson({ message: "Administrator sign-in required." }, 401, origin);
       return scanWorker.fetch(request, env, ctx);
     }
     if (path === "/scanner-config" && request.method === "GET") {
