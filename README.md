@@ -1,6 +1,6 @@
 # Irrigation PhD Finder
 
-A free, static website that displays matching PhD opportunities from public job pages and RSS/Atom feeds. GitHub Actions checks the configured sources hourly and publishes refreshed listings to GitHub Pages.
+A free, public website for PhD opportunities and related researchers in agricultural water, irrigation, drainage, drought, and crop research. No account or administrator login is required. GitHub Actions checks configured sources hourly and publishes refreshed listings to GitHub Pages.
 
 ## First-time setup
 
@@ -8,13 +8,13 @@ A free, static website that displays matching PhD opportunities from public job 
 2. Open **Settings → Pages** and set the build and deployment source to **GitHub Actions**.
 3. Open **Actions** and enable workflows if GitHub asks.
 4. Run **Update listings and publish site → Run workflow** once. A Cloudflare Worker dispatches the workflow hourly at minute 17 in Asia/Tehran time; GitHub Actions also rebuilds after a push.
-5. The site URL is `https://alipirans1550.github.io/irrigation-phd-tracker/`.
+5. The public site is `https://irrig8.ir`.
 
 ## Add or change sources
 
-The website's **Manage sources** panel accepts a public job-listing page or a feed. It saves new entries as a browser draft and prepares the complete JSON source list. To make a draft part of the hourly scan, copy the JSON, open `sources.json` in GitHub, replace its contents, and commit the change. This keeps the site free and avoids putting a GitHub access token in the public website.
+Sources are managed in the repository because the public site has no admin dashboard. Add a public job-listing page or feed to `sources.json` and commit the change. This keeps the site free and avoids putting a GitHub access token in the public website.
 
-You can also edit `sources.json` directly:
+Example entry:
 
 ```json
 {
@@ -31,7 +31,7 @@ The configured sources include EURAXESS, Josh's Water Jobs, AgriPhD, FindAPhD, S
 
 ## One-click manual scan
 
-The **Manual scan** button can start the GitHub Actions workflow and refresh the listings without sending visitors to GitHub. The static site calls a Cloudflare Worker at `scan.irrig8.ir`; the Worker validates a Cloudflare Turnstile challenge and dispatches the workflow through GitHub's API. The GitHub token and Turnstile secret must remain Cloudflare Worker secrets. Never put either secret in `app.js`, `scan-config.js`, or another public file.
+Anyone can use the **Manual scan** button to request a refresh. The Cloudflare Worker at `scan.irrig8.ir` validates a Turnstile challenge, applies a per-IP rate limit, and dispatches the GitHub Actions workflow. No account is needed. The GitHub token and Turnstile secret remain Cloudflare Worker secrets. Never put either secret in `app.js`, `scan-config.js`, or another public file.
 
 One-time setup:
 
